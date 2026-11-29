@@ -76,10 +76,6 @@ namespace engine::backends
             const int height;
         };
 
-        auto toSDLRenderer(void* renderer) noexcept -> SDL_Renderer*
-        {
-            return static_cast<SDL_Renderer*>(renderer);
-        }
     } // namespace
 
     SDL3Renderer::SDL3Renderer(SDL3Window& windowRef)
