@@ -122,6 +122,22 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
+    src/subsystems/animation/AnimationSubsystem.h
+    src/subsystems/audio/AudioSubsystem.h
+    src/subsystems/debug/DebugSubsystem.h
+    src/subsystems/editor/LevelEditor.h
+    src/subsystems/input/InputSubsystem.h
+    src/subsystems/physics/PhysicsSubsystem.h
+    include/subsystems/render/RenderSubsystem.h
+    include/systems/render/Camera.h
+    include/systems/render/CameraView.h
+    include/systems/render/Culler.h
+    include/systems/render/RenderItem.h
+    include/systems/render/RenderQueue.h
+    src/subsystems/ui/UISubsystem.h
+    src/subsystems/render/RenderSubsystem.cpp
+    src/systems/render/Culler.cpp
+    src/systems/render/RenderQueue.cpp
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
@@ -162,6 +178,7 @@ target_link_libraries(engine
         PUBLIC
         project_sanitizers
         project_warnings
+        engine-platform
         # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
         SDL3::SDL3
