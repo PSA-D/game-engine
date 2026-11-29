@@ -4,6 +4,7 @@
 #include "core/GameLoop.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
+#include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
@@ -47,7 +48,7 @@ namespace engine
         // 1. Platform
         std::unique_ptr<platform::IPlatformFactory> factory;
         std::unique_ptr<platform::IWindow> window;
-        // renderer komt HIER (na window, voor inputSource)
+        std::unique_ptr<platform::IRenderer> renderer;
         std::unique_ptr<platform::IInputSource> inputSource;
         // audioBackend, paths komen hier
 

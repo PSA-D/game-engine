@@ -21,6 +21,8 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/components/SpriteRenderer.h
+        include/components/SpriteRenderer.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -57,6 +59,8 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/components/SpriteRenderer.cpp
+        src/components/SpriteRenderer.cpp
 
         # Platform
         src/platform/Events.h
@@ -72,6 +76,14 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
         src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/NullRenderer.cpp
+        src/backends/NullRenderer.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/NullRenderer.cpp
+        src/backends/NullRenderer.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h

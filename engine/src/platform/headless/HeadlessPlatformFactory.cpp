@@ -1,5 +1,6 @@
 #include "platform/headless/HeadlessPlatformFactory.h"
 
+#include "backends/NullRenderer.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "platform/headless/HeadlessWindow.h"
 
@@ -13,5 +14,10 @@ namespace engine::platform
     std::unique_ptr<IInputSource> HeadlessPlatformFactory::createInputSource(IWindow& /*window*/)
     {
         return std::make_unique<HeadlessInputSource>();
+    }
+
+    std::unique_ptr<IRenderer> HeadlessPlatformFactory::createRenderer(IWindow& /*window*/)
+    {
+        return std::make_unique<backends::NullRenderer>();
     }
 } // namespace engine::platform
