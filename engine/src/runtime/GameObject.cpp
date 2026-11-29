@@ -66,6 +66,8 @@ namespace engine
                 child->parent = nullptr;
             }
         }
+        for (BehaviourScript* script : behaviourScripts)
+            script->destroy();
     }
 
     Transform& GameObject::getTransform() noexcept
@@ -90,16 +92,7 @@ namespace engine
 
     bool GameObject::removeComponent(Component& component)
     {
-        const auto found =
-            std::find_if(components.begin(),
-                         components.end(),
-                         [&component](const auto& ownedComponent) { return ownedComponent.get() == &component; });
-        if (found == components.end())
-        {
-            return false;
-        }
-        components.erase(found);
-        return true;
+        return removeOwnedComponent(&component);
     }
 
     std::uint64_t GameObject::getId() const noexcept
@@ -204,5 +197,81 @@ namespace engine
     bool GameObject::isPendingDestroy() const noexcept
     {
         return pendingDestroy;
+    }
+
+    void GameObject::unregisterBehaviour(Component* component) noexcept
+    {
+        auto* script = dynamic_cast<BehaviourScript*>(component);
+        if (script == nullptr)
+            return;
+
+        std::erase(behaviourScripts, script);
+    }
+
+    bool GameObject::removeOwnedComponent(Component* component)
+    {
+        const auto found = std::find_if(
+            components.begin(), components.end(), [component](const auto& owned) { return owned.get() == component; });
+        if (found == components.end())
+        {
+            return false;
+        }
+
+        if (auto* script = dynamic_cast<BehaviourScript*>(component))
+        {
+            script->destroy();
+        }
+        unregisterBehaviour(component);
+
+        if (updatingBehaviours)
+        {
+            if (std::find(pendingComponentRemovals.begin(), pendingComponentRemovals.end(), component) ==
+                pendingComponentRemovals.end())
+            {
+                pendingComponentRemovals.push_back(component);
+            }
+            return true;
+        }
+
+        components.erase(found);
+        return true;
+    }
+
+    void GameObject::applyPendingComponentRemovals()
+    {
+        for (Component* component : pendingComponentRemovals)
+        {
+            const auto found = std::find_if(components.begin(),
+                                            components.end(),
+                                            [component](const auto& owned) { return owned.get() == component; });
+            if (found != components.end())
+            {
+                components.erase(found);
+            }
+        }
+        pendingComponentRemovals.clear();
+    }
+
+    void GameObject::setRegion(Region& ownerRegion) noexcept
+    {
+        region = &ownerRegion;
+        for (GameObject* child : children)
+        {
+            if (child != nullptr)
+                child->setRegion(ownerRegion);
+        }
+    }
+
+    void GameObject::updateBehaviours() const
+    {
+        const_cast<GameObject*>(this)->updatingBehaviours = true;
+        const std::vector<BehaviourScript*> scripts = behaviourScripts;
+        for (BehaviourScript* script : scripts)
+        {
+            if (script != nullptr && script->isEnabled())
+                script->update();
+        }
+        const_cast<GameObject*>(this)->updatingBehaviours = false;
+        const_cast<GameObject*>(this)->applyPendingComponentRemovals();
     }
 } // namespace engine

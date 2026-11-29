@@ -34,6 +34,7 @@ namespace engine
         auto operator=(EngineImpl&&) -> EngineImpl& = delete;
 
         void run();
+        [[nodiscard]] SceneManager& getSceneManager() noexcept;
 
     private:
         // ┌──────────────────────────────────────────────────────────────────────┐
@@ -64,7 +65,8 @@ namespace engine
         subsystems::DebugSubsystem debug;
 
         // 3. SceneManager + GameLoop
-        SceneManager sceneManager; // na merge Dirk: eerst EventBus eventBus; dan sceneManager{eventBus}
+        EventBus eventBus;
+        SceneManager sceneManager;
         GameLoop gameLoop;
     };
 } // namespace engine

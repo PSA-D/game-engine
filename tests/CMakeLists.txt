@@ -7,28 +7,28 @@ find_package(SDL3 CONFIG REQUIRED) # BackendTests gebruiken SDL rechtstreeks
 set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
 
 add_executable(EngineTests
-    test_engine.cpp
-    core/CompositionRootTest.cpp
-    core/GameLoopTest.cpp
-    core/TimeTest.cpp
-    platform/HeadlessPlatformTest.cpp
-    test_game_object.cpp
-    render/RenderQueueTest.cpp
-    render/RenderSubsystemTest.cpp
-    persistence/JsonSaveStrategyIntegrationTest.cpp
-    persistence/JsonSaveStrategyTest.cpp
-    persistence/PersistenceTestData.h
-    persistence/PersistenceSubsystemTest.cpp
-    persistence/PersistenceFacadeTest.cpp
-    persistence/PersistenceFacadeIntegrationTest.cpp
+        test_engine.cpp
+        core/CompositionRootTest.cpp
+        core/GameLoopTest.cpp
+        core/TimeTest.cpp
+        platform/HeadlessPlatformTest.cpp
+        test_game_object.cpp
+        render/RenderQueueTest.cpp
+        render/RenderSubsystemTest.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
         persistence/TempFile.h
 )
 
 target_link_libraries(EngineTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
 )
 
 target_include_directories(EngineTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
@@ -36,34 +36,34 @@ target_include_directories(EngineTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 add_test(NAME EngineTests COMMAND EngineTests)
 
 add_executable(UtilsTests
-    utils/AssetHandleTest.cpp
-    utils/ColorTest.cpp
-    utils/InterpolatorTest.cpp
-    utils/MatrixTest.cpp
-    utils/RectTest.cpp
-    utils/Vector2Test.cpp
+        utils/AssetHandleTest.cpp
+        utils/ColorTest.cpp
+        utils/InterpolatorTest.cpp
+        utils/MatrixTest.cpp
+        utils/RectTest.cpp
+        utils/Vector2Test.cpp
 )
 
 target_link_libraries(UtilsTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
 )
 
 add_test(NAME UtilsTests COMMAND UtilsTests)
 
 add_executable(BackendTests
-    backends/sdl3/SDL3InputSourceTest.cpp
-    backends/sdl3/SDL3KeyMapTest.cpp
+        backends/sdl3/SDL3InputSourceTest.cpp
+        backends/sdl3/SDL3KeyMapTest.cpp
 )
 
 target_link_libraries(BackendTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
-    SDL3::SDL3
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+        SDL3::SDL3
 )
 
 target_include_directories(BackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
@@ -71,18 +71,20 @@ target_include_directories(BackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 add_test(NAME BackendTests COMMAND BackendTests)
 
 add_executable(RuntimeTests
-    runtime/DataNodeTest.cpp
-    runtime/InputListenersTest.cpp
-    runtime/LevelTest.cpp
-    runtime/RegionTest.cpp
-    runtime/SceneTest.cpp
+        runtime/DataNodeTest.cpp
+        runtime/InputListenersTest.cpp
+        runtime/LevelTest.cpp
+        runtime/RegionTest.cpp
+        runtime/SceneTest.cpp
+        runtime/BehaviourScriptTest.cpp
+        runtime/EventBusTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
 )
 
 target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
@@ -90,14 +92,14 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
 add_executable(InputTests
-    input/InputHandlerTests.cpp
+        input/InputHandlerTests.cpp
 )
 
 target_link_libraries(InputTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
 )
 
 target_include_directories(InputTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
@@ -110,10 +112,10 @@ add_executable(IntegrationTests
 )
 
 target_link_libraries(IntegrationTests PRIVATE
-    engine
-    project_sanitizers
-    project_warnings
-    Catch2::Catch2WithMain
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
 )
 
 target_include_directories(IntegrationTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})

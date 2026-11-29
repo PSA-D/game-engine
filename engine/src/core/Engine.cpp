@@ -15,4 +15,9 @@ namespace engine
     {
         impl->run();
     }
+
+    SceneManager& Engine::getSceneManager()
+    {
+        return impl->getSceneManager();
+    }
 } // namespace engine
