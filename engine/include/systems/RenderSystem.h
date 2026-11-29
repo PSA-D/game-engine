@@ -6,16 +6,16 @@
 
 namespace engine
 {
-class GameObject;
+    class GameObject;
 
-class RenderSystem
-{
-public:
-    explicit RenderSystem(platform::IRenderer& renderer) noexcept;
+    class RenderSystem
+    {
+    public:
+        explicit RenderSystem(platform::IRenderer& renderer) noexcept;
 
-    void render(const std::vector<GameObject*>& gameObjects, const Color& clearColor);
+        void render(const std::vector<GameObject*>& gameObjects, const Color& clearColor);
 
-private:
-    platform::IRenderer& renderer;
-};
+    private:
+        platform::IRenderer& renderer;
+    };
 } // namespace engine
