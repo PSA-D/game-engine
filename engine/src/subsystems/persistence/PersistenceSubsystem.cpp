@@ -259,16 +259,37 @@ namespace engine::subsystems
         std::filesystem::rename(temporary, file, error);
         if (error)
         {
-            // Niet elk platform vervangt een bestaand bestand: haal het oude weg en probeer opnieuw.
-            std::filesystem::remove(file, ignored);
+            // Niet elk platform vervangt een bestaand bestand. Bewaar het oude bestand als backup
+            // totdat het nieuwe bestand veilig op zijn plaats staat.
+            auto backup = file;
+            backup += ".bak";
+
+            std::filesystem::remove(backup, ignored);
+            if (std::filesystem::exists(backup, ignored))
+            {
+                std::filesystem::remove(temporary, ignored);
+                lastError = PersistenceError::IoError;
+                return false;
+            }
             error.clear();
-            std::filesystem::rename(temporary, file, error);
-        }
-        if (error)
-        {
-            std::filesystem::remove(temporary, ignored);
-            lastError = PersistenceError::IoError;
-            return false;
+            std::filesystem::rename(file, backup, error);
+            if (!error)
+            {
+                std::filesystem::rename(temporary, file, error);
+                if (!error)
+                {
+                    std::filesystem::remove(backup, ignored);
+                }
+            }
+
+            if (error)
+            {
+                std::error_code restoreError;
+                std::filesystem::rename(backup, file, restoreError);
+                std::filesystem::remove(temporary, ignored);
+                lastError = PersistenceError::IoError;
+                return false;
+            }
         }
         return true;
     }
