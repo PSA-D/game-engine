@@ -4,6 +4,7 @@
 #include "runtime/Region.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <memory>
 
 namespace
 {
@@ -29,6 +30,31 @@ namespace
         void onDestroy() override
         {
             ++destroyCount;
+        }
+    };
+
+    class RemovingBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        using BehaviourScript::BehaviourScript;
+
+        bool removeInUpdate{false};
+        std::shared_ptr<int> destroyCount = std::make_shared<int>();
+
+        void onStart() override {}
+
+        void onUpdate() override
+        {
+            if (removeInUpdate)
+            {
+                removeInUpdate = false;
+                static_cast<void>(getOwner().removeComponent(*this));
+            }
+        }
+
+        void onDestroy() override
+        {
+            ++(*destroyCount);
         }
     };
 } // namespace
@@ -79,4 +105,19 @@ TEST_CASE("BehaviourScript lifecycle hooks run in expected order", "[unit][runti
         behaviour.update();
         CHECK(behaviour.updateCount == 1);
     }
+}
+
+TEST_CASE("Removing a started BehaviourScript runs onDestroy", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& gameObject = region.createGameObject();
+    auto& behaviour = gameObject.addComponent<RemovingBehaviour>();
+    const std::shared_ptr<int> destroyCount = behaviour.destroyCount;
+
+    behaviour.update();
+    behaviour.removeInUpdate = true;
+    gameObject.updateBehaviours();
+
+    CHECK(*destroyCount == 1);
+    CHECK_FALSE(gameObject.hasComponent<RemovingBehaviour>());
 }

@@ -3,6 +3,7 @@
 #include "Subscription.h"
 
 #include <any>
+#include <cstdint>
 #include <functional>
 #include <typeindex>
 #include <utility>
@@ -16,17 +17,22 @@ namespace engine
         template <typename T>
         auto subscribe(std::function<void(const T&)> callback) -> Subscription
         {
-            const std::size_t index = subscribers_.size();
+            const std::uint64_t id = nextSubscriberId_++;
             subscribers_.push_back(Subscriber{
+                id,
                 typeid(T),
                 [callback = std::move(callback)](const std::any& value) { callback(std::any_cast<const T&>(value)); },
             });
             return Subscription(
-                [this, index]
+                [this, id]
                 {
-                    if (index < subscribers_.size())
+                    for (auto& subscriber : subscribers_)
                     {
-                        subscribers_[index].connected = false;
+                        if (subscriber.id == id)
+                        {
+                            subscriber.connected = false;
+                            break;
+                        }
                     }
                 });
         }
@@ -42,6 +48,7 @@ namespace engine
     private:
         struct Subscriber
         {
+            std::uint64_t id;
             std::type_index type;
             std::function<void(const std::any&)> invoker;
             bool connected{true};
@@ -55,5 +62,6 @@ namespace engine
 
         std::vector<Subscriber> subscribers_;
         std::vector<PendingEvent> pending_;
+        std::uint64_t nextSubscriberId_{1};
     };
 } // namespace engine

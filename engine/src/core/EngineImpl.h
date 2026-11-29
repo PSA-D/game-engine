@@ -34,6 +34,7 @@ namespace engine
         auto operator=(EngineImpl&&) -> EngineImpl& = delete;
 
         void run();
+        [[nodiscard]] SceneManager& getSceneManager() noexcept;
 
     private:
         // ┌──────────────────────────────────────────────────────────────────────┐

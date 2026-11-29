@@ -3,6 +3,7 @@
 #include "runtime/GameObject.h"
 
 #include <algorithm>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -123,6 +124,10 @@ namespace engine
 
     void Region::adopt(std::unique_ptr<GameObject> gameObject)
     {
+        if (gameObject == nullptr)
+            throw std::invalid_argument("Region::adopt: het GameObject is nullptr.");
+
+        gameObject->setRegion(*this);
         gameObjects.push_back(std::move(gameObject));
     }
 

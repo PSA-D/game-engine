@@ -30,4 +30,9 @@ namespace engine
         std::cout << "[Engine] '" << window->getTitle() << "' gestart\n";
         gameLoop.run();
     }
+
+    SceneManager& EngineImpl::getSceneManager() noexcept
+    {
+        return sceneManager;
+    }
 } // namespace engine

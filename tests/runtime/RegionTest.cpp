@@ -235,6 +235,12 @@ namespace engine
         target.adopt(std::move(detached));
         REQUIRE(target.getGameObjects().size() == 1);
         CHECK(target.getGameObjects().front()->getId() == id);
+        auto& adopted = *target.getGameObjects().front();
+        CHECK(&adopted.getRegion() == &target);
+
+        target.requestDestroy(adopted);
+        target.processPendingDestruction();
+        CHECK(target.getGameObjects().empty());
     }
 
     TEST_CASE("detach met onbekend id geeft nullptr terug en laat Region intact", "[unit][runtime]")

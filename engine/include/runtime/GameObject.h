@@ -125,8 +125,7 @@ namespace engine
                 {
                     if (idx == 0)
                     {
-                        unregisterBehaviour(component->get());
-                        components.erase(component);
+                        removeOwnedComponent(component->get());
                         return true;
                     }
                     --idx;
@@ -141,19 +140,20 @@ namespace engine
         [[nodiscard]] std::size_t removeComponents()
         {
             static_assert(std::is_base_of_v<Component, T>);
+            std::vector<Component*> matched;
             for (const auto& component : components)
             {
                 if (dynamic_cast<T*>(component.get()) != nullptr)
-                    unregisterBehaviour(component.get());
+                    matched.push_back(component.get());
             }
 
-            const auto oldSize = components.size();
-            components.erase(std::remove_if(components.begin(),
-                                            components.end(),
-                                            [](const auto& component)
-                                            { return dynamic_cast<T*>(component.get()) != nullptr; }),
-                             components.end());
-            return oldSize - components.size();
+            std::size_t removed = 0;
+            for (Component* component : matched)
+            {
+                removed += removeOwnedComponent(component) ? 1 : 0;
+            }
+            applyPendingComponentRemovals();
+            return removed;
         }
 
         [[nodiscard]] Transform& getTransform() noexcept;
@@ -181,6 +181,9 @@ namespace engine
 
         GameObject(Region& ownerRegion, std::string objectName);
         void unregisterBehaviour(Component* component) noexcept;
+        bool removeOwnedComponent(Component* component);
+        void applyPendingComponentRemovals();
+        void setRegion(Region& ownerRegion) noexcept;
 
         static std::atomic<std::uint64_t> nextId;
 
@@ -196,6 +199,8 @@ namespace engine
         // Hierdoor hoeft er geen dynamic_cast<> in elke frame aangeroepen te worden
         // en hoeft niet elke component te worden langs gegaan.
         std::vector<BehaviourScript*> behaviourScripts;
+        std::vector<Component*> pendingComponentRemovals;
+        bool updatingBehaviours{false};
         bool pendingDestroy{false};
     };
 } // namespace engine

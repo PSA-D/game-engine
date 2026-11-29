@@ -36,7 +36,7 @@ namespace engine
         }
         if (activeScene_ != nullptr)
         {
-            events_.publish(SceneDeactivated{activeScene_});
+            events_.publish(SceneDeactivated{activeScene_->getId(), activeScene_->getName()});
         }
         activeScene_ = &scene;
         events_.publish(SceneActivated{activeScene_});
@@ -53,7 +53,7 @@ namespace engine
         }
         if (activeScene_ == &scene)
         {
-            events_.publish(SceneDeactivated{activeScene_});
+            events_.publish(SceneDeactivated{activeScene_->getId(), activeScene_->getName()});
             activeScene_ = nullptr;
         }
         scenes_.erase(found);

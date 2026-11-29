@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -21,7 +22,8 @@ namespace engine
     // Event voor het deactiveren van een scene (voor EventBus)
     struct SceneDeactivated
     {
-        Scene* scene;
+        std::uint64_t sceneId;
+        std::string sceneName;
     };
 
     class SceneManager

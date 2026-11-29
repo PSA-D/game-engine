@@ -71,6 +71,7 @@ add_executable(RuntimeTests
         runtime/RegionTest.cpp
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
+        runtime/EventBusTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
