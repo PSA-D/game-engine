@@ -12,10 +12,12 @@ namespace engine
     EngineImpl::EngineImpl(const EngineConfig& config)
         : factory(core::createPlatformFactory(config.platformBackend))
         , window(factory->createWindow(core::makeWindowConfig(config)))
+        , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
         , input(*inputSource)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
+        , render(*renderer)
         , sceneManager(eventBus)
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)

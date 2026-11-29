@@ -2,6 +2,7 @@
 
 #include "IPlatformPaths.h"
 #include "platform/IInputSource.h"
+#include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "platform/WindowConfig.h"
 
@@ -37,5 +38,7 @@ namespace engine::platform
         // Maakt de bron van input-events voor dit venster. Het window moet langer leven dan de input source.
         [[nodiscard]] virtual std::unique_ptr<IInputSource> createInputSource(IWindow& window) = 0;
         [[nodiscard]] virtual std::unique_ptr<IPlatformPaths> createPlatformPaths() = 0;
+
+        [[nodiscard]] virtual std::unique_ptr<IRenderer> createRenderer(IWindow& window) = 0;
     };
 } // namespace engine::platform

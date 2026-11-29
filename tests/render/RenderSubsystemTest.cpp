@@ -1,6 +1,11 @@
 #include "subsystems/render/RenderSubsystem.h"
 
+#include "components/SpriteRenderer.h"
 #include "platform/ImageData.h"
+#include "runtime/Level.h"
+#include "runtime/Region.h"
+#include "runtime/Scene.h"
+#include "systems/render/Camera.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
@@ -143,6 +148,47 @@ TEST_CASE("RenderSubsystem renders cameras in priority order", "[render][subsyst
     REQUIRE(renderer.drawCalls.size() == 2);
     CHECK(renderer.drawCalls[0].params.position.x == 50.0F);
     CHECK(renderer.drawCalls[1].params.position.x == 30.0F);
+    subsystem.endFrame();
+}
+
+TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render][subsystem]")
+{
+    FakeRenderer renderer;
+    renderer.outputSize = {100.0F, 100.0F};
+    engine::subsystems::RenderSubsystem subsystem(renderer);
+    TestTexture texture;
+
+    engine::Scene scene{1, "Main"};
+    engine::Level& level = scene.createLevel("Level");
+    engine::Region& region = level.createRegion("Region");
+    level.activateRegion(region);
+    scene.activateLevel(level);
+
+    engine::GameObject& cameraObject = region.createGameObject("Camera");
+    auto& camera = cameraObject.addComponent<engine::Camera>();
+    camera.priority = 2;
+    camera.zoom = 1.0F;
+
+    engine::GameObject& spriteObject = region.createGameObject("Sprite");
+    engine::DrawParams params;
+    params.position = {10.0F, 10.0F};
+    params.size = {20.0F, 20.0F};
+    params.sourceRect = {{1.0F, 2.0F}, {8.0F, 9.0F}};
+    params.tint = {12, 34, 56, 78};
+    spriteObject.addComponent<engine::SpriteRenderer>(texture, params);
+
+    subsystem.beginFrame();
+    subsystem.render(scene);
+
+    REQUIRE(renderer.drawCalls.size() == 1);
+    CHECK(renderer.drawCalls[0].params.position.x == 50.0F);
+    CHECK(renderer.drawCalls[0].params.position.y == 50.0F);
+    CHECK(renderer.drawCalls[0].params.size == engine::Vector2{20.0F, 20.0F});
+    CHECK(renderer.drawCalls[0].params.sourceRect == params.sourceRect);
+    CHECK(renderer.drawCalls[0].params.tint.r == 12);
+    CHECK(renderer.drawCalls[0].params.tint.g == 34);
+    CHECK(renderer.drawCalls[0].params.tint.b == 56);
+    CHECK(renderer.drawCalls[0].params.tint.a == 78);
     subsystem.endFrame();
 }
 

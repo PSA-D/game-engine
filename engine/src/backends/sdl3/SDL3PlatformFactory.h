@@ -18,5 +18,6 @@ namespace engine::backends
         [[nodiscard]] std::unique_ptr<platform::IWindow> createWindow(const platform::WindowConfig& config) override;
         [[nodiscard]] std::unique_ptr<platform::IInputSource> createInputSource(platform::IWindow& window) override;
         [[nodiscard]] std::unique_ptr<platform::IPlatformPaths> createPlatformPaths() override;
+        [[nodiscard]] std::unique_ptr<platform::IRenderer> createRenderer(platform::IWindow& window) override;
     };
 } // namespace engine::backends

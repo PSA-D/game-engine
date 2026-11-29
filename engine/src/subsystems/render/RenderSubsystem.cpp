@@ -1,6 +1,10 @@
 #include "subsystems/render/RenderSubsystem.h"
 
+#include "components/SpriteRenderer.h"
 #include "platform/DrawParams.h"
+#include "runtime/Scene.h"
+#include "runtime/Transform.h"
+#include "systems/render/Camera.h"
 
 #include <algorithm>
 #include <cmath>
@@ -39,6 +43,8 @@ namespace engine::subsystems
                  viewportTop + (viewportHeight * 0.5F) + (cameraY * view.zoom) - (pixelHeight * 0.5F)},
                 {pixelWidth, pixelHeight},
                 item.rotation - view.rotation,
+                item.sourceRect,
+                item.tint,
             };
         }
     } // namespace
@@ -114,7 +120,45 @@ namespace engine::subsystems
 
     void RenderSubsystem::render(Scene& scene)
     {
-        static_cast<void>(scene);
+        for (Camera* camera : scene.findComponents<Camera>())
+        {
+            if (!camera->isEnabled())
+            {
+                continue;
+            }
+
+            Transform& transform = camera->getOwner().getTransform();
+            CameraView view;
+            view.position = transform.getWorldPosition();
+            view.rotation = transform.getWorldRotation();
+            view.zoom = camera->zoom;
+            view.viewport = camera->viewport;
+            view.priority = camera->priority;
+            submitCamera(view);
+        }
+
+        for (SpriteRenderer* sprite : scene.findComponents<SpriteRenderer>())
+        {
+            if (!sprite->isEnabled())
+            {
+                continue;
+            }
+
+            const DrawParams& params = sprite->getDrawParams();
+            Transform& transform = sprite->getOwner().getTransform();
+            RenderItem item;
+            item.texture = &sprite->getTexture();
+            item.sourceRect = params.sourceRect;
+            item.position = transform.getWorldPosition();
+            item.position.x += params.position.x;
+            item.position.y += params.position.y;
+            item.rotation = transform.getWorldRotation() + params.rotation;
+            item.pivot = {0.5F, 0.5F};
+            item.size = params.size;
+            item.tint = params.tint;
+            submit(item);
+        }
+
         render();
     }
 

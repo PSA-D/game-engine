@@ -25,6 +25,7 @@ add_library(engine STATIC
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
+        include/components/SpriteRenderer.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -75,7 +76,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-       
+        src/components/SpriteRenderer.cpp
 
         # Platform
         src/platform/Events.h
@@ -100,6 +101,10 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3Window.cpp
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/NullRenderer.cpp
+        src/backends/NullRenderer.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
