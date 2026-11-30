@@ -1,10 +1,12 @@
 #pragma once
 
-#include "TempFile.h"
+#include "PersistenceTestData.h"
 #include "platform/IPlatformPaths.h"
 #include "runtime/DataNode.h"
 #include "subsystems/persistence/GameData.h"
 #include "subsystems/persistence/ISaveStrategy.h"
+
+#include <catch2/catch_test_macros.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -14,6 +16,8 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <fstream>
+#include <sstream>
 
 namespace engine::subsystems
 {
@@ -48,14 +52,8 @@ namespace engine::subsystems
     class NoDiskPaths final : public platform::IPlatformPaths
     {
     public:
-        [[nodiscard]] std::filesystem::path getAssetRoot() const override
-        {
-            return "assets";
-        }
-        [[nodiscard]] std::filesystem::path getUserDataPath() const override
-        {
-            return "user";
-        }
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override { return "assets"; }
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override { return "user"; }
     };
 
     // Een eigen tijdelijke map per test, met een assetmap en een gebruikersmap erin.
@@ -77,18 +75,9 @@ namespace engine::subsystems
         TestPaths(TestPaths&&) = delete;
         auto operator=(TestPaths&&) -> TestPaths& = delete;
 
-        [[nodiscard]] std::filesystem::path getAssetRoot() const override
-        {
-            return root / "assets";
-        }
-        [[nodiscard]] std::filesystem::path getUserDataPath() const override
-        {
-            return root / "user";
-        }
-        [[nodiscard]] const std::filesystem::path& getRoot() const
-        {
-            return root;
-        }
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override { return root / "assets"; }
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override { return root / "user"; }
+        [[nodiscard]] const std::filesystem::path& getRoot() const { return root; }
 
     private:
         // Uniek per test, ook als tests tegelijk in aparte processen draaien.
@@ -122,17 +111,59 @@ namespace engine::subsystems
                 return std::nullopt;
 
             GameData data;
-            data.version =
-                static_cast<std::uint32_t>(std::stoul(text.substr(prefix.size(), separator - prefix.size())));
+            data.version = static_cast<std::uint32_t>(
+                std::stoul(text.substr(prefix.size(), separator - prefix.size())));
             data.root = DataNode(text.substr(separator + 1));
             return data;
         }
 
-        [[nodiscard]] std::string fileExtension() const override
-        {
-            return ".fake";
-        }
+        [[nodiscard]] std::string fileExtension() const override { return ".fake"; }
     };
+
+    // Een tijdelijk bestand dat zichzelf opruimt, zodat de tests niets achterlaten.
+    class TempFile
+    {
+    public:
+        explicit TempFile(const std::string& name)
+            : path(std::filesystem::temp_directory_path() / name)
+        {
+            std::filesystem::remove(path);
+        }
+        ~TempFile()
+        {
+            std::error_code ignored;
+            std::filesystem::remove(path, ignored);
+        }
+        TempFile(const TempFile&) = delete;
+        auto operator=(const TempFile&) -> TempFile& = delete;
+        TempFile(TempFile&&) = delete;
+        auto operator=(TempFile&&) -> TempFile& = delete;
+
+        [[nodiscard]] const std::filesystem::path& getPath() const
+        {
+            return path;
+        }
+
+    private:
+        std::filesystem::path path;
+    };
+
+    // Binaire modus voorkomt dat Windows regeleindes aanpast.
+    inline void writeFile(const std::filesystem::path& path, const std::string& text)
+    {
+        std::ofstream output(path, std::ios::binary);
+        REQUIRE(output.is_open());
+        output << text;
+    }
+
+    inline auto readFile(const std::filesystem::path& path) -> std::string
+    {
+        std::ifstream input(path, std::ios::binary);
+        REQUIRE(input.is_open());
+        std::ostringstream buffer;
+        buffer << input.rdbuf();
+        return buffer.str();
+    }
 
     // Schrijft een bestand en maakt de mappen erboven aan.
     inline void writeFileWithFolders(const std::filesystem::path& file, const std::string& text)
