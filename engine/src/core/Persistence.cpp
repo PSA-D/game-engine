@@ -1,6 +1,4 @@
-#include "Persistence.h"
-
-#include "core/Persistence.h"
+#include "facades/Persistence.h"
 #include "subsystems/persistence/GameData.h"
 #include "subsystems/persistence/PersistenceSubsystem.h"
 
@@ -67,13 +65,4 @@ namespace engine
         return subsystem->loadLevel(name);
     }
 
-    PersistenceError Persistence::getLastError()
-    {
-        return subsystem == nullptr ? PersistenceError::NotAvailable : subsystem->getLastError();
-    }
-
-    std::string_view Persistence::describeError(PersistenceError error)
-    {
-        return subsystems::describeError(error);
-    }
 } // namespace engine

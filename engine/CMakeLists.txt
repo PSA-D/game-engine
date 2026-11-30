@@ -44,7 +44,7 @@ add_library(engine STATIC
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
         src/core/Persistence.cpp
-        src/core/Persistence.h
+        include/facades/Persistence.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -123,6 +123,8 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         include/runtime/LoadingScene.h
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 )
 
 target_include_directories(engine

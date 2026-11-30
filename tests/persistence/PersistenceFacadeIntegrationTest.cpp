@@ -4,7 +4,7 @@
 #include "LevelTestData.h"
 #include "PersistenceTestData.h"
 #include "core/ComponentRegistry.h"
-#include "core/Persistence.h"
+#include "facades/Persistence.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 #include "subsystems/persistence/PersistenceSubsystem.h"
 
@@ -82,38 +82,6 @@ namespace engine
         REQUIRE(loaded.has_value());
         CHECK(*loaded == save);
         CHECK(loaded->get("score")->tryInt() == 120);
-        CHECK(Persistence::getLastError() == PersistenceError::None);
-    }
-
-    TEST_CASE("De facade meldt de reden van een fout", "[integration][persistence]")
-    {
-        const RunningEngine running;
-
-        SECTION("Een ontbrekend bestand")
-        {
-            CHECK_FALSE(Persistence::loadGame("bestaat-niet").has_value());
-            CHECK(Persistence::getLastError() == PersistenceError::NotFound);
-        }
-        SECTION("Een ongeldige naam")
-        {
-            CHECK_FALSE(Persistence::saveGame("../evil", makeSaveData()));
-            CHECK(Persistence::getLastError() == PersistenceError::InvalidName);
-        }
-        SECTION("Een beschadigd bestand")
-        {
-            test::writeFileWithFolders(running.paths.getUserDataPath() / "saves" / "kapot.json", "geen json");
-
-            CHECK_FALSE(Persistence::loadGame("kapot").has_value());
-            CHECK(Persistence::getLastError() == PersistenceError::InvalidData);
-        }
-        SECTION("Na een succes is de fout weer leeg")
-        {
-            CHECK_FALSE(Persistence::loadGame("bestaat-niet").has_value());
-            REQUIRE(Persistence::saveGame("slot1", makeSaveData()));
-            CHECK(Persistence::getLastError() == PersistenceError::None);
-        }
-
-        CHECK_FALSE(Persistence::describeError(Persistence::getLastError()).empty());
     }
 
     TEST_CASE("Slots tonen en verwijderen via de facade", "[integration][persistence]")
@@ -149,6 +117,5 @@ namespace engine
         }
 
         CHECK_FALSE(Persistence::loadGame("slot1").has_value());
-        CHECK(Persistence::getLastError() == PersistenceError::NotAvailable);
     }
 } // namespace engine

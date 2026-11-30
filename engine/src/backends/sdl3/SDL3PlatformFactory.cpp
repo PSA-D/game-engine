@@ -2,6 +2,7 @@
 
 #include "backends/sdl3/SDL3InputSource.h"
 #include "backends/sdl3/SDL3Window.h"
+#include "backends/sdl3/SDL3PlatformPaths.h"
 
 #include <SDL3/SDL.h>
 #include <stdexcept>
@@ -28,5 +29,11 @@ namespace engine::backends
     std::unique_ptr<platform::IInputSource> SDL3PlatformFactory::createInputSource(platform::IWindow& window)
     {
         return std::make_unique<SDL3InputSource>(window);
+    }
+
+    std::unique_ptr<platform::IPlatformPaths>
+    SDL3PlatformFactory::createPlatformPaths()
+    {
+        return std::make_unique<SDL3PlatformPaths>();
     }
 } // namespace engine::backends

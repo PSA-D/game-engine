@@ -12,9 +12,12 @@
 #include "subsystems/debug/DebugSubsystem.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
+#include "subsystems/persistence/PersistenceSubsystem.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
+#include "facades/Persistence.h"
+#include "core/ComponentRegistry.h"
 
 #include <memory>
 
@@ -49,7 +52,9 @@ namespace engine
         std::unique_ptr<platform::IWindow> window;
         // renderer komt HIER (na window, voor inputSource)
         std::unique_ptr<platform::IInputSource> inputSource;
+
         // audioBackend, paths komen hier
+        std::unique_ptr<platform::IPlatformPaths> paths;
 
         // 2. Subsystemen, in de volgorde van het KD
         // assets komt hier
@@ -61,6 +66,8 @@ namespace engine
         subsystems::UISubsystem ui;
         subsystems::AISubsystem ai;
         // persistence komt hier
+        ComponentRegistry componentRegistry;
+        std::unique_ptr<subsystems::PersistenceSubsystem> persistence;
         subsystems::LevelEditor editor;
         subsystems::DebugSubsystem debug;
 

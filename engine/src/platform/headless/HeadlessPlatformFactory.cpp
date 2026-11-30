@@ -14,4 +14,23 @@ namespace engine::platform
     {
         return std::make_unique<HeadlessInputSource>();
     }
+
+    class HeadlessPlatformPaths final : public IPlatformPaths
+    {
+    public:
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override
+        {
+            return "assets";
+        }
+
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override
+        {
+            return "userdata";
+        }
+    };
+
+    std::unique_ptr<IPlatformPaths>HeadlessPlatformFactory::createPlatformPaths()
+    {
+        return std::make_unique<HeadlessPlatformPaths>();
+    }
 } // namespace engine::platform
