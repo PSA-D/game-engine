@@ -7,17 +7,16 @@
 #include "subsystems/persistence/ISaveStrategy.h"
 
 #include <catch2/catch_test_macros.hpp>
-
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <random>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
-#include <fstream>
-#include <sstream>
 
 namespace engine::subsystems
 {
@@ -52,8 +51,14 @@ namespace engine::subsystems
     class NoDiskPaths final : public platform::IPlatformPaths
     {
     public:
-        [[nodiscard]] std::filesystem::path getAssetRoot() const override { return "assets"; }
-        [[nodiscard]] std::filesystem::path getUserDataPath() const override { return "user"; }
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override
+        {
+            return "assets";
+        }
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override
+        {
+            return "user";
+        }
     };
 
     // Een eigen tijdelijke map per test, met een assetmap en een gebruikersmap erin.
@@ -75,9 +80,18 @@ namespace engine::subsystems
         TestPaths(TestPaths&&) = delete;
         auto operator=(TestPaths&&) -> TestPaths& = delete;
 
-        [[nodiscard]] std::filesystem::path getAssetRoot() const override { return root / "assets"; }
-        [[nodiscard]] std::filesystem::path getUserDataPath() const override { return root / "user"; }
-        [[nodiscard]] const std::filesystem::path& getRoot() const { return root; }
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override
+        {
+            return root / "assets";
+        }
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override
+        {
+            return root / "user";
+        }
+        [[nodiscard]] const std::filesystem::path& getRoot() const
+        {
+            return root;
+        }
 
     private:
         // Uniek per test, ook als tests tegelijk in aparte processen draaien.
@@ -111,13 +125,16 @@ namespace engine::subsystems
                 return std::nullopt;
 
             GameData data;
-            data.version = static_cast<std::uint32_t>(
-                std::stoul(text.substr(prefix.size(), separator - prefix.size())));
+            data.version =
+                static_cast<std::uint32_t>(std::stoul(text.substr(prefix.size(), separator - prefix.size())));
             data.root = DataNode(text.substr(separator + 1));
             return data;
         }
 
-        [[nodiscard]] std::string fileExtension() const override { return ".fake"; }
+        [[nodiscard]] std::string fileExtension() const override
+        {
+            return ".fake";
+        }
     };
 
     // Een tijdelijk bestand dat zichzelf opruimt, zodat de tests niets achterlaten.
