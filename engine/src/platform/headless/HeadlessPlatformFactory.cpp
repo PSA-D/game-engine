@@ -29,7 +29,7 @@ namespace engine::platform
         }
     };
 
-    std::unique_ptr<IPlatformPaths>HeadlessPlatformFactory::createPlatformPaths()
+    std::unique_ptr<IPlatformPaths> HeadlessPlatformFactory::createPlatformPaths()
     {
         return std::make_unique<HeadlessPlatformPaths>();
     }

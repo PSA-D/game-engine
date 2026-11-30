@@ -1,7 +1,9 @@
 #pragma once
 
+#include "core/ComponentRegistry.h"
 #include "core/EngineConfig.h"
 #include "core/GameLoop.h"
+#include "facades/Persistence.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
 #include "platform/IWindow.h"
@@ -16,8 +18,6 @@
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
-#include "facades/Persistence.h"
-#include "core/ComponentRegistry.h"
 
 #include <memory>
 

@@ -10,4 +10,4 @@ namespace engine::backends
         [[nodiscard]] std::filesystem::path getAssetRoot() const override;
         [[nodiscard]] std::filesystem::path getUserDataPath() const override;
     };
-}
+} // namespace engine::backends

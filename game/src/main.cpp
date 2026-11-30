@@ -23,13 +23,9 @@ auto main() -> int
         engine::Engine game{config};
 
         // Demo persistence: award 100 gold every launch.
-        auto save = engine::Persistence::loadGame(SAVE_SLOT)
-            .value_or(engine::DataNode::makeObject());
+        auto save = engine::Persistence::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
 
-        const auto gold =
-            save.get("gold")
-                ? save.get("gold")->tryInt().value_or(0)
-                : 0;
+        const auto gold = save.get("gold") ? save.get("gold")->tryInt().value_or(0) : 0;
 
         save.set("gold", engine::DataNode(gold + 100));
         engine::Persistence::saveGame(SAVE_SLOT, save);

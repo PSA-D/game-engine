@@ -11,4 +11,4 @@ namespace engine::backends
     {
         return "userdata";
     }
-}
+} // namespace engine::backends

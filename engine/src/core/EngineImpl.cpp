@@ -18,7 +18,7 @@ namespace engine
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
     {
         persistence = std::make_unique<subsystems::PersistenceSubsystem>(
-        std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry);
+            std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry);
         Persistence::setSystem(persistence.get());
 
         const Size size = window->getSize();
