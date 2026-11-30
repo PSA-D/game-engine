@@ -17,18 +17,18 @@ namespace engine
     class ComponentRegistry
     {
     public:
-        using SaveFunction = std::function<std::optional<DataNode>(const Component&)>;
+        using SaveComponentFunction = std::function<std::optional<DataNode>(const Component&)>;
 
-        using LoadFunction = std::function<Component*(GameObject&, const DataNode&)>;
-
-        template <typename T>
-        using SaveFn = std::function<std::optional<DataNode>(const T&)>;
+        using LoadComponentFunction = std::function<Component*(GameObject&, const DataNode&)>;
 
         template <typename T>
-        using LoadFn = std::function<T*(GameObject&, const DataNode&)>;
+        using SaveFunction = std::function<std::optional<DataNode>(const T&)>;
 
         template <typename T>
-        void registerType(const std::string& typeName, SaveFn<T> save, LoadFn<T> load)
+        using LoadFunction = std::function<T*(GameObject&, const DataNode&)>;
+
+        template <typename T>
+        void registerType(const std::string& typeName, SaveFunction<T> save, LoadFunction<T> load)
         {
             saveEntries[typeid(T)] = {typeName,
                                       [typeName, save](const Component& component) -> std::optional<DataNode>
@@ -69,12 +69,12 @@ namespace engine
         struct SaveEntry
         {
             std::string typeName;
-            SaveFunction save;
+            SaveComponentFunction save;
         };
 
         struct LoadEntry
         {
-            LoadFunction load;
+            LoadComponentFunction load;
         };
 
         std::unordered_map<std::type_index, SaveEntry> saveEntries;
