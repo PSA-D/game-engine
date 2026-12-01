@@ -136,6 +136,8 @@ add_library(engine STATIC
         src/subsystems/audio/AudioCategory.h
         src/subsystems/audio/MusicInstance.h
         src/subsystems/audio/ActiveSfx.h
+        src/subsystems/audio/MusicController.cpp
+        src/subsystems/audio/MusicController.h
 )
 
 target_include_directories(engine
