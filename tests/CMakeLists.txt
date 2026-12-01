@@ -20,6 +20,8 @@ add_executable(EngineTests
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
         platform/VoiceHandleTest.cpp
+        subsystems/Audio/MusicInstanceTests.cpp
+        subsystems/Audio/ActiveSfxTests.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE

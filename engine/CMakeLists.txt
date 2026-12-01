@@ -133,6 +133,9 @@ add_library(engine STATIC
         src/platform/IAudioClip.h
         src/platform/AudioData.h
         src/platform/VoiceHandle.h
+        src/subsystems/audio/AudioCategory.h
+        src/subsystems/audio/MusicInstance.h
+        src/subsystems/audio/ActiveSfx.h
 )
 
 target_include_directories(engine
