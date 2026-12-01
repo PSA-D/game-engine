@@ -2,6 +2,8 @@
 
 namespace engine
 {
+    using engine::PlaybackState;
+
     const engine::assets::AudioClipHandle&
     AudioSource::getAudioClip() const
     {
@@ -29,29 +31,62 @@ namespace engine
         return loop;
     }
 
+    void AudioSource::setLooping(bool shouldLoop)
+    {
+        loop = shouldLoop;
+    }
+
     bool AudioSource::isSpatial() const
     {
         return spatial;
     }
 
-    bool AudioSource::isPlayRequested() const
+    void AudioSource::setSpatial(bool isSpatialSource)
     {
-        return playRequested;
+        spatial = isSpatialSource;
+    }
+
+    PlaybackState AudioSource::getPlaybackState() const
+    {
+        return playbackState;
+    }
+
+    void AudioSource::setPlaybackState(PlaybackState newState)
+    {
+        playbackState = newState;
+    }
+
+    bool AudioSource::isPlaying() const
+    {
+        return playbackState == PlaybackState::Playing;
+    }
+
+    bool AudioSource::isPaused() const
+    {
+        return playbackState == PlaybackState::Paused;
+    }
+
+    bool AudioSource::isStopped() const
+    {
+        return playbackState == PlaybackState::Stopped;
     }
 
     void AudioSource::play(bool shouldLoop)
     {
         loop = shouldLoop;
-        playRequested = true;
+        playbackState = PlaybackState::Playing;
     }
 
     void AudioSource::pause()
     {
-        playRequested = false;
+        if (playbackState == PlaybackState::Playing)
+        {
+            playbackState = PlaybackState::Paused;
+        }
     }
 
     void AudioSource::stop()
     {
-        playRequested = false;
+        playbackState = PlaybackState::Stopped;
     }
 }

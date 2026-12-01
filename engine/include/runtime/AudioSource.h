@@ -1,6 +1,7 @@
 #pragma once
 
 #include "assets/AudioClipHandle.h"
+#include "runtime/PlaybackState.h"
 
 namespace engine
 {
@@ -14,9 +15,17 @@ namespace engine
         void setVolume(float newVolume);
 
         [[nodiscard]] bool isLooping() const;
-        [[nodiscard]] bool isSpatial() const;
+        void setLooping(bool shouldLoop);
 
-        [[nodiscard]] bool isPlayRequested() const;
+        [[nodiscard]] bool isSpatial() const;
+        void setSpatial(bool isSpatialSource);
+
+        [[nodiscard]] PlaybackState getPlaybackState() const;
+        void setPlaybackState(PlaybackState newState);
+
+        [[nodiscard]] bool isPlaying() const;
+        [[nodiscard]] bool isPaused() const;
+        [[nodiscard]] bool isStopped() const;
 
         void play(bool shouldLoop = false);
         void pause();
@@ -30,6 +39,6 @@ namespace engine
         bool loop{false};
         bool spatial{false};
 
-        bool playRequested{false};
+        PlaybackState playbackState{PlaybackState::Stopped};
     };
 }

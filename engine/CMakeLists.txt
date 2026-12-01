@@ -23,6 +23,8 @@ add_library(engine STATIC
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
         include/runtime/LoadingScene.h
+        include/runtime/AudioSource.h
+        include/runtime/PlaybackState.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -143,7 +145,6 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         src/runtime/AudioSource.cpp
-        include/runtime/AudioSource.h
 )
 
 target_include_directories(engine
