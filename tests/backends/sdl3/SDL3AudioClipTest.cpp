@@ -1,8 +1,7 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include "backends/sdl3/SDL3MixerAudio.h"
 #include "platform/AudioData.h"
 
+#include <catch2/catch_test_macros.hpp>
 #include <vector>
 
 using engine::backends::SDL3MixerAudio;
@@ -21,15 +20,14 @@ namespace
 
         return data;
     }
-}
+} // namespace
 
 TEST_CASE("SDL3MixerAudio can be constructed")
 {
     REQUIRE_NOTHROW(SDL3MixerAudio{});
 }
 
-TEST_CASE("SDL3MixerAudio creates clip from valid audio data",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio creates clip from valid audio data", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -40,8 +38,7 @@ TEST_CASE("SDL3MixerAudio creates clip from valid audio data",
     REQUIRE(clip != nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio rejects zero sample rate",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio rejects zero sample rate", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -53,8 +50,7 @@ TEST_CASE("SDL3MixerAudio rejects zero sample rate",
     REQUIRE(clip == nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio rejects zero channels",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio rejects zero channels", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -66,8 +62,7 @@ TEST_CASE("SDL3MixerAudio rejects zero channels",
     REQUIRE(clip == nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio rejects too many channels",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio rejects too many channels", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -79,8 +74,7 @@ TEST_CASE("SDL3MixerAudio rejects too many channels",
     REQUIRE(clip == nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio rejects empty sample buffer",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio rejects empty sample buffer", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -92,8 +86,7 @@ TEST_CASE("SDL3MixerAudio rejects empty sample buffer",
     REQUIRE(clip == nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio rejects sample count not divisible by channels",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio rejects sample count not divisible by channels", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -107,8 +100,7 @@ TEST_CASE("SDL3MixerAudio rejects sample count not divisible by channels",
     REQUIRE(clip == nullptr);
 }
 
-TEST_CASE("SDL3MixerAudio can play valid clip",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio can play valid clip", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -123,8 +115,7 @@ TEST_CASE("SDL3MixerAudio can play valid clip",
     REQUIRE(handle.isValid());
 }
 
-TEST_CASE("SDL3MixerAudio accepts stop on active voice",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio accepts stop on active voice", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -143,8 +134,7 @@ TEST_CASE("SDL3MixerAudio accepts stop on active voice",
     SUCCEED();
 }
 
-TEST_CASE("SDL3MixerAudio accepts pause and resume on active voice",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio accepts pause and resume on active voice", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
@@ -164,8 +154,7 @@ TEST_CASE("SDL3MixerAudio accepts pause and resume on active voice",
     SUCCEED();
 }
 
-TEST_CASE("SDL3MixerAudio accepts master volume changes",
-          "[backend][audio][integration]")
+TEST_CASE("SDL3MixerAudio accepts master volume changes", "[backend][audio][integration]")
 {
     SDL3MixerAudio backend;
 
