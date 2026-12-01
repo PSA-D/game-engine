@@ -22,6 +22,7 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/LoadingScene.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -63,6 +64,10 @@ add_library(engine STATIC
         src/platform/Events.h
         src/platform/IInputSource.h
         src/platform/INativeEventListener.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/AudioData.h
+        src/platform/VoiceHandle.h
 
         # Backends
         src/backends/sdl3/SDL3InputSource.cpp
@@ -101,17 +106,26 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
 
+        # Subsystems: audio
+        src/subsystems/audio/AudioSubsystem.h
+        src/subsystems/audio/AudioCategory.h
+        src/subsystems/audio/MusicInstance.h
+        src/subsystems/audio/ActiveSfx.h
+        src/subsystems/audio/MusicController.cpp
+        src/subsystems/audio/MusicController.h
+        src/subsystems/audio/SfxPlayer.cpp
+        src/subsystems/audio/SfxPlayer.h
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
-        src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
+
 
         # Platform
         src/platform/IPlatformFactory.h
@@ -128,18 +142,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        include/runtime/LoadingScene.h
-        src/platform/IAudioBackend.h
-        src/platform/IAudioClip.h
-        src/platform/AudioData.h
-        src/platform/VoiceHandle.h
-        src/subsystems/audio/AudioCategory.h
-        src/subsystems/audio/MusicInstance.h
-        src/subsystems/audio/ActiveSfx.h
-        src/subsystems/audio/MusicController.cpp
-        src/subsystems/audio/MusicController.h
-        src/subsystems/audio/SfxPlayer.cpp
-        src/subsystems/audio/SfxPlayer.h
+        src/runtime/AudioSource.cpp
+        include/runtime/AudioSource.h
 )
 
 target_include_directories(engine
