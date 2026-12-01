@@ -19,6 +19,7 @@ add_executable(EngineTests
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        platform/VoiceHandleTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -53,6 +54,7 @@ add_test(NAME UtilsTests COMMAND UtilsTests)
 add_executable(BackendTests
         backends/sdl3/SDL3InputSourceTest.cpp
         backends/sdl3/SDL3KeyMapTest.cpp
+        backends/sdl3/SDL3AudioClipTest.cpp
 )
 
 target_link_libraries(BackendTests PRIVATE
