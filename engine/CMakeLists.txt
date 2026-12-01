@@ -138,6 +138,8 @@ add_library(engine STATIC
         src/subsystems/audio/ActiveSfx.h
         src/subsystems/audio/MusicController.cpp
         src/subsystems/audio/MusicController.h
+        src/subsystems/audio/SfxPlayer.cpp
+        src/subsystems/audio/SfxPlayer.h
 )
 
 target_include_directories(engine
