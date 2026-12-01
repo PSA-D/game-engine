@@ -1,10 +1,11 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include "backends/sdl3/SDL3AudioClip.h"
+
 #include "platform/IAudioClip.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 
 namespace
 {
@@ -17,13 +18,9 @@ namespace
         spec.channels = 1;
         spec.freq = 44100;
 
-        return MIX_LoadRawAudio(
-            nullptr,
-            samples,
-            sizeof(samples),
-            &spec);
+        return MIX_LoadRawAudio(nullptr, samples, sizeof(samples), &spec);
     }
-}
+} // namespace
 
 TEST_CASE("SDL3AudioClip returns its duration", "[audio]")
 {

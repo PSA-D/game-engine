@@ -1,6 +1,6 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include "platform/VoiceHandle.h"
+
+#include <catch2/catch_test_macros.hpp>
 
 using engine::platform::VoiceHandle;
 

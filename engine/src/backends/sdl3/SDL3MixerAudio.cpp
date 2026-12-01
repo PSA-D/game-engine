@@ -4,7 +4,6 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
-
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
@@ -36,7 +35,8 @@ namespace engine::backends
 
         void logSdlError(const char* action)
         {
-            SDL_Log("SDL3MixerAudio: %s mislukt: %s", action, // NOLINT(cppcoreguidelines-pro-type-vararg)
+            SDL_Log("SDL3MixerAudio: %s mislukt: %s",
+                    action, // NOLINT(cppcoreguidelines-pro-type-vararg)
                     SDL_GetError());
         }
 
@@ -49,11 +49,11 @@ namespace engine::backends
 
     SDL3MixerAudio::SDL3MixerAudio()
     {
-        // De fabriek start SDL zelf. Het audiodeel starten we hier ook, zodat dit werkt ongeacht welke onderdelen de fabriek aanzet.
+        // De fabriek start SDL zelf. Het audiodeel starten we hier ook, zodat dit werkt ongeacht welke onderdelen de
+        // fabriek aanzet.
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
         {
-            throw std::runtime_error(std::string("SDL3MixerAudio: audio starten mislukt: ") +
-                                     SDL_GetError());
+            throw std::runtime_error(std::string("SDL3MixerAudio: audio starten mislukt: ") + SDL_GetError());
         }
 
         // Bij een fout in de constructor draait de destructor niet, dus hier zelf opruimen.
@@ -87,8 +87,7 @@ namespace engine::backends
     std::unique_ptr<platform::IAudioClip> SDL3MixerAudio::createClip(const platform::AudioData& data)
     {
         const bool valid = data.sampleRate > 0 && data.channels > 0 && data.channels <= MAX_CHANNELS &&
-                           !data.samples.empty() &&
-                           data.samples.size() % static_cast<std::size_t>(data.channels) == 0;
+                           !data.samples.empty() && data.samples.size() % static_cast<std::size_t>(data.channels) == 0;
         if (!valid)
         {
             SDL_Log("SDL3MixerAudio: geluid aanmaken mislukt: ongeldige audiodata.");
@@ -101,8 +100,8 @@ namespace engine::backends
         spec.channels = data.channels;
         spec.freq = data.sampleRate;
 
-        MIX_Audio* audio = MIX_LoadRawAudio(mixer, data.samples.data(),
-                                            data.samples.size() * sizeof(std::int16_t), &spec);
+        MIX_Audio* audio =
+            MIX_LoadRawAudio(mixer, data.samples.data(), data.samples.size() * sizeof(std::int16_t), &spec);
         if (audio == nullptr)
         {
             logSdlError("geluid aanmaken");
@@ -114,8 +113,7 @@ namespace engine::backends
         return std::make_unique<SDL3AudioClip>(audio, duration);
     }
 
-    platform::VoiceHandle SDL3MixerAudio::play(const platform::IAudioClip& clip, float volume,
-                                               float pitch, bool loop)
+    platform::VoiceHandle SDL3MixerAudio::play(const platform::IAudioClip& clip, float volume, float pitch, bool loop)
     {
         // Een clip van een andere backend kunnen we niet afspelen.
         const auto* sdlClip = dynamic_cast<const SDL3AudioClip*>(&clip);
@@ -158,8 +156,7 @@ namespace engine::backends
 
         slot.inUse = true;
         ++slot.generation;
-        return platform::VoiceHandle{.id = static_cast<std::uint32_t>(*index + 1),
-                                     .generation = slot.generation};
+        return platform::VoiceHandle{.id = static_cast<std::uint32_t>(*index + 1), .generation = slot.generation};
     }
 
     void SDL3MixerAudio::stop(platform::VoiceHandle voice)
