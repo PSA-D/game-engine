@@ -116,6 +116,8 @@ jobs:
         run: cmake --build build/ci --parallel
 
       - name: Run unit tests
+        env:
+          SDL_AUDIODRIVER: dummy
         run: ctest --test-dir build/ci --output-on-failure
 
       - name: Upload vcpkg logs
@@ -201,6 +203,7 @@ jobs:
 
       - name: Run sanitizer tests
         env:
+          SDL_AUDIODRIVER: dummy
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
         run: ctest --test-dir build/sanitizers --output-on-failure
