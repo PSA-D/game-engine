@@ -129,6 +129,10 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         include/runtime/LoadingScene.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/AudioData.h
+        src/platform/VoiceHandle.h
 )
 
 target_include_directories(engine
