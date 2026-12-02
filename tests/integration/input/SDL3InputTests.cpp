@@ -1,9 +1,8 @@
 #include "backends/sdl3/SDL3InputSource.h"
 #include "backends/sdl3/SDL3Window.h"
-#include "input/InputHandler.h"
-#include "input/InputSubsystem.h"
-#include "input/commands/FunctionCommand.h"
-#include "platform/IWindow.h"
+#include "subsystems/input/InputHandler.h"
+#include "subsystems/input/InputSubsystem.h"
+#include "subsystems/input/commands/FunctionCommand.h"
 
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
@@ -76,9 +75,9 @@ namespace
 TEST_CASE("SDL3InputSource integrates end-to-end with InputSubsystem and InputHandler", "[input][sdl3][integration]")
 {
     SDLTestFixture sdl;
-    WindowConfig windowConfig{1280, 720};
-    std::unique_ptr<SDL3Window> window = std::make_unique<SDL3Window>(windowConfig);
-    SDL3InputSource inputSource(window.get());
+    WindowConfig windowConfig{"", 1280, 720};
+    std::unique_ptr<IWindow> window = std::make_unique<SDL3Window>(windowConfig);
+    SDL3InputSource inputSource(*window);
     InputSubsystem inputSubsystem(inputSource);
 
     int jumpPressedCount = 0;
@@ -165,9 +164,9 @@ TEST_CASE("SDL3InputSource native event listener consumes events before InputSub
     };
 
     SDLTestFixture sdl;
-    WindowConfig windowConfig{1280, 720};
-    std::unique_ptr<SDL3Window> window = std::make_unique<SDL3Window>(windowConfig);
-    SDL3InputSource inputSource(window.get());
+    WindowConfig windowConfig{"", 1280, 720};
+    std::unique_ptr<IWindow> window = std::make_unique<SDL3Window>(windowConfig);
+    SDL3InputSource inputSource(*window);
     InputSubsystem inputSubsystem(inputSource);
 
     ConsumingNativeListener uiListener;
@@ -186,9 +185,9 @@ TEST_CASE("SDL3InputSource native event listener consumes events before InputSub
 TEST_CASE("SDL3InputSource translates FocusLost and Quit events through InputSubsystem", "[input][sdl3][integration]")
 {
     SDLTestFixture sdl;
-    WindowConfig windowConfig{1280, 720};
+    WindowConfig windowConfig{"", 1280, 720};
     std::unique_ptr<SDL3Window> window = std::make_unique<SDL3Window>(windowConfig);
-    SDL3InputSource inputSource(window.get());
+    SDL3InputSource inputSource(*window);
     InputSubsystem inputSubsystem(inputSource);
 
     pushSDLKeyEvent(SDL_SCANCODE_W, true, false);

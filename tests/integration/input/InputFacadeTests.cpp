@@ -1,6 +1,7 @@
-#include "EngineConfig.h"
+#include "core/EngineConfig.h"
 #include "core/EngineImpl.h"
 #include "facades/InputFacade.h"
+#include "utils/KeyCode.h"
 
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
@@ -103,13 +104,13 @@ namespace
         int releasedCount = 0;
         KeyCode lastKey = KeyCode::Unknown;
 
-        void onKeyDown(const platform::KeyEvent& event) override
+        void onKeyDown(KeyCode key) override
         {
             ++pressedCount;
-            lastKey = event.key;
+            lastKey = key;
         }
 
-        void onKeyUp(const platform::KeyEvent&) override
+        void onKeyUp(KeyCode) override
         {
             ++releasedCount;
         }

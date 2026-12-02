@@ -105,7 +105,8 @@ add_test(NAME InputTests COMMAND InputTests)
 
 add_executable(IntegrationTests
         integration/input/InputSubsystemTests.cpp
-        integration/InputSubsystemTests.cpp
+        integration/input/InputFacadeTests.cpp
+        integration/input/SDL3InputTests.cpp
         persistence/PersistenceSubsystemIntegrationTest.cpp
 )
 
