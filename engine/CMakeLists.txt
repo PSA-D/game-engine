@@ -273,6 +273,11 @@ add_library(engine STATIC
         src/utils/Rect.cpp
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
+        include/runtime/LoadingScene.h
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
 )
 
 target_include_directories(engine
