@@ -283,6 +283,7 @@ add_library(engine STATIC
         src/subsystems/animation/Tween.h
         src/subsystems/animation/TweenHandle.h
         src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
 
 )
 
