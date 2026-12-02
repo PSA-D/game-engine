@@ -106,7 +106,7 @@ namespace engine
         restartLevelRequested = true;
     }
 
-    void Scene::restartActiveLevel()
+    void Scene::applyRequestedLevelRestart()
     {
         if (!restartLevelRequested)
             return;

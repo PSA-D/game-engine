@@ -281,7 +281,7 @@ namespace engine
         REQUIRE(scene.getActiveLevel()->getActiveRegion()->getGameObjects().size() == 2);
 
         // Calling restartActiveLevel without requesting it first must be a no-op
-        scene.restartActiveLevel();
+        scene.applyRequestedLevelRestart();
 
         CHECK(buildCount == 1);
         CHECK(scene.getActiveLevel()->getActiveRegion()->getGameObjects().size() == 2);
@@ -311,7 +311,7 @@ namespace engine
 
         // Request and execute restart
         scene.requestLevelRestart();
-        scene.restartActiveLevel();
+        scene.applyRequestedLevelRestart();
 
         CHECK(buildCount == 2);
         CHECK(scene.getLevels().size() == 1);
@@ -325,7 +325,7 @@ namespace engine
         CHECK(newRegion->getGameObjects()[1]->getName() == "Enemy");
 
         // Second call to restartActiveLevel without a new request must not rebuild again
-        scene.restartActiveLevel();
+        scene.applyRequestedLevelRestart();
         CHECK(buildCount == 2);
     }
 
@@ -335,7 +335,7 @@ namespace engine
         REQUIRE(scene.getActiveLevel() == nullptr);
 
         scene.requestLevelRestart();
-        scene.restartActiveLevel();
+        scene.applyRequestedLevelRestart();
 
         CHECK(scene.getActiveLevel() == nullptr);
         CHECK(scene.getLevels().empty());

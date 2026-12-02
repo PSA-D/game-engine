@@ -85,7 +85,7 @@ namespace engine
         void destroyLevel(const Level& level);
         // Start het level opnieuw als er een restart is aangevraagd.
         // Roep dit aan op het einde van een frame in de GameLoop.
-        void restartActiveLevel();
+        void applyRequestedLevelRestart();
 
         // ---- GameObjects (in de actieve Region van het actieve Level) ----
 
