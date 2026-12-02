@@ -107,6 +107,7 @@ namespace engine
 
         // 8. Opruimen
         sceneManager.processPendingDestruction();
+        sceneManager.applyRequestedLevelRestart(); // Restart level als dat is aangevraagd
 
         logFrameStats();
 

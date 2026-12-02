@@ -100,4 +100,10 @@ namespace engine
             scene->processPendingDestruction();
         }
     }
+
+    void SceneManager::applyRequestedLevelRestart() const
+    {
+        if (activeScene_ != nullptr)
+            activeScene_->applyRequestedLevelRestart();
+    }
 } // namespace engine

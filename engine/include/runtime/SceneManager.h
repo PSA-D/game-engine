@@ -49,6 +49,8 @@ namespace engine
 
         // Roept op alle scenes de processPendingDestruction() aan
         void processPendingDestruction() const;
+        // Restart het actieve level als dat is aangevraagd
+        void applyRequestedLevelRestart() const;
 
     private:
         EventBus& events_;
