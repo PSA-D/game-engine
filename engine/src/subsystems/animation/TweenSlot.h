@@ -12,4 +12,4 @@ namespace engine::subsystems
         std::unique_ptr<ITween> tween;
         std::uint32_t generation{0};
     };
-}
+} // namespace engine::subsystems
