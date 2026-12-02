@@ -19,6 +19,7 @@ namespace
     {
         SDLTestFixture()
         {
+            SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
             // Events subsystem is enough for SDL_PushEvent / SDL_PollEvent (works headless on Linux/Windows CI)
             REQUIRE(SDL_InitSubSystem(SDL_INIT_EVENTS));
             SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
@@ -156,10 +157,17 @@ TEST_CASE("SDL3InputSource native event listener consumes events before InputSub
         bool consume = true;
         int seenCount = 0;
 
-        bool onNativeEvent(const void*) override
+        bool onNativeEvent(const void* raw) override
         {
-            ++seenCount;
-            return consume;
+            if (const auto* const event = static_cast<const SDL_Event*>(raw))
+            {
+                if (event->type == SDL_EVENT_KEY_DOWN)
+                {
+                    ++seenCount;
+                    return true; // consume
+                }
+            }
+            return false;
         }
     };
 
