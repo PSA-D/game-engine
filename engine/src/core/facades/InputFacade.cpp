@@ -1,91 +1,86 @@
 #include "facades/InputFacade.h"
 
+#include "core/facades/InputFacadeBinding.h"
 #include "subsystems/input/InputSubsystem.h"
 
-#include <cassert>
+#include <stdexcept>
 
 namespace engine
 {
-    subsystems::InputSubsystem* InputFacade::subsystem = nullptr;
+    namespace
+    {
+        subsystems::InputSubsystem* boundInput = nullptr; // alleen zichtbaar in dit bestand
 
-    void InputFacade::init(subsystems::InputSubsystem* input)
+        subsystems::InputSubsystem& input()
+        {
+            if (boundInput == nullptr)
+                throw std::logic_error("InputFacade gebruikt terwijl er geen engine is");
+            return *boundInput;
+        }
+    } // namespace
+
+    void bindInputFacade(subsystems::InputSubsystem& input) noexcept
     {
-        // Assert is eigenlijk een throw, maar dan beterl
-        assert(input != nullptr && "InputFacade::init called with nullptr");
-        assert(subsystem == nullptr && "InputFacade is already initialized");
-        subsystem = input;
+        boundInput = &input;
     }
-    void InputFacade::shutdown()
+    void unbindInputFacade() noexcept
     {
-        subsystem = nullptr;
+        boundInput = nullptr;
     }
 
     bool InputFacade::getKey(KeyCode key)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getKey(key);
+        return input().getKey(key);
     }
     bool InputFacade::getKeyDown(KeyCode key)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getKeyDown(key);
+        return input().getKeyDown(key);
     }
     bool InputFacade::getKeyUp(KeyCode key)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getKeyUp(key);
+        return input().getKeyUp(key);
     }
 
     bool InputFacade::getMouseButton(MouseButton button)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMouseButton(button);
+        return input().getMouseButton(button);
     }
     bool InputFacade::getMouseButtonDown(MouseButton button)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMouseButtonDown(button);
+        return input().getMouseButtonDown(button);
     }
     bool InputFacade::getMouseButtonUp(MouseButton button)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMouseButtonUp(button);
+        return input().getMouseButtonUp(button);
     }
 
     Vector2 InputFacade::getMousePosition()
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMousePosition();
+        return input().getMousePosition();
     }
     Vector2 InputFacade::getMouseDelta()
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMouseDelta();
+        return input().getMouseDelta();
     }
     Vector2 InputFacade::getMouseWheel()
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        return subsystem->getMouseWheel();
+        return input().getMouseWheel();
     }
 
     void InputFacade::addKeyListener(IKeyListener* listener)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        subsystem->addKeyListener(listener);
+        input().addKeyListener(listener);
     }
     void InputFacade::removeKeyListener(IKeyListener* listener)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        subsystem->removeKeyListener(listener);
+        input().removeKeyListener(listener);
     }
     void InputFacade::addMouseListener(IMouseListener* listener)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        subsystem->addMouseListener(listener);
+        input().addMouseListener(listener);
     }
     void InputFacade::removeMouseListener(IMouseListener* listener)
     {
-        assert(subsystem != nullptr && "InputFacade used before init() or after shutdown()");
-        subsystem->removeMouseListener(listener);
+        input().removeMouseListener(listener);
     }
 } // namespace engine

@@ -109,6 +109,7 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
+        src/core/facades/InputFacadeBinding.h
 )
 
 target_include_directories(engine
