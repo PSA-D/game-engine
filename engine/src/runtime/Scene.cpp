@@ -91,6 +91,53 @@ namespace engine
         activeLevel = incoming;
     }
 
+    Level& Scene::loadLevel(const std::string& levelName, LevelBuilder builder)
+    {
+        builders[levelName] = std::move(builder);
+        buildAndActivate(levelName);
+        return *activeLevel;
+    }
+
+    void Scene::requestLevelRestart() noexcept
+    {
+        restartLevelRequested = true;
+    }
+
+    void Scene::restartActiveLevel()
+    {
+        if (!restartLevelRequested)
+            return;
+        restartLevelRequested = false;
+
+        if (activeLevel == nullptr)
+            return;
+
+        const std::string levelName = activeLevel->getName();
+        destroyLevel(*activeLevel);
+        buildAndActivate(levelName);
+    }
+
+    void Scene::buildAndActivate(const std::string& levelName)
+    {
+        Level& level = createLevel(levelName);
+        builders.at(levelName)(level);
+        activateLevel(level);
+    }
+
+    void Scene::destroyLevel(const Level& level)
+    {
+        const auto found = std::find_if(
+            levels.begin(), levels.end(), [&level](const auto& candidate) { return candidate.get() == &level; });
+
+        if (found == levels.end())
+            return;
+
+        if (activeLevel == &level)
+            activeLevel = nullptr;
+
+        levels.erase(found);
+    }
+
     GameObject& Scene::createGameObject(std::string_view objectName) const
     {
         Region* region = getActiveRegion();
