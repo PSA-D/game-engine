@@ -93,6 +93,9 @@ namespace engine
 
     Level& Scene::loadLevel(const std::string& levelName, LevelBuilder builder)
     {
+        if (builders.contains(levelName))
+            throw std::invalid_argument("Scene::loadLevel: level '" + levelName + "' bestaat al.");
+
         builders[levelName] = std::move(builder);
         buildAndActivate(levelName);
         return *activeLevel;

@@ -197,7 +197,7 @@ namespace engine
         CHECK(f.scene.getActiveLevel() == incomingPointer);
         CHECK(f.scene.getActiveLevel()->getName() == "Nieuw");
         const auto levels = f.scene.getLevels();
-        REQUIRE(levels.size() == 2); // het oude actieve Level is weg, het andere blijft
+        REQUIRE(levels.size() == 2);         // het oude actieve Level is weg, het andere blijft
         CHECK(levels[0] == incomingPointer); // op dezelfde plek als het oude
         CHECK(levels[1] == &kept);
     }
@@ -237,5 +237,131 @@ namespace engine
         CHECK(f.region->getGameObjects().empty());
         CHECK(inactiveRegion.getGameObjects().empty());
         CHECK(otherRegion.getGameObjects().empty());
+    }
+
+    TEST_CASE("Scene::loadLevel bouwt het level via de builder en maakt het actief", "[unit][runtime]")
+    {
+        Scene scene(1, "TestScene");
+        int buildCount = 0;
+
+        Level& level = scene.loadLevel("Level1",
+                                       [&buildCount](Level& lvl)
+                                       {
+                                           ++buildCount;
+                                           Region& main = lvl.createRegion("Main");
+                                           main.createGameObject("Player");
+                                           main.createGameObject("Enemy");
+                                           lvl.activateRegion(main);
+                                       });
+
+        CHECK(buildCount == 1);
+        CHECK(level.getName() == "Level1");
+        REQUIRE(scene.getActiveLevel() == &level);
+        REQUIRE(level.getActiveRegion() != nullptr);
+        CHECK(level.getActiveRegion()->getName() == "Main");
+        CHECK(level.getActiveRegion()->getGameObjects().size() == 2);
+    }
+
+    TEST_CASE("Scene::restartActiveLevel doet niets zonder voorafgaande requestLevelRestart", "[unit][runtime]")
+    {
+        Scene scene(1, "TestScene");
+        int buildCount = 0;
+
+        scene.loadLevel("Level1",
+                        [&buildCount](Level& lvl)
+                        {
+                            ++buildCount;
+                            Region& main = lvl.createRegion("Main");
+                            main.createGameObject("Player");
+                            lvl.activateRegion(main);
+                        });
+
+        // Mutate state inside the active level
+        scene.getActiveLevel()->getActiveRegion()->createGameObject("ExtraEnemy");
+        REQUIRE(scene.getActiveLevel()->getActiveRegion()->getGameObjects().size() == 2);
+
+        // Calling restartActiveLevel without requesting it first must be a no-op
+        scene.restartActiveLevel();
+
+        CHECK(buildCount == 1);
+        CHECK(scene.getActiveLevel()->getActiveRegion()->getGameObjects().size() == 2);
+    }
+
+    TEST_CASE("Scene::requestLevelRestart + restartActiveLevel herbouwt het actieve level schoon", "[unit][runtime]")
+    {
+        Scene scene(1, "TestScene");
+        int buildCount = 0;
+
+        scene.loadLevel("Level1",
+                        [&buildCount](Level& lvl)
+                        {
+                            ++buildCount;
+                            Region& main = lvl.createRegion("Main");
+                            main.createGameObject("Player");
+                            main.createGameObject("Enemy");
+                            lvl.activateRegion(main);
+                        });
+
+        // Simulate gameplay changes: destroy an enemy and spawn a projectile
+        Region* oldRegion = scene.getActiveLevel()->getActiveRegion();
+        oldRegion->getGameObjects().back()->destroy();
+        oldRegion->processPendingDestruction();
+        oldRegion->createGameObject("Projectile");
+        REQUIRE(oldRegion->getGameObjects().size() == 2);
+
+        // Request and execute restart
+        scene.requestLevelRestart();
+        scene.restartActiveLevel();
+
+        CHECK(buildCount == 2);
+        CHECK(scene.getLevels().size() == 1);
+        REQUIRE(scene.getActiveLevel() != nullptr);
+        CHECK(scene.getActiveLevel()->getName() == "Level1");
+
+        Region* newRegion = scene.getActiveLevel()->getActiveRegion();
+        REQUIRE(newRegion != nullptr);
+        REQUIRE(newRegion->getGameObjects().size() == 2);
+        CHECK(newRegion->getGameObjects()[0]->getName() == "Player");
+        CHECK(newRegion->getGameObjects()[1]->getName() == "Enemy");
+
+        // Second call to restartActiveLevel without a new request must not rebuild again
+        scene.restartActiveLevel();
+        CHECK(buildCount == 2);
+    }
+
+    TEST_CASE("Scene::restartActiveLevel zonder actief level reset alleen de vlag veilig", "[unit][runtime]")
+    {
+        Scene scene(1, "TestScene");
+        REQUIRE(scene.getActiveLevel() == nullptr);
+
+        scene.requestLevelRestart();
+        scene.restartActiveLevel();
+
+        CHECK(scene.getActiveLevel() == nullptr);
+        CHECK(scene.getLevels().empty());
+    }
+
+    TEST_CASE("Scene::destroyLevel verwijdert het level en maakt activeLevel nullptr als het actief was",
+              "[unit][runtime]")
+    {
+        Scene scene(1, "TestScene");
+
+        Level& first = scene.loadLevel("Level1", [](Level& lvl) { lvl.createRegion("R1"); });
+        Level& second = scene.loadLevel("Level2", [](Level& lvl) { lvl.createRegion("R2"); });
+
+        REQUIRE(scene.getLevels().size() == 2);
+        REQUIRE(scene.getActiveLevel() == &second);
+
+        // Destroying the active level clears activeLevel
+        scene.destroyLevel(second);
+        CHECK(scene.getActiveLevel() == nullptr);
+        REQUIRE(scene.getLevels().size() == 1);
+        CHECK(scene.getLevels().front() == &first);
+
+        // Destroying an already-removed level is safely ignored
+        scene.destroyLevel(first);
+        CHECK(scene.getLevels().empty());
+        scene.destroyLevel(first);
+        CHECK(scene.getLevels().empty());
     }
 } // namespace engine
