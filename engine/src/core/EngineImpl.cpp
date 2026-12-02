@@ -12,6 +12,7 @@ namespace engine
         , window(factory->createWindow(core::makeWindowConfig(config)))
         , inputSource(factory->createInputSource(*window))
         , input(*inputSource)
+        , sceneManager(eventBus)
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
     {
@@ -32,5 +33,10 @@ namespace engine
     {
         std::cout << "[Engine] '" << window->getTitle() << "' gestart\n";
         gameLoop.run();
+    }
+
+    SceneManager& EngineImpl::getSceneManager() noexcept
+    {
+        return sceneManager;
     }
 } // namespace engine

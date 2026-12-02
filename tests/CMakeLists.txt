@@ -16,6 +16,9 @@ add_executable(EngineTests
         persistence/JsonSaveStrategyIntegrationTest.cpp
         persistence/JsonSaveStrategyTest.cpp
         persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -70,6 +73,8 @@ add_executable(RuntimeTests
         runtime/LevelTest.cpp
         runtime/RegionTest.cpp
         runtime/SceneTest.cpp
+        runtime/BehaviourScriptTest.cpp
+        runtime/EventBusTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -100,6 +105,8 @@ add_test(NAME InputTests COMMAND InputTests)
 
 add_executable(IntegrationTests
         integration/input/InputSubsystemTests.cpp
+        integration/InputSubsystemTests.cpp
+        persistence/PersistenceSubsystemIntegrationTest.cpp
 )
 
 target_link_libraries(IntegrationTests PRIVATE

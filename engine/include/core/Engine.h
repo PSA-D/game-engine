@@ -7,6 +7,7 @@
 namespace engine
 {
     class EngineImpl;
+    class SceneManager;
 
     // De enige ingang voor de game.
     // - De constructor zet via de composition root (EngineImpl) alle onderdelen op.
@@ -25,6 +26,7 @@ namespace engine
         auto operator=(Engine&&) -> Engine& = delete;
 
         void run();
+        [[nodiscard]] SceneManager& getSceneManager();
 
     private:
         std::unique_ptr<EngineImpl> impl;
