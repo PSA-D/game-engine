@@ -15,4 +15,4 @@ namespace engine::subsystems
 
         bool occupied{false};
     };
-}
+} // namespace engine::subsystems

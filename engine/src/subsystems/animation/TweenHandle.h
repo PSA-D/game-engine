@@ -17,4 +17,4 @@ namespace engine::subsystems
 
         bool operator==(const TweenHandle&) const = default;
     };
-}
+} // namespace engine::subsystems
