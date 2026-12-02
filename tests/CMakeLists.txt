@@ -21,6 +21,7 @@ add_executable(EngineTests
         persistence/PersistenceFacadeIntegrationTest.cpp
         subsystems/animation/TweenHandleTest.cpp
         subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
