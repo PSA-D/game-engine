@@ -9,8 +9,10 @@ namespace engine
     EngineImpl::EngineImpl(const EngineConfig& config)
         : factory(core::createPlatformFactory(config.platformBackend))
         , window(factory->createWindow(core::makeWindowConfig(config)))
+        , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
         , input(*inputSource)
+        , render(*renderer)
         , sceneManager(eventBus)
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
@@ -29,6 +31,11 @@ namespace engine
     {
         std::cout << "[Engine] '" << window->getTitle() << "' gestart\n";
         gameLoop.run();
+    }
+
+    std::unique_ptr<platform::ITexture> EngineImpl::createTexture(const ImageData& data)
+    {
+        return renderer->createTexture(data);
     }
 
     SceneManager& EngineImpl::getSceneManager() noexcept

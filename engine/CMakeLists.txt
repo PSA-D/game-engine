@@ -21,6 +21,7 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/components/SpriteRenderer.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -57,6 +58,7 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/components/SpriteRenderer.cpp
 
         # Platform
         src/platform/Events.h
@@ -104,8 +106,16 @@ add_library(engine STATIC
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
-        src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
+        include/subsystems/render/RenderSubsystem.h
+        include/systems/render/Camera.h
+        include/systems/render/CameraView.h
+        include/systems/render/Culler.h
+        include/systems/render/RenderItem.h
+        include/systems/render/RenderQueue.h
+        src/subsystems/render/RenderSubsystem.cpp
+        src/systems/render/Culler.cpp
+        src/systems/render/RenderQueue.cpp
 
         # Platform
         src/platform/IPlatformFactory.h
@@ -134,8 +144,11 @@ target_link_libraries(engine
         PUBLIC
         project_sanitizers
         project_warnings
+        engine-platform
         # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
+        engine-null-renderer
+        engine-sdl3-renderer
         SDL3::SDL3
         nlohmann_json::nlohmann_json
 )

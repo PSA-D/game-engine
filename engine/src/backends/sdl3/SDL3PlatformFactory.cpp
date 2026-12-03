@@ -1,6 +1,7 @@
 #include "backends/sdl3/SDL3PlatformFactory.h"
 
 #include "backends/sdl3/SDL3InputSource.h"
+#include "backends/sdl3/SDL3Renderer.h"
 #include "backends/sdl3/SDL3Window.h"
 
 #include <SDL3/SDL.h>
@@ -28,5 +29,15 @@ namespace engine::backends
     std::unique_ptr<platform::IInputSource> SDL3PlatformFactory::createInputSource(platform::IWindow& window)
     {
         return std::make_unique<SDL3InputSource>(window);
+    }
+
+    std::unique_ptr<platform::IRenderer> SDL3PlatformFactory::createRenderer(platform::IWindow& window)
+    {
+        auto* sdlWindow = dynamic_cast<SDL3Window*>(&window);
+        if (sdlWindow == nullptr)
+        {
+            throw std::invalid_argument("SDL3PlatformFactory requires an SDL3Window");
+        }
+        return std::make_unique<SDL3Renderer>(sdlWindow->getNativeHandle(), sdlWindow->getConfig().vsync);
     }
 } // namespace engine::backends
