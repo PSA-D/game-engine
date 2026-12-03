@@ -38,6 +38,7 @@ namespace engine
         auto operator=(EngineImpl&&) -> EngineImpl& = delete;
 
         void run();
+        [[nodiscard]] std::unique_ptr<platform::ITexture> createTexture(const ImageData& data);
         [[nodiscard]] SceneManager& getSceneManager() noexcept;
 
     private:

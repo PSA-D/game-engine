@@ -186,6 +186,8 @@ target_link_libraries(engine
         engine-platform
         # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
+        engine-null-renderer
+        engine-sdl3-renderer
         SDL3::SDL3
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json

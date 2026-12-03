@@ -1,12 +1,9 @@
 #include "backends/sdl3/SDL3Renderer.h"
 
-#include "backends/sdl3/SDL3Window.h"
-
 #include <SDL3/SDL.h>
 #include <limits>
 #include <memory>
 #include <stdexcept>
-#include <string>
 #include <utility>
 
 namespace engine::backends
@@ -75,13 +72,12 @@ namespace engine::backends
             const int width;
             const int height;
         };
-
     } // namespace
 
-    SDL3Renderer::SDL3Renderer(SDL3Window& windowRef)
-        : window(windowRef.getNativeHandle())
+    SDL3Renderer::SDL3Renderer(void* nativeWindow, bool vsync)
+        : window(nativeWindow)
     {
-        const auto destroyRenderer = [](SDL_Renderer* renderer)
+        const auto destroyRenderer = [](SDL_Renderer* renderer) noexcept
         {
             if (renderer != nullptr)
             {
@@ -89,7 +85,7 @@ namespace engine::backends
             }
         };
         std::unique_ptr<SDL_Renderer, decltype(destroyRenderer)> nativeRenderer{
-            SDL_CreateRenderer(static_cast<SDL_Window*>(window), nullptr), destroyRenderer};
+            SDL_CreateRenderer(static_cast<SDL_Window*>(nativeWindow), nullptr), destroyRenderer};
         if (nativeRenderer == nullptr)
         {
             throw std::runtime_error(SDL_GetError());
@@ -97,7 +93,7 @@ namespace engine::backends
 
         rendererState = std::make_shared<SDL3RendererState>(nativeRenderer.get());
         nativeRenderer.release();
-        if (!SDL_SetRenderVSync(rendererState->renderer, windowRef.getConfig().vsync ? 1 : 0))
+        if (!SDL_SetRenderVSync(rendererState->renderer, vsync ? 1 : 0))
         {
             throw std::runtime_error(SDL_GetError());
         }
@@ -107,8 +103,11 @@ namespace engine::backends
 
     void SDL3Renderer::clear(const Color& color)
     {
-        if (!SDL_SetRenderDrawColor(rendererState->renderer, color.r, color.g, color.b, color.a) ||
-            !SDL_RenderClear(rendererState->renderer))
+        if (!SDL_SetRenderDrawColor(rendererState->renderer, color.r, color.g, color.b, color.a))
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        if (!SDL_RenderClear(rendererState->renderer))
         {
             throw std::runtime_error(SDL_GetError());
         }
@@ -123,11 +122,26 @@ namespace engine::backends
         }
 
         const SDL_FRect destination{params.position.x, params.position.y, params.size.x, params.size.y};
+        const SDL_FRect* source = nullptr;
+        SDL_FRect sourceRect;
+        if (params.sourceRect.size.x > 0.0F && params.sourceRect.size.y > 0.0F)
+        {
+            sourceRect = {params.sourceRect.position.x,
+                          params.sourceRect.position.y,
+                          params.sourceRect.size.x,
+                          params.sourceRect.size.y};
+            source = &sourceRect;
+        }
+        if (!SDL_SetTextureColorMod(sdlTexture->getNativeTexture(), params.tint.r, params.tint.g, params.tint.b) ||
+            !SDL_SetTextureAlphaMod(sdlTexture->getNativeTexture(), params.tint.a))
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
         constexpr double radiansToDegrees = 180.0 / 3.14159265358979323846;
         const double rotation = static_cast<double>(params.rotation) * radiansToDegrees;
         if (!SDL_RenderTextureRotated(rendererState->renderer,
                                       sdlTexture->getNativeTexture(),
-                                      nullptr,
+                                      source,
                                       &destination,
                                       rotation,
                                       nullptr,
@@ -180,14 +194,20 @@ namespace engine::backends
             throw std::invalid_argument("Texture pixel data must contain RGBA pixels for every image pixel");
         }
 
-        SDLTextureHandle nativeTexture{SDL_CreateTexture(
-            rendererState->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, data.width, data.height)};
+        SDLTextureHandle nativeTexture{SDL_CreateTexture(rendererState->renderer,
+                                                         SDL_PIXELFORMAT_RGBA32,
+                                                         SDL_TEXTUREACCESS_STATIC,
+                                                         data.width,
+                                                         data.height)};
         if (nativeTexture == nullptr)
         {
             throw std::runtime_error(SDL_GetError());
         }
-        if (!SDL_UpdateTexture(nativeTexture.get(), nullptr, data.pixels.data(), data.width * 4) ||
-            !SDL_SetTextureBlendMode(nativeTexture.get(), SDL_BLENDMODE_BLEND))
+        if (!SDL_UpdateTexture(nativeTexture.get(), nullptr, data.pixels.data(), data.width * 4))
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        if (!SDL_SetTextureBlendMode(nativeTexture.get(), SDL_BLENDMODE_BLEND))
         {
             throw std::runtime_error(SDL_GetError());
         }
@@ -196,14 +216,14 @@ namespace engine::backends
 
     Vector2 SDL3Renderer::getOutputSize() const
     {
-        int width = 0;
-        int height = 0;
-        if (!SDL_GetCurrentRenderOutputSize(rendererState->renderer, &width, &height))
+        int outputWidth = 0;
+        int outputHeight = 0;
+        if (!SDL_GetCurrentRenderOutputSize(rendererState->renderer, &outputWidth, &outputHeight))
         {
             throw std::runtime_error(SDL_GetError());
         }
 
-        return {static_cast<float>(width), static_cast<float>(height)};
+        return {static_cast<float>(outputWidth), static_cast<float>(outputHeight)};
     }
 
     platform::NativeHandles SDL3Renderer::getNativeHandles() const noexcept
