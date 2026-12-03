@@ -193,6 +193,7 @@ TEST_CASE("SDL3InputSource native event listener consumes events before InputSub
 TEST_CASE("SDL3InputSource translates FocusLost and Quit events through InputSubsystem", "[input][sdl3][integration]")
 {
     SDLTestFixture sdl;
+
     WindowConfig windowConfig{"", 1280, 720};
     std::unique_ptr<SDL3Window> window = std::make_unique<SDL3Window>(windowConfig);
     SDL3InputSource inputSource(*window);
