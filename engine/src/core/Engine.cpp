@@ -16,6 +16,11 @@ namespace engine
         impl->run();
     }
 
+    std::unique_ptr<platform::ITexture> Engine::createTexture(const ImageData& data)
+    {
+        return impl->createTexture(data);
+    }
+
     SceneManager& Engine::getSceneManager()
     {
         return impl->getSceneManager();

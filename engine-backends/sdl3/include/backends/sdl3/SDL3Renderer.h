@@ -7,12 +7,11 @@
 namespace engine::backends
 {
     struct SDL3RendererState;
-    class SDL3Window;
 
     class SDL3Renderer final : public platform::IRenderer
     {
     public:
-        explicit SDL3Renderer(SDL3Window& window);
+        SDL3Renderer(void* nativeWindow, bool vsync);
         ~SDL3Renderer() override;
 
         SDL3Renderer(const SDL3Renderer&) = delete;

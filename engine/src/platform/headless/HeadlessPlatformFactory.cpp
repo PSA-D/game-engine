@@ -1,6 +1,6 @@
 #include "platform/headless/HeadlessPlatformFactory.h"
 
-#include "backends/NullRenderer.h"
+#include "backends/null/NullRenderer.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "platform/headless/HeadlessWindow.h"
 

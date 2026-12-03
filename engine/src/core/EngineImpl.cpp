@@ -33,6 +33,11 @@ namespace engine
         gameLoop.run();
     }
 
+    std::unique_ptr<platform::ITexture> EngineImpl::createTexture(const ImageData& data)
+    {
+        return renderer->createTexture(data);
+    }
+
     SceneManager& EngineImpl::getSceneManager() noexcept
     {
         return sceneManager;
