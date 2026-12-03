@@ -1,0 +1,237 @@
+#include "subsystems/assets/AssetManager.h"
+
+#include <nlohmann/json.hpp>
+
+#include <cmath>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+namespace engine::subsystems::assets
+{
+    namespace
+    {
+        using Json = nlohmann::json;
+
+        auto readAnimationMetadata(const std::filesystem::path& path) -> Json
+        {
+            std::ifstream input(path, std::ios::binary);
+            if (!input.is_open())
+            {
+                throw std::runtime_error("Could not open animation metadata: " + path.string());
+            }
+
+            Json metadata;
+            input >> metadata;
+            if (!metadata.is_object())
+            {
+                throw std::invalid_argument("Animation metadata must be a JSON object: " + path.string());
+            }
+            return metadata;
+        }
+    } // namespace
+
+    AssetManager::AssetManager(platform::IRenderer& assetRenderer,
+                               platform::IAudioBackend& assetAudioBackend,
+                               const platform::IPlatformPaths& assetPaths)
+        : renderer(assetRenderer)
+        , audioBackend(assetAudioBackend)
+        , paths(assetPaths)
+    {
+    }
+
+    TextureHandle AssetManager::loadTexture(const std::string& path)
+    {
+        std::string cacheKey;
+        const auto resolvedPath = resolvePath(path, cacheKey);
+        if (const auto existing = textures.find(cacheKey))
+        {
+            return *existing;
+        }
+
+        auto proxy = std::make_unique<TextureProxy>(cacheKey, resolvedPath, renderer);
+        const auto handle = textures.add(cacheKey, std::move(proxy));
+        textures.get(handle).handle = handle;
+        return handle;
+    }
+
+    AudioClipHandle AssetManager::loadAudioClip(const std::string& path)
+    {
+        std::string cacheKey;
+        const auto resolvedPath = resolvePath(path, cacheKey);
+        if (const auto existing = audioClips.find(cacheKey))
+        {
+            return *existing;
+        }
+
+        auto proxy = std::make_unique<AudioClipProxy>(cacheKey, resolvedPath, audioBackend);
+        const auto handle = audioClips.add(cacheKey, std::move(proxy));
+        audioClips.get(handle).handle = handle;
+        return handle;
+    }
+
+    AnimationClipHandle AssetManager::loadAnimationClip(const std::string& path)
+    {
+        std::string cacheKey;
+        const auto resolvedPath = resolvePath(path, cacheKey);
+        if (const auto existing = animationClips.find(cacheKey))
+        {
+            return *existing;
+        }
+
+        const Json metadata = readAnimationMetadata(resolvedPath);
+        const std::string name = metadata.at("name").get<std::string>();
+        const std::string texturePath = metadata.at("texture").get<std::string>();
+        const Json& frameSizeJson = metadata.at("frameSize");
+        if (!frameSizeJson.is_array() || frameSizeJson.size() != 2)
+        {
+            throw std::invalid_argument("Animation frameSize must contain [width, height]: " + cacheKey);
+        }
+
+        const Vector2 frameSize{frameSizeJson.at(0).get<float>(), frameSizeJson.at(1).get<float>()};
+        const int columns = metadata.at("columns").get<int>();
+        const std::size_t startFrame = metadata.at("startFrame").get<std::size_t>();
+        const std::size_t frameCount = metadata.at("frameCount").get<std::size_t>();
+        const float frameDuration = metadata.at("frameDuration").get<float>();
+        const bool loop = metadata.at("loop").get<bool>();
+
+        if (name.empty() || !std::isfinite(frameSize.x) || !std::isfinite(frameSize.y) || frameSize.x <= 0.0F ||
+            frameSize.y <= 0.0F || columns <= 0 || frameCount == 0 || !std::isfinite(frameDuration) ||
+            frameDuration <= 0.0F)
+        {
+            throw std::invalid_argument("Animation metadata contains invalid values: " + cacheKey);
+        }
+
+        const TextureHandle texture = loadTexture(texturePath);
+        SpriteSheet spriteSheet{texture, frameSize, columns};
+        auto clip = std::make_unique<AnimationClip>(
+            name, std::move(spriteSheet), startFrame, frameCount, frameDuration, loop);
+        return animationClips.add(cacheKey, std::move(clip));
+    }
+
+    TextureProxy& AssetManager::getTexture(TextureHandle handle)
+    {
+        return textures.get(handle);
+    }
+
+    AudioClipProxy& AssetManager::getAudioClip(AudioClipHandle handle)
+    {
+        return audioClips.get(handle);
+    }
+
+    AnimationClip& AssetManager::getAnimationClip(AnimationClipHandle handle)
+    {
+        return animationClips.get(handle);
+    }
+
+    bool AssetManager::isAlive(TextureHandle handle) const noexcept
+    {
+        return textures.isAlive(handle);
+    }
+
+    bool AssetManager::isAlive(AudioClipHandle handle) const noexcept
+    {
+        return audioClips.isAlive(handle);
+    }
+
+    bool AssetManager::isAlive(AnimationClipHandle handle) const noexcept
+    {
+        return animationClips.isAlive(handle);
+    }
+
+    const std::string& AssetManager::getPath(TextureHandle handle) const
+    {
+        return textures.getPath(handle);
+    }
+
+    const std::string& AssetManager::getPath(AudioClipHandle handle) const
+    {
+        return audioClips.getPath(handle);
+    }
+
+    const std::string& AssetManager::getPath(AnimationClipHandle handle) const
+    {
+        return animationClips.getPath(handle);
+    }
+
+    void AssetManager::preloadAll(const PreloadProgress& progress)
+    {
+        const std::size_t total = textures.size() + audioClips.size();
+        std::size_t loaded = 0;
+        const auto notifyProgress = [&]
+        {
+            ++loaded;
+            if (progress)
+            {
+                progress(loaded, total);
+            }
+        };
+
+        textures.forEach([&](TextureHandle, TextureProxy& proxy)
+                         {
+                             proxy.load();
+                             notifyProgress();
+                         });
+        audioClips.forEach([&](AudioClipHandle, AudioClipProxy& proxy)
+                           {
+                               proxy.load();
+                               notifyProgress();
+                           });
+    }
+
+    void AssetManager::unload(TextureHandle handle)
+    {
+        textures.get(handle).unload();
+    }
+
+    void AssetManager::unload(AudioClipHandle handle)
+    {
+        audioClips.get(handle).unload();
+    }
+
+    void AssetManager::unload(AnimationClipHandle handle)
+    {
+        if (!animationClips.remove(handle))
+        {
+            throw std::out_of_range("Cannot unload an invalid or stale animation handle");
+        }
+    }
+
+    void AssetManager::unloadAll()
+    {
+        animationClips.clear();
+        audioClips.clear();
+        textures.clear();
+    }
+
+    std::filesystem::path AssetManager::resolvePath(const std::string& path, std::string& cacheKey) const
+    {
+        if (path.empty() || path.find('\0') != std::string::npos)
+        {
+            throw std::invalid_argument("Asset path must not be empty or contain null characters");
+        }
+
+        const std::filesystem::path inputPath{path};
+        if (inputPath.is_absolute() || inputPath.has_root_name() || inputPath.has_root_directory())
+        {
+            throw std::invalid_argument("Asset paths must be relative to the platform asset root");
+        }
+        for (const auto& component : inputPath)
+        {
+            if (component == "..")
+            {
+                throw std::invalid_argument("Asset paths must not escape the platform asset root");
+            }
+        }
+
+        const auto normalizedPath = inputPath.lexically_normal();
+        if (normalizedPath.empty() || normalizedPath == ".")
+        {
+            throw std::invalid_argument("Asset path must identify a file");
+        }
+
+        cacheKey = normalizedPath.generic_string();
+        return (paths.getAssetRoot() / normalizedPath).lexically_normal();
+    }
+} // namespace engine::subsystems::assets

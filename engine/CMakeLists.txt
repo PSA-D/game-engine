@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 find_package(SDL3 CONFIG REQUIRED)
+find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(engine STATIC
@@ -21,6 +22,21 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/AssetHandles.h
+        include/platform/DrawParams.h
+        include/platform/IRenderer.h
+        include/platform/ITexture.h
+        include/platform/ImageData.h
+        include/platform/NativeHandles.h
+        include/platform/IPlatformPaths.h
+        include/platform/IAudioClip.h
+        include/platform/IAudioBackend.h
+        include/subsystems/assets/AssetCache.h
+        include/subsystems/assets/AssetManager.h
+        include/subsystems/assets/AnimationClip.h
+        include/subsystems/assets/AudioClipProxy.h
+        include/subsystems/assets/SpriteSheet.h
+        include/subsystems/assets/TextureProxy.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -57,6 +73,11 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
 
         # Platform
         src/platform/Events.h
@@ -111,7 +132,6 @@ add_library(engine STATIC
         src/platform/IPlatformFactory.h
         src/platform/IWindow.h
         src/platform/WindowConfig.h
-        src/platform/IPlatformPaths.h
         src/platform/headless/HeadlessInputSource.cpp
         src/platform/headless/HeadlessInputSource.h
         src/platform/headless/HeadlessPlatformFactory.cpp
@@ -137,6 +157,7 @@ target_link_libraries(engine
         # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
         SDL3::SDL3
+        $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
 
