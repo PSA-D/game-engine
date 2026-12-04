@@ -1,6 +1,5 @@
 #pragma once
 
-#include "runtime/GameObject.h"
 #include "subsystems/animation/ITween.h"
 #include "utils/Easing.h"
 #include "utils/Interpolator.h"
@@ -74,14 +73,17 @@ namespace engine::subsystems
         }
 
         elapsedTime += deltaTime;
-
+        
         const float progress = duration <= 0.0F ? 1.0F : std::min(elapsedTime / duration, 1.0F);
 
         const float eased = Interpolator::ease(easing, progress);
 
         const T value = Interpolator::lerp(startValue, endValue, eased);
 
-        onUpdate(value);
+        if (onUpdate)
+        {
+            onUpdate(value);
+        }
 
         if (progress >= 1.0F)
         {
