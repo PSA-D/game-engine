@@ -45,8 +45,7 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/Persistence.cpp
-        src/core/Persistence.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Facades
         src/core/facades/InputFacade.cpp
@@ -130,6 +129,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine

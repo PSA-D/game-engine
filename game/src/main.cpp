@@ -2,7 +2,7 @@
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/InputFacade.h"
-#include "facades/Persistence.h"
+#include "facades/PersistenceFacade.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
@@ -61,12 +61,12 @@ auto main() -> int
         engine::Engine game{config};
 
         // Demo persistence: award 100 gold every launch.
-        auto save = engine::Persistence::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
+        auto save = engine::PersistenceFacade::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
 
         const auto gold = save.get("gold") ? save.get("gold")->tryInt().value_or(0) : 0;
 
         save.set("gold", engine::DataNode(gold + 100));
-        engine::Persistence::saveGame(SAVE_SLOT, save);
+        engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
         engine::Scene& scene = game.getSceneManager().createScene("MainScene");

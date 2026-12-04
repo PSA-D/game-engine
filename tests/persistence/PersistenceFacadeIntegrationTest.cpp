@@ -4,7 +4,7 @@
 #include "LevelTestData.h"
 #include "PersistenceTestData.h"
 #include "core/ComponentRegistry.h"
-#include "facades/Persistence.h"
+#include "facades/PersistenceFacade.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 #include "subsystems/persistence/PersistenceSubsystem.h"
 
@@ -26,7 +26,7 @@ namespace engine
     public:
         static void bind(subsystems::PersistenceSubsystem* subsystem)
         {
-            Persistence::setSystem(subsystem);
+            PersistenceFacade::setSystem(subsystem);
         }
     };
 
@@ -75,9 +75,9 @@ namespace engine
         const RunningEngine running;
         const auto save = makeSaveData();
 
-        REQUIRE(Persistence::saveGame("slot1", save));
-        CHECK(Persistence::hasSave("slot1"));
-        const auto loaded = Persistence::loadGame("slot1");
+        REQUIRE(PersistenceFacade::saveGame("slot1", save));
+        CHECK(PersistenceFacade::hasSave("slot1"));
+        const auto loaded = PersistenceFacade::loadGame("slot1");
 
         REQUIRE(loaded.has_value());
         CHECK(*loaded == save);
@@ -87,14 +87,14 @@ namespace engine
     TEST_CASE("Slots tonen en verwijderen via de facade", "[integration][persistence]")
     {
         const RunningEngine running;
-        REQUIRE(Persistence::saveGame("b", makeSaveData()));
-        REQUIRE(Persistence::saveGame("a", makeSaveData()));
+        REQUIRE(PersistenceFacade::saveGame("b", makeSaveData()));
+        REQUIRE(PersistenceFacade::saveGame("a", makeSaveData()));
 
-        CHECK(Persistence::listSaves() == std::vector<std::string>{"a", "b"});
+        CHECK(PersistenceFacade::listSaves() == std::vector<std::string>{"a", "b"});
 
-        CHECK(Persistence::deleteSave("a"));
-        CHECK_FALSE(Persistence::hasSave("a"));
-        CHECK(Persistence::listSaves() == std::vector<std::string>{"b"});
+        CHECK(PersistenceFacade::deleteSave("a"));
+        CHECK_FALSE(PersistenceFacade::hasSave("a"));
+        CHECK(PersistenceFacade::listSaves() == std::vector<std::string>{"b"});
     }
 
     TEST_CASE("Een level opslaan en laden via de facade", "[integration][persistence]")
@@ -102,8 +102,8 @@ namespace engine
         const RunningEngine running;
         const auto original = test::buildSampleLevel();
 
-        REQUIRE(Persistence::saveLevel("level1", *original));
-        const auto loaded = Persistence::loadLevel("level1");
+        REQUIRE(PersistenceFacade::saveLevel("level1", *original));
+        const auto loaded = PersistenceFacade::loadLevel("level1");
 
         REQUIRE(loaded != nullptr);
         CHECK(test::snapshot(*loaded) == test::snapshot(*original));
@@ -113,9 +113,9 @@ namespace engine
     {
         {
             const RunningEngine running;
-            REQUIRE(Persistence::saveGame("slot1", makeSaveData()));
+            REQUIRE(PersistenceFacade::saveGame("slot1", makeSaveData()));
         }
 
-        CHECK_FALSE(Persistence::loadGame("slot1").has_value());
+        CHECK_FALSE(PersistenceFacade::loadGame("slot1").has_value());
     }
 } // namespace engine

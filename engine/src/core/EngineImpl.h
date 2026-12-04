@@ -3,7 +3,7 @@
 #include "core/ComponentRegistry.h"
 #include "core/EngineConfig.h"
 #include "core/GameLoop.h"
-#include "facades/Persistence.h"
+#include "facades/PersistenceFacade.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
 #include "platform/IWindow.h"
@@ -67,7 +67,7 @@ namespace engine
         subsystems::AISubsystem ai;
         // persistence komt hier
         ComponentRegistry componentRegistry;
-        std::unique_ptr<subsystems::PersistenceSubsystem> persistence;
+        subsystems::PersistenceSubsystem persistence;
         subsystems::LevelEditor editor;
         subsystems::DebugSubsystem debug;
 

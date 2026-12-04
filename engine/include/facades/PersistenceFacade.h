@@ -26,25 +26,16 @@ namespace engine
     // Opslaan en laden voor game-ontwikkelaars.
     // Dit is de enige ingang: game-code hoeft nooit met een subsysteem te praten.
     //
-    // Savegames: de ontwikkelaar bouwt zelf een DataNode met wat bewaard moet worden
-    // (score, inventaris, voortgang, ...) en geeft die een slotnaam.
-    //
-    //   auto save = DataNode::makeObject();
-    //   save.set("score", DataNode(120));
-    //   Persistence::saveGame("slot1", save);
-    //   if (auto loaded = Persistence::loadGame("slot1"))
-    //       score = loaded->get("score")->tryInt().value_or(0);
-    //
     // Fouten:
     // - Een mislukte aanroep geeft false, std::nullopt of nullptr terug en gooit geen exception.
     // - getLastError() zegt waarom, describeError() geeft er een tekst bij.
     // - Draait de engine niet, dan mislukt elke aanroep met PersistenceError::NotAvailable.
     //
     // Namen van slots en levels: letters, cijfers, spaties (niet aan de randen), - en _.
-    class Persistence
+    class PersistenceFacade
     {
     public:
-        Persistence() = delete;
+        PersistenceFacade() = delete;
 
         // ---- Savegames ----
         static bool saveGame(const std::string& slot, const DataNode& data);
@@ -59,13 +50,6 @@ namespace engine
         [[nodiscard]] static std::unique_ptr<Level> loadLevel(const std::string& name);
 
     private:
-        friend class EngineImpl;
-        // zet de koppeling bij het starten en stoppen
         friend class PersistenceTestAccess;
-        // alleen voor tests
-
-        static void setSystem(subsystems::PersistenceSubsystem* persistenceSubsystem);
-
-        static subsystems::PersistenceSubsystem* subsystem;
     };
 } // namespace engine
