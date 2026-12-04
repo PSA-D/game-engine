@@ -17,6 +17,7 @@ namespace
     constexpr engine::Size windowSize{1280, 720};
     constexpr const char* SAVE_SLOT = "demo";
 
+    // Demo Input
     class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
     {
     public:
@@ -86,6 +87,8 @@ auto main() -> int
         engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
+
+        // Demo GameObject & Scene & Level & Region
         engine::Scene& scene = game.getSceneManager().createScene("MainScene");
         engine::Level& level = scene.createLevel("Level1");
         engine::Region& region = level.createRegion("Main");
@@ -98,10 +101,11 @@ auto main() -> int
 
         game.getSceneManager().activateScene(scene);
 
+        // Demo Input
         auto* listener = player.getComponent<PlayerController>();
         engine::InputFacade::addKeyListener(listener);
 
-        // Action binding
+        // - Action binding
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
