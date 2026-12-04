@@ -5,7 +5,9 @@
 #include "utils/Easing.h"
 #include "utils/Interpolator.h"
 
+#include <algorithm>
 #include <functional>
+#include <utility>
 
 namespace engine::subsystems
 {
@@ -19,7 +21,7 @@ namespace engine::subsystems
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
-              std::function<void()> onComplete = {});
+              std::function<void(const T&)> onComplete = {});
 
         void update(float deltaTime) override;
 
@@ -38,7 +40,7 @@ namespace engine::subsystems
         Easing easing;
 
         std::function<void(const T&)> onUpdate;
-        std::function<void(const T&)> onComplete = {};
+        std::function<void(const T&)> onComplete;
         bool finished{false};
     };
 } // namespace engine::subsystems
@@ -52,7 +54,7 @@ namespace engine::subsystems
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
-                    std::function<void()> onComplete)
+                    std::function<void(const T&)> onComplete)
         : startValue(std::move(startValue))
         , endValue(std::move(endValue))
         , target(target)
@@ -83,13 +85,11 @@ namespace engine::subsystems
 
         if (progress >= 1.0F)
         {
-            onUpdate(endValue);
             finished = true;
             if (onComplete)
             {
-                onComplete(value);
+                onComplete(endValue);
             }
-            return;
         }
     }
 
