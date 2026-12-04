@@ -60,7 +60,7 @@ namespace engine
         case KeyCode::Z:
             return "Z";
 
-        // Numbers
+        // Getallen
         case KeyCode::Num0:
             return "Num0";
         case KeyCode::Num1:
@@ -82,7 +82,7 @@ namespace engine
         case KeyCode::Num9:
             return "Num9";
 
-        // Special keys
+        // Speciale toetsen
         case KeyCode::Space:
             return "Space";
         case KeyCode::Enter:
@@ -94,7 +94,7 @@ namespace engine
         case KeyCode::Backspace:
             return "Backspace";
 
-        // Arrow keys
+        // Pijltjestoetsen
         case KeyCode::Up:
             return "Up";
         case KeyCode::Down:
@@ -104,7 +104,7 @@ namespace engine
         case KeyCode::Right:
             return "Right";
 
-        // Navigation
+        // Navigatie
         case KeyCode::PageUp:
             return "PageUp";
         case KeyCode::PageDown:
@@ -114,7 +114,7 @@ namespace engine
         case KeyCode::End:
             return "End";
 
-        // Function keys
+        // Functie toetsen
         case KeyCode::F1:
             return "F1";
         case KeyCode::F2:
