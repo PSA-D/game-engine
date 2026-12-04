@@ -3,6 +3,7 @@
 #include "runtime/Region.h"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 namespace engine
@@ -62,5 +63,23 @@ namespace engine
     const Region* Level::getActiveRegion() const
     {
         return activeRegion;
+    }
+
+    void Level::replaceRegion(std::unique_ptr<Region> region)
+    {
+        if (region == nullptr)
+            throw std::invalid_argument("Level::replaceRegion: de region is nullptr.");
+
+        Region* incoming = region.get();
+
+        const auto current = std::find_if(
+            regions.begin(), regions.end(), [this](const auto& owned) { return owned.get() == activeRegion; });
+        if (activeRegion != nullptr && current != regions.end())
+            *current = std::move(region);
+        // op dezelfde plek, de oude region wordt hier vernietigd
+        else
+            regions.push_back(std::move(region));
+
+        activeRegion = incoming;
     }
 } // namespace engine

@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
+find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(engine STATIC
@@ -9,6 +10,7 @@ add_library(engine STATIC
         include/core/Engine.h
         include/core/EngineConfig.h
         include/facades/Time.h
+        include/facades/InputFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -25,6 +27,7 @@ add_library(engine STATIC
         include/runtime/LoadingScene.h
         include/runtime/AudioSource.h
         include/runtime/PlaybackState.h
+        include/runtime/AssetHandles.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -37,6 +40,7 @@ add_library(engine STATIC
         include/utils/Size.h
         include/utils/Vector2.h
 
+
         # Core
         src/core/CompositionRoot.cpp
         src/core/CompositionRoot.h
@@ -47,8 +51,11 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/Persistence.cpp
-        src/core/Persistence.h
+        src/core/facades/PersistenceFacade.cpp
+
+        # Facades
+        src/core/facades/InputFacade.cpp
+        src/core/facades/InputFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -63,14 +70,20 @@ add_library(engine STATIC
         src/runtime/BehaviourScript.cpp
         src/runtime/AudioSource.cpp
 
+
         # Platform
         src/platform/Events.h
-        src/platform/IInputSource.h
-        src/platform/INativeEventListener.h
+        src/platform/DrawParams.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
+        src/platform/IInputSource.h
+        src/platform/INativeEventListener.h
         src/platform/AudioData.h
         src/platform/VoiceHandle.h
+        src/platform/IRenderer.h
+        src/platform/ITexture.h
+        src/platform/ImageData.h
+        src/platform/NativeHandles.h
 
         # Backends
         src/backends/sdl3/SDL3InputSource.cpp
@@ -86,6 +99,8 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3MixerAudio.cpp
         src/backends/sdl3/SDL3MixerAudio.h
         src/backends/sdl3/VoiceSlot.h
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -119,6 +134,19 @@ add_library(engine STATIC
         src/subsystems/audio/SfxPlayer.cpp
         src/subsystems/audio/SfxPlayer.h
 
+        # Subsystems: Assets
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
@@ -130,11 +158,12 @@ add_library(engine STATIC
         src/subsystems/ui/UISubsystem.h
 
 
+
         # Platform
         src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IWindow.h
         src/platform/WindowConfig.h
-        src/platform/IPlatformPaths.h
         src/platform/headless/HeadlessInputSource.cpp
         src/platform/headless/HeadlessInputSource.h
         src/platform/headless/HeadlessPlatformFactory.cpp
@@ -145,7 +174,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/runtime/AudioSource.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine
@@ -161,6 +191,7 @@ target_link_libraries(engine
         PRIVATE
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer
+        $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
 
