@@ -23,6 +23,11 @@ namespace
         {
         }
 
+        ~PlayerController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
         void onUpdate() override
         {
             if (engine::InputFacade::getKey(engine::KeyCode::Left))
@@ -42,6 +47,15 @@ namespace
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump started" << "\n";
+
+            if (key == engine::KeyCode::R)
+            {
+                std::cout << "Remapping Jump to J, ENTER and Middle Mouse Button" << "\n";
+                engine::InputFacade::clearBindings("Jump");
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::J);
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::Enter);
+                engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
+            }
         }
         void onKeyUp(engine::KeyCode key) override
         {
