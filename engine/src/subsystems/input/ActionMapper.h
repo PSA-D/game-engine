@@ -27,6 +27,9 @@ namespace engine::subsystems
         const std::vector<InputBinding>& getBindings(const std::string& action) const;
 
     private:
+        // Lege lijst. Nodig voor getBindings(). Een normale lege vector geeft errors.
+        inline static const std::vector<InputBinding> empty{};
+
         std::unordered_map<std::string, std::vector<InputBinding>> actions_;
     };
 } // namespace engine::subsystems

@@ -41,6 +41,6 @@ namespace engine::subsystems
         if (it != actions_.end())
             return it->second;
 
-        return {};
+        return empty;
     }
 } // namespace engine::subsystems
