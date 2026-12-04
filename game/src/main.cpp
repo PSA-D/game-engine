@@ -6,6 +6,7 @@
 #include "runtime/Level.h"
 #include "runtime/Region.h"
 #include "runtime/SceneManager.h"
+#include "facades/Persistence.h"
 
 #include <cstdlib>
 #include <exception>
@@ -14,6 +15,8 @@
 namespace
 {
     constexpr engine::Size windowSize{1280, 720};
+    constexpr const char* SAVE_SLOT = "demo";
+
 
     class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
     {
@@ -72,6 +75,16 @@ auto main() -> int
 
         const auto listener = std::make_unique<PlayerController>(player);
         engine::InputFacade::addKeyListener(listener.get());
+
+        // Demo persistence: award 100 gold every launch.
+        auto save = engine::Persistence::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
+
+        const auto gold = save.get("gold") ? save.get("gold")->tryInt().value_or(0) : 0;
+
+        save.set("gold", engine::DataNode(gold + 100));
+        engine::Persistence::saveGame(SAVE_SLOT, save);
+
+        std::cout << "Player has " << gold + 100 << " gold.\n";
 
         game.run();
     }

@@ -78,6 +78,8 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
         src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
