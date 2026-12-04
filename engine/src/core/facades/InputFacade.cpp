@@ -73,6 +73,8 @@ namespace engine
     }
     void InputFacade::removeKeyListener(IKeyListener* listener)
     {
+        if (boundInput == nullptr) // Extra veiligheid voor netjes afhandelen
+            return;
         input().removeKeyListener(listener);
     }
     void InputFacade::addMouseListener(IMouseListener* listener)
@@ -81,6 +83,8 @@ namespace engine
     }
     void InputFacade::removeMouseListener(IMouseListener* listener)
     {
+        if (boundInput == nullptr) // Extra veiligheid voor netjes afhandelen
+            return;
         input().removeMouseListener(listener);
     }
 
