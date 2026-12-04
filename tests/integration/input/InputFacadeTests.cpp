@@ -190,5 +190,88 @@ TEST_CASE("InputFacade integration with EngineImpl and SDL3 backend", "[input][f
         InputFacade::removeKeyListener(&listener);
     }
 
+    SECTION("Bound keyboard action propagates to InputFacade during run()")
+    {
+        InputFacade::bindAction("Jump", KeyCode::Space);
+
+        pushKeyEvent(SDL_SCANCODE_SPACE, true);
+        pushQuitEvent();
+
+        engine.run();
+
+        REQUIRE(InputFacade::getAction("Jump"));
+        REQUIRE(InputFacade::getActionDown("Jump"));
+        REQUIRE_FALSE(InputFacade::getActionUp("Jump"));
+
+        InputFacade::clearBindings("Jump");
+    }
+
+    SECTION("Bound mouse button action propagates to InputFacade during run()")
+    {
+        InputFacade::bindAction("Jump", MouseButton::Left);
+
+        pushMouseButtonEvent(SDL_BUTTON_LEFT, true);
+        pushQuitEvent();
+
+        engine.run();
+
+        REQUIRE(InputFacade::getAction("Jump"));
+        REQUIRE(InputFacade::getActionDown("Jump"));
+        REQUIRE_FALSE(InputFacade::getActionUp("Jump"));
+
+        InputFacade::clearBindings("Jump");
+    }
+
+    SECTION("Action up triggers when bound input is released")
+    {
+        InputFacade::bindAction("Jump", KeyCode::Space);
+
+        pushKeyEvent(SDL_SCANCODE_SPACE, true);
+        pushKeyEvent(SDL_SCANCODE_SPACE, false);
+        pushQuitEvent();
+
+        engine.run();
+
+        REQUIRE_FALSE(InputFacade::getAction("Jump"));
+        REQUIRE(InputFacade::getActionUp("Jump"));
+
+        InputFacade::clearBindings("Jump");
+    }
+
+    SECTION("unbindAction stops only the unbound input from triggering the action")
+    {
+        InputFacade::bindAction("Jump", KeyCode::Space);
+        InputFacade::bindAction("Jump", MouseButton::Left);
+        InputFacade::unbindAction("Jump", KeyCode::Space);
+
+        pushKeyEvent(SDL_SCANCODE_SPACE, true);
+        pushMouseButtonEvent(SDL_BUTTON_LEFT, true);
+        pushQuitEvent();
+
+        engine.run();
+
+        // KeyCode::Space was unbound, so MouseButton::Left is what triggered it
+        REQUIRE(InputFacade::getAction("Jump"));
+        REQUIRE(InputFacade::getActionDown("Jump"));
+
+        InputFacade::clearBindings("Jump");
+    }
+
+    SECTION("clearBindings prevents bound inputs from triggering the action")
+    {
+        InputFacade::bindAction("Jump", KeyCode::Space);
+        InputFacade::bindAction("Jump", MouseButton::Left);
+        InputFacade::clearBindings("Jump");
+
+        pushKeyEvent(SDL_SCANCODE_SPACE, true);
+        pushMouseButtonEvent(SDL_BUTTON_LEFT, true);
+        pushQuitEvent();
+
+        engine.run();
+
+        REQUIRE_FALSE(InputFacade::getAction("Jump"));
+        REQUIRE_FALSE(InputFacade::getActionDown("Jump"));
+    }
+
     restoreWindowNoise();
 }

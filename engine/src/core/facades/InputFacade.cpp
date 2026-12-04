@@ -92,6 +92,14 @@ namespace engine
     {
         input().bindAction(action, button);
     }
+    void InputFacade::unbindAction(const std::string& action, KeyCode key)
+    {
+        input().unbindAction(action, key);
+    }
+    void InputFacade::unbindAction(const std::string& action, MouseButton button)
+    {
+        input().unbindAction(action, button);
+    }
     void InputFacade::clearBindings(const std::string& action)
     {
         input().clearBindings(action);

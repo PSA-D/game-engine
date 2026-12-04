@@ -41,6 +41,8 @@ namespace engine
         // Action mapping
         static void bindAction(const std::string& action, KeyCode key);
         static void bindAction(const std::string& action, MouseButton button);
+        static void unbindAction(const std::string& action, KeyCode key);
+        static void unbindAction(const std::string& action, MouseButton button);
         static void clearBindings(const std::string& action);
 
         static bool getAction(const std::string& action);
