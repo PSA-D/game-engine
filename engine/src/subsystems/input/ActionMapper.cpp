@@ -1,5 +1,7 @@
 #include "ActionMapper.h"
 
+#include <nlohmann/detail/input/parser.hpp>
+
 namespace engine::subsystems
 {
     bool ActionMapper::bind(const std::string& action, InputBinding input)
@@ -33,35 +35,12 @@ namespace engine::subsystems
         return removed > 0;
     }
 
-    std::vector<KeyCode> ActionMapper::getKeys(const std::string& action) const
+    const std::vector<InputBinding>& ActionMapper::getBindings(const std::string& action) const
     {
-        std::vector<KeyCode> keys;
+        const auto it = actions_.find(action);
+        if (it != actions_.end())
+            return it->second;
 
-        if (const auto it = actions_.find(action); it != actions_.end())
-        {
-            for (const InputBinding& input : it->second)
-            {
-                if (const KeyCode* key = std::get_if<KeyCode>(&input))
-                    keys.push_back(*key);
-            }
-        }
-
-        return keys;
-    }
-
-    std::vector<MouseButton> ActionMapper::getButtons(const std::string& action) const
-    {
-        std::vector<MouseButton> buttons;
-
-        if (const auto it = actions_.find(action); it != actions_.end())
-        {
-            for (const InputBinding& input : it->second)
-            {
-                if (const MouseButton* button = std::get_if<MouseButton>(&input))
-                    buttons.push_back(*button);
-            }
-        }
-
-        return buttons;
+        return {};
     }
 } // namespace engine::subsystems

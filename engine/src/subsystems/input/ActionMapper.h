@@ -24,9 +24,7 @@ namespace engine::subsystems
         bool unbind(const std::string& action, InputBinding input);
         // Leegt alle bindings van een action, niet alle bindings van alle actions
         bool clearBindings(const std::string& action);
-
-        std::vector<KeyCode> getKeys(const std::string& action) const;
-        std::vector<MouseButton> getButtons(const std::string& action) const;
+        const std::vector<InputBinding>& getBindings(const std::string& action) const;
 
     private:
         std::unordered_map<std::string, std::vector<InputBinding>> actions_;

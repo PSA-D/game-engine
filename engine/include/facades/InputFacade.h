@@ -39,13 +39,12 @@ namespace engine
         static void removeMouseListener(IMouseListener* listener);
 
         // Action mapping
-        static void bindAction(std::string action, KeyCode key);
-        static void bindAction(std::string action, MouseButton button);
-        static void clearBindings(std::string action);
+        static void bindAction(const std::string& action, KeyCode key);
+        static void bindAction(const std::string& action, MouseButton button);
+        static void clearBindings(const std::string& action);
 
         static bool getAction(const std::string& action);
         static bool getActionDown(const std::string& action);
         static bool getActionUp(const std::string& action);
-        // static void onAction(const std::string& action, InputTrigger trigger, std::unique_ptr<ICommand> command);
     };
 } // namespace engine

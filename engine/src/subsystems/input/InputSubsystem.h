@@ -45,9 +45,9 @@ namespace engine::subsystems
         bool unbindAction(const std::string& action, MouseButton button);
         bool clearBindings(const std::string& action);
 
-        bool getAction(const std::string& action);
-        bool getActionDown(const std::string& action);
-        bool getActionUp(const std::string& action);
+        bool getAction(const std::string& action) const;
+        bool getActionDown(const std::string& action) const;
+        bool getActionUp(const std::string& action) const;
         void onAction(const std::string& action, InputTrigger trigger, std::unique_ptr<ICommand> command);
 
         InputHandler& getHandler();
@@ -58,6 +58,8 @@ namespace engine::subsystems
         void beginFrame();
         void notifyListeners(const platform::PlatformEvent& e);
         void releaseAllHeld();
+        // Checkt de InputTrigger en returned de juiste uitkomst
+        bool checkAction(const std::string& action, InputTrigger trigger) const;
 
         platform::IInputSource& source_;
         InputState state_;

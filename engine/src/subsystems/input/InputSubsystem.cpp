@@ -280,4 +280,43 @@ namespace engine::subsystems
     {
         return actionMapper_.clearBindings(action);
     }
+
+    bool InputSubsystem::checkAction(const std::string& action, InputTrigger trigger) const
+    {
+        for (const auto& binding : actionMapper_.getBindings(action))
+        {
+            if (const auto* key = std::get_if<KeyCode>(&binding))
+            {
+                if (trigger == InputTrigger::Held)
+                    return getKey(*key);
+                if (trigger == InputTrigger::Pressed)
+                    return getKeyDown(*key);
+                if (trigger == InputTrigger::Released)
+                    return getKeyUp(*key);
+            }
+            else if (const auto* button = std::get_if<MouseButton>(&binding))
+            {
+                if (trigger == InputTrigger::Held)
+                    return getMouseButton(*button);
+                if (trigger == InputTrigger::Pressed)
+                    return getMouseButtonDown(*button);
+                if (trigger == InputTrigger::Released)
+                    return getMouseButtonUp(*button);
+            }
+        }
+        return false;
+    }
+
+    bool InputSubsystem::getAction(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Held);
+    }
+    bool InputSubsystem::getActionDown(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Pressed);
+    }
+    bool InputSubsystem::getActionUp(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Released);
+    }
 } // namespace engine::subsystems

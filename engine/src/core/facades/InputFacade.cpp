@@ -83,4 +83,30 @@ namespace engine
     {
         input().removeMouseListener(listener);
     }
+
+    void InputFacade::bindAction(const std::string& action, KeyCode key)
+    {
+        input().bindAction(action, key);
+    }
+    void InputFacade::bindAction(const std::string& action, MouseButton button)
+    {
+        input().bindAction(action, button);
+    }
+    void InputFacade::clearBindings(const std::string& action)
+    {
+        input().clearBindings(action);
+    }
+
+    bool InputFacade::getAction(const std::string& action)
+    {
+        return input().getAction(action);
+    }
+    bool InputFacade::getActionDown(const std::string& action)
+    {
+        return input().getActionDown(action);
+    }
+    bool InputFacade::getActionUp(const std::string& action)
+    {
+        return input().getActionUp(action);
+    }
 } // namespace engine
