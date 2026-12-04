@@ -17,12 +17,18 @@ namespace
     constexpr engine::Size windowSize{1280, 720};
     constexpr const char* SAVE_SLOT = "demo";
 
+    // Demo Input
     class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
     {
     public:
         explicit PlayerController(engine::GameObject& gameObject)
             : BehaviourScript(gameObject)
         {
+        }
+
+        ~PlayerController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
         }
 
         void onUpdate() override
@@ -35,12 +41,24 @@ namespace
                 std::cout << "Moving up" << "\n";
             if (engine::InputFacade::getKey(engine::KeyCode::Down))
                 std::cout << "Moving down" << "\n";
+
+            if (engine::InputFacade::getAction("Jump"))
+                std::cout << "Jumping" << "\n";
         }
 
         void onKeyDown(engine::KeyCode key) override
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump started" << "\n";
+
+            if (key == engine::KeyCode::R)
+            {
+                std::cout << "Remapping Jump to J, ENTER and Middle Mouse Button" << "\n";
+                engine::InputFacade::clearBindings("Jump");
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::J);
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::Enter);
+                engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
+            }
         }
         void onKeyUp(engine::KeyCode key) override
         {
@@ -69,6 +87,8 @@ auto main() -> int
         engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
+
+        // Demo GameObject & Scene & Level & Region
         engine::Scene& scene = game.getSceneManager().createScene("MainScene");
         engine::Level& level = scene.createLevel("Level1");
         engine::Region& region = level.createRegion("Main");
@@ -81,8 +101,14 @@ auto main() -> int
 
         game.getSceneManager().activateScene(scene);
 
-        const auto listener = std::make_unique<PlayerController>(player);
-        engine::InputFacade::addKeyListener(listener.get());
+        // Demo Input
+        auto* listener = player.getComponent<PlayerController>();
+        engine::InputFacade::addKeyListener(listener);
+
+        // - Action binding
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
+        engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
         game.run();
     }
