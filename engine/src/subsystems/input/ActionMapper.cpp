@@ -1,7 +1,5 @@
 #include "ActionMapper.h"
 
-#include <nlohmann/detail/input/parser.hpp>
-
 namespace engine::subsystems
 {
     bool ActionMapper::bind(const std::string& action, InputBinding input)
@@ -11,7 +9,7 @@ namespace engine::subsystems
         if (std::find(bindings.begin(), bindings.end(), input) != bindings.end())
             return false;
 
-        actions_[action].emplace_back(input);
+        actions_[action].push_back(input);
         return true;
     }
     bool ActionMapper::unbind(const std::string& action, InputBinding input)

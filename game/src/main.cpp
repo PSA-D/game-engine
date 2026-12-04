@@ -33,6 +33,9 @@ namespace
                 std::cout << "Moving up" << "\n";
             if (engine::InputFacade::getKey(engine::KeyCode::Down))
                 std::cout << "Moving down" << "\n";
+
+            if (engine::InputFacade::getAction("Jump"))
+                std::cout << "Jumping" << "\n";
         }
 
         void onKeyDown(engine::KeyCode key) override
@@ -70,8 +73,13 @@ auto main() -> int
 
         game.getSceneManager().activateScene(scene);
 
-        const auto listener = std::make_unique<PlayerController>(player);
-        engine::InputFacade::addKeyListener(listener.get());
+        auto* listener = player.getComponent<PlayerController>();
+        engine::InputFacade::addKeyListener(listener);
+
+        // Action binding
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
+        engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
         game.run();
     }

@@ -287,21 +287,21 @@ namespace engine::subsystems
         {
             if (const auto* key = std::get_if<KeyCode>(&binding))
             {
-                if (trigger == InputTrigger::Held)
-                    return getKey(*key);
-                if (trigger == InputTrigger::Pressed)
-                    return getKeyDown(*key);
-                if (trigger == InputTrigger::Released)
-                    return getKeyUp(*key);
+                if (trigger == InputTrigger::Held && getKey(*key))
+                    return true;
+                if (trigger == InputTrigger::Pressed && getKeyDown(*key))
+                    return true;
+                if (trigger == InputTrigger::Released && getKeyUp(*key))
+                    return true;
             }
             else if (const auto* button = std::get_if<MouseButton>(&binding))
             {
-                if (trigger == InputTrigger::Held)
-                    return getMouseButton(*button);
-                if (trigger == InputTrigger::Pressed)
-                    return getMouseButtonDown(*button);
-                if (trigger == InputTrigger::Released)
-                    return getMouseButtonUp(*button);
+                if (trigger == InputTrigger::Held && getMouseButton(*button))
+                    return true;
+                if (trigger == InputTrigger::Pressed && getMouseButtonDown(*button))
+                    return true;
+                if (trigger == InputTrigger::Released && getMouseButtonUp(*button))
+                    return true;
             }
         }
         return false;
