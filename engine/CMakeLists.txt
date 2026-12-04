@@ -129,6 +129,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
+        src/utils/KeyCode.cpp
+        src/utils/MouseButton.cpp
 )
 
 target_include_directories(engine
