@@ -7,6 +7,7 @@
 #include "utils/Vector2.h"
 
 #include <string>
+#include <vector>
 
 namespace engine
 {
@@ -39,11 +40,11 @@ namespace engine
         static void removeMouseListener(IMouseListener* listener);
 
         // Action mapping
-        static void bindAction(const std::string& action, KeyCode key);
-        static void bindAction(const std::string& action, MouseButton button);
-        static void unbindAction(const std::string& action, KeyCode key);
-        static void unbindAction(const std::string& action, MouseButton button);
-        static void clearBindings(const std::string& action);
+        static bool bindAction(const std::string& action, KeyCode key);
+        static bool bindAction(const std::string& action, MouseButton button);
+        static bool unbindAction(const std::string& action, KeyCode key);
+        static bool unbindAction(const std::string& action, MouseButton button);
+        static bool clearBindings(const std::string& action);
 
         static bool getAction(const std::string& action);
         static bool getActionDown(const std::string& action);

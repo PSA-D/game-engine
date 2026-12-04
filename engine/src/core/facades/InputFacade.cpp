@@ -84,25 +84,25 @@ namespace engine
         input().removeMouseListener(listener);
     }
 
-    void InputFacade::bindAction(const std::string& action, KeyCode key)
+    bool InputFacade::bindAction(const std::string& action, KeyCode key)
     {
-        input().bindAction(action, key);
+        return input().bindAction(action, key);
     }
-    void InputFacade::bindAction(const std::string& action, MouseButton button)
+    bool InputFacade::bindAction(const std::string& action, MouseButton button)
     {
-        input().bindAction(action, button);
+        return input().bindAction(action, button);
     }
-    void InputFacade::unbindAction(const std::string& action, KeyCode key)
+    bool InputFacade::unbindAction(const std::string& action, KeyCode key)
     {
-        input().unbindAction(action, key);
+        return input().unbindAction(action, key);
     }
-    void InputFacade::unbindAction(const std::string& action, MouseButton button)
+    bool InputFacade::unbindAction(const std::string& action, MouseButton button)
     {
-        input().unbindAction(action, button);
+        return input().unbindAction(action, button);
     }
-    void InputFacade::clearBindings(const std::string& action)
+    bool InputFacade::clearBindings(const std::string& action)
     {
-        input().clearBindings(action);
+        return input().clearBindings(action);
     }
 
     bool InputFacade::getAction(const std::string& action)
