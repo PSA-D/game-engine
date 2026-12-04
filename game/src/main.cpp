@@ -1,6 +1,12 @@
+#include "../../engine/src/core/GameLoop.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/Persistence.h"
+#include "facades/InputFacade.h"
+#include "runtime/GameObject.h"
+#include "runtime/Level.h"
+#include "runtime/Region.h"
+#include "runtime/SceneManager.h"
 
 #include <cstdlib>
 #include <exception>
@@ -10,6 +16,38 @@ namespace
 {
     constexpr engine::Size windowSize{1280, 720};
     constexpr const char* SAVE_SLOT = "demo";
+
+    class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
+    {
+    public:
+        explicit PlayerController(engine::GameObject& gameObject)
+            : BehaviourScript(gameObject)
+        {
+        }
+
+        void onUpdate() override
+        {
+            if (engine::InputFacade::getKey(engine::KeyCode::Left))
+                std::cout << "Moving to the left" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Right))
+                std::cout << "Moving to the right" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Up))
+                std::cout << "Moving up" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Down))
+                std::cout << "Moving down" << "\n";
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Space)
+                std::cout << "Jump started" << "\n";
+        }
+        void onKeyUp(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Space)
+                std::cout << "Jump ended" << "\n";
+        }
+    };
 } // namespace
 
 auto main() -> int
@@ -31,6 +69,20 @@ auto main() -> int
         engine::Persistence::saveGame(SAVE_SLOT, save);
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
+        engine::Scene& scene = game.getSceneManager().createScene("MainScene");
+        engine::Level& level = scene.createLevel("Level1");
+        engine::Region& region = level.createRegion("Main");
+
+        level.activateRegion(region);
+        scene.activateLevel(level);
+
+        engine::GameObject& player = region.createGameObject("Player");
+        player.addComponent<PlayerController>();
+
+        game.getSceneManager().activateScene(scene);
+
+        const auto listener = std::make_unique<PlayerController>(player);
+        engine::InputFacade::addKeyListener(listener.get());
 
         game.run();
     }

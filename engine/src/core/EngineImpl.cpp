@@ -1,7 +1,7 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
-#include "subsystems/persistence/JsonSaveStrategy.h"
+#include "facades/InputFacadeBinding.h"
 
 #include <iostream>
 
@@ -17,9 +17,7 @@ namespace engine
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
     {
-        persistence = std::make_unique<subsystems::PersistenceSubsystem>(
-            std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry);
-        Persistence::setSystem(persistence.get());
+        bindInputFacade(input);
 
         const Size size = window->getSize();
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
@@ -28,6 +26,7 @@ namespace engine
 
     EngineImpl::~EngineImpl()
     {
+        unbindInputFacade();
         std::cout << "[Engine] Afsluiten\n";
     }
 
