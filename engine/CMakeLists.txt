@@ -8,6 +8,7 @@ add_library(engine STATIC
         include/core/Engine.h
         include/core/EngineConfig.h
         include/facades/Time.h
+        include/facades/InputFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -21,6 +22,7 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/LoadingScene.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -45,6 +47,10 @@ add_library(engine STATIC
         src/core/ComponentRegistry.h
         src/core/Persistence.cpp
         src/core/Persistence.h
+
+        # Facades
+        src/core/facades/InputFacade.cpp
+        src/core/facades/InputFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -95,7 +101,6 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
 
-
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
@@ -122,7 +127,6 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        include/runtime/LoadingScene.h
 )
 
 target_include_directories(engine
