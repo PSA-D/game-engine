@@ -1,5 +1,7 @@
 #include "ActionMapper.h"
 
+#include <algorithm>
+
 namespace engine::subsystems
 {
     bool ActionMapper::bind(const std::string& action, InputBinding input)
