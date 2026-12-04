@@ -22,4 +22,11 @@ namespace engine::subsystems
         InputTrigger trigger;
         std::unique_ptr<ICommand> command;
     };
+
+    struct InputBinding
+    {
+        std::string action;
+        InputTrigger trigger;
+        std::unique_ptr<ICommand> command;
+    };
 } // namespace engine::subsystems

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ActionMapper.h"
 #include "InputHandler.h"
 #include "InputState.h"
 #include "ListenersList.h"
@@ -38,6 +39,17 @@ namespace engine::subsystems
         Vector2 getMouseDelta() const;
         Vector2 getMouseWheel() const;
 
+        bool bindAction(const std::string& action, KeyCode key);
+        bool bindAction(const std::string& action, MouseButton button);
+        bool unbindAction(const std::string& action, KeyCode key);
+        bool unbindAction(const std::string& action, MouseButton button);
+        bool clearBindings(const std::string& action);
+
+        bool getAction(const std::string& action);
+        bool getActionDown(const std::string& action);
+        bool getActionUp(const std::string& action);
+        void onAction(const std::string& action, InputTrigger trigger, std::unique_ptr<ICommand> command);
+
         InputHandler& getHandler();
         bool isQuitRequested() const;
         std::vector<platform::WindowEvent> takeWindowEvents(); // Neemt alle events en leegt de lijst
@@ -50,6 +62,7 @@ namespace engine::subsystems
         platform::IInputSource& source_;
         InputState state_;
         InputHandler inputHandler_;
+        ActionMapper actionMapper_;
 
         bool quitRequested_{false};
         std::vector<platform::WindowEvent> windowEvents_;

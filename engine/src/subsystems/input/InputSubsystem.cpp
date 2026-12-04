@@ -257,4 +257,27 @@ namespace engine::subsystems
             windowEvents_.push_back(*windowEvent);
         }
     }
+
+    bool InputSubsystem::bindAction(const std::string& action, KeyCode key)
+    {
+        return actionMapper_.bind(action, key);
+    }
+    bool InputSubsystem::bindAction(const std::string& action, MouseButton button)
+    {
+        return actionMapper_.bind(action, button);
+    }
+
+    bool InputSubsystem::unbindAction(const std::string& action, KeyCode key)
+    {
+        return actionMapper_.unbind(action, key);
+    }
+    bool InputSubsystem::unbindAction(const std::string& action, MouseButton button)
+    {
+        return actionMapper_.unbind(action, button);
+    }
+
+    bool InputSubsystem::clearBindings(const std::string& action)
+    {
+        return actionMapper_.clearBindings(action);
+    }
 } // namespace engine::subsystems
