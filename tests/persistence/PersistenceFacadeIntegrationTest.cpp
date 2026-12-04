@@ -4,38 +4,26 @@
 #include "LevelTestData.h"
 #include "PersistenceTestData.h"
 #include "core/ComponentRegistry.h"
+#include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/PersistenceFacade.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 #include "subsystems/persistence/PersistenceSubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include <filesystem>
-#include <fstream>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
-#include <system_error>
 #include <utility>
 #include <vector>
 
 namespace engine
 {
-    // Alleen voor tests: koppelt de facade aan een subsysteem, zoals EngineImpl dat doet.
-    class PersistenceTestAccess
-    {
-    public:
-        static void bind(subsystems::PersistenceSubsystem* subsystem)
-        {
-            PersistenceFacade::setSystem(subsystem);
-        }
-    };
 
     namespace
     {
         namespace test = subsystems;
 
-        // Een draaiende "engine": subsysteem op een tijdelijke map, aan de facade gekoppeld.
-        // Ontkoppelt weer aan het eind, zodat tests elkaar niet beïnvloeden.
         struct RunningEngine
         {
             subsystems::TestPaths paths;
@@ -46,12 +34,14 @@ namespace engine
                 : subsystem(std::make_unique<subsystems::JsonSaveStrategy>(), paths, registry)
             {
                 subsystems::registerTestComponents(registry);
-                PersistenceTestAccess::bind(&subsystem);
+                bindPersistenceFacade(subsystem);
             }
+
             ~RunningEngine()
             {
-                PersistenceTestAccess::bind(nullptr);
+                unbindPersistenceFacade();
             }
+
             RunningEngine(const RunningEngine&) = delete;
             auto operator=(const RunningEngine&) -> RunningEngine& = delete;
             RunningEngine(RunningEngine&&) = delete;
@@ -62,10 +52,12 @@ namespace engine
         {
             auto items = DataNode::makeArray();
             items.pushToArray(DataNode("sword"));
+
             auto save = DataNode::makeObject();
             save.set("score", DataNode(120));
             save.set("naam", DataNode("Hero"));
             save.set("items", std::move(items));
+
             return save;
         }
     } // namespace
@@ -109,13 +101,13 @@ namespace engine
         CHECK(test::snapshot(*loaded) == test::snapshot(*original));
     }
 
-    TEST_CASE("Na het stoppen van de engine mislukt de facade weer netjes", "[integration][persistence]")
+    TEST_CASE("Na het stoppen van de engine is de facade niet meer bruikbaar", "[integration][persistence]")
     {
         {
             const RunningEngine running;
             REQUIRE(PersistenceFacade::saveGame("slot1", makeSaveData()));
         }
 
-        CHECK_FALSE(PersistenceFacade::loadGame("slot1").has_value());
+        CHECK_THROWS_AS(PersistenceFacade::loadGame("slot1"), std::logic_error);
     }
 } // namespace engine

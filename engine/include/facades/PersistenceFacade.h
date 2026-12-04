@@ -21,7 +21,6 @@ namespace engine
     } // namespace subsystems
 
     class EngineImpl;
-    class PersistenceTestAccess;
 
     // Opslaan en laden voor game-ontwikkelaars.
     // Dit is de enige ingang: game-code hoeft nooit met een subsysteem te praten.
@@ -48,8 +47,5 @@ namespace engine
         // ---- Levels (bijvoorbeeld voor een editor of een eigen levelkeuze) ----
         static bool saveLevel(const std::string& name, const Level& level);
         [[nodiscard]] static std::unique_ptr<Level> loadLevel(const std::string& name);
-
-    private:
-        friend class PersistenceTestAccess;
     };
 } // namespace engine
