@@ -1,29 +1,33 @@
-// Laag: UNIT. De facade zonder draaiende engine: er is geen subsysteem gekoppeld, dus ook
-// geen bestanden. Elke aanroep moet netjes mislukken.
+// Laag: UNIT.
+// De facade zonder gekoppeld subsysteem.
+// Aanroepen moeten een logic_error gooien.
 
-#include "core/Persistence.h"
+#include "facades/PersistenceFacade.h"
+
+#include "core/facades/PersistenceFacadeBinding.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 namespace engine
 {
-    TEST_CASE("Zonder draaiende engine mislukt elke aanroep netjes", "[unit][persistence]")
+    TEST_CASE("PersistenceFacade zonder binding gooit een exception", "[unit][persistence]")
     {
+        unbindPersistenceFacade();
+
         const Level level("Level");
 
-        CHECK_FALSE(Persistence::saveGame("slot1", DataNode(1)));
-        CHECK(Persistence::getLastError() == PersistenceError::NotAvailable);
-        CHECK_FALSE(Persistence::loadGame("slot1").has_value());
-        CHECK_FALSE(Persistence::hasSave("slot1"));
-        CHECK_FALSE(Persistence::deleteSave("slot1"));
-        CHECK(Persistence::listSaves().empty());
-        CHECK_FALSE(Persistence::saveLevel("level1", level));
-        CHECK(Persistence::loadLevel("level1") == nullptr);
-    }
+        CHECK_THROWS_AS(PersistenceFacade::saveGame("slot1", DataNode(1)), std::logic_error);
 
-    TEST_CASE("De facade geeft foutteksten voor game-code", "[unit][persistence]")
-    {
-        CHECK_FALSE(Persistence::describeError(PersistenceError::NotFound).empty());
-        CHECK_FALSE(Persistence::describeError(Persistence::getLastError()).empty());
+        CHECK_THROWS_AS(PersistenceFacade::loadGame("slot1"), std::logic_error);
+
+        CHECK_THROWS_AS(PersistenceFacade::hasSave("slot1"), std::logic_error);
+
+        CHECK_THROWS_AS(PersistenceFacade::deleteSave("slot1"), std::logic_error);
+
+        CHECK_THROWS_AS(PersistenceFacade::listSaves(), std::logic_error);
+
+        CHECK_THROWS_AS(PersistenceFacade::saveLevel("level1", level), std::logic_error);
+
+        CHECK_THROWS_AS(PersistenceFacade::loadLevel("level1"), std::logic_error);
     }
 } // namespace engine

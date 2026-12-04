@@ -1,7 +1,9 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
+#include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
 
@@ -11,12 +13,16 @@ namespace engine
         : factory(core::createPlatformFactory(config.platformBackend))
         , window(factory->createWindow(core::makeWindowConfig(config)))
         , inputSource(factory->createInputSource(*window))
+        , paths(factory->createPlatformPaths())
         , input(*inputSource)
+        , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
     {
         bindInputFacade(input);
+
+        bindPersistenceFacade(persistence);
 
         const Size size = window->getSize();
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
@@ -25,6 +31,7 @@ namespace engine
 
     EngineImpl::~EngineImpl()
     {
+        unbindPersistenceFacade();
         unbindInputFacade();
         std::cout << "[Engine] Afsluiten\n";
     }

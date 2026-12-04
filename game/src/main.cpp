@@ -2,6 +2,7 @@
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/InputFacade.h"
+#include "facades/PersistenceFacade.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
@@ -14,6 +15,7 @@
 namespace
 {
     constexpr engine::Size windowSize{1280, 720};
+    constexpr const char* SAVE_SLOT = "demo";
 
     class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
     {
@@ -75,6 +77,15 @@ auto main() -> int
 
         engine::Engine game{config};
 
+        // Demo persistence: award 100 gold every launch.
+        auto save = engine::PersistenceFacade::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
+
+        const auto gold = save.get("gold") ? save.get("gold")->tryInt().value_or(0) : 0;
+
+        save.set("gold", engine::DataNode(gold + 100));
+        engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
+
+        std::cout << "Player has " << gold + 100 << " gold.\n";
         engine::Scene& scene = game.getSceneManager().createScene("MainScene");
         engine::Level& level = scene.createLevel("Level1");
         engine::Region& region = level.createRegion("Main");

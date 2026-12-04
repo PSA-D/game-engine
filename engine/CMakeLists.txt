@@ -45,12 +45,13 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/Persistence.cpp
-        src/core/Persistence.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Facades
-        src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/InputFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -78,6 +79,8 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
         src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
         src/subsystems/input/ActionMapper.h
