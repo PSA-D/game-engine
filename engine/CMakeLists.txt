@@ -61,6 +61,7 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/runtime/AudioSource.cpp
 
         # Platform
         src/platform/Events.h
