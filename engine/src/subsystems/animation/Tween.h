@@ -73,7 +73,7 @@ namespace engine::subsystems
         }
 
         elapsedTime += deltaTime;
-        
+
         const float progress = duration <= 0.0F ? 1.0F : std::min(elapsedTime / duration, 1.0F);
 
         const float eased = Interpolator::ease(easing, progress);
