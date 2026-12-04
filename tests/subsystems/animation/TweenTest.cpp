@@ -13,16 +13,7 @@ TEST_CASE("Tween interpolates value during update", "[animation]")
 {
     float value = 0.0F;
 
-    Tween<float> tween(
-        0.0F,
-        10.0F,
-        nullptr,
-        1.0F,
-        Easing::Linear,
-        [&value](const float& current)
-        {
-            value = current;
-        });
+    Tween<float> tween(0.0F, 10.0F, nullptr, 1.0F, Easing::Linear, [&value](const float& current) { value = current; });
 
     tween.update(0.5F);
 
@@ -32,13 +23,7 @@ TEST_CASE("Tween interpolates value during update", "[animation]")
 
 TEST_CASE("Tween finishes after reaching duration", "[animation]")
 {
-    Tween<float> tween(
-        0.0F,
-        10.0F,
-        nullptr,
-        1.0F,
-        Easing::Linear,
-        [](const float&) {});
+    Tween<float> tween(0.0F, 10.0F, nullptr, 1.0F, Easing::Linear, [](const float&) {});
 
     tween.update(1.0F);
 
@@ -74,16 +59,7 @@ TEST_CASE("Tween completion callback is invoked only once", "[animation]")
     int callCount = 0;
 
     Tween<float> tween(
-        0.0F,
-        10.0F,
-        nullptr,
-        1.0F,
-        Easing::Linear,
-        [](const float&) {},
-        [&callCount](const float&)
-        {
-            ++callCount;
-        });
+        0.0F, 10.0F, nullptr, 1.0F, Easing::Linear, [](const float&) {}, [&callCount](const float&) { ++callCount; });
 
     tween.update(1.0F);
     tween.update(1.0F);
@@ -96,16 +72,7 @@ TEST_CASE("Zero duration tween completes immediately", "[animation]")
 {
     float value = 0.0F;
 
-    Tween<float> tween(
-        0.0F,
-        10.0F,
-        nullptr,
-        0.0F,
-        Easing::Linear,
-        [&value](const float& current)
-        {
-            value = current;
-        });
+    Tween<float> tween(0.0F, 10.0F, nullptr, 0.0F, Easing::Linear, [&value](const float& current) { value = current; });
 
     tween.update(0.016F);
 
@@ -117,16 +84,7 @@ TEST_CASE("Tween supports multiple updates", "[animation]")
 {
     float value = 0.0F;
 
-    Tween<float> tween(
-        0.0F,
-        20.0F,
-        nullptr,
-        2.0F,
-        Easing::Linear,
-        [&value](const float& current)
-        {
-            value = current;
-        });
+    Tween<float> tween(0.0F, 20.0F, nullptr, 2.0F, Easing::Linear, [&value](const float& current) { value = current; });
 
     tween.update(0.5F);
     tween.update(0.5F);
@@ -142,16 +100,9 @@ TEST_CASE("Tween supports multiple updates", "[animation]")
 
 TEST_CASE("Tween stores target reference", "[animation]")
 {
-    auto* target =
-        reinterpret_cast<engine::GameObject*>(0x1234);
+    auto* target = reinterpret_cast<engine::GameObject*>(0x1234);
 
-    Tween<float> tween(
-        0.0F,
-        1.0F,
-        target,
-        1.0F,
-        Easing::Linear,
-        [](const float&) {});
+    Tween<float> tween(0.0F, 1.0F, target, 1.0F, Easing::Linear, [](const float&) {});
 
     REQUIRE(tween.getTarget() == target);
 }
