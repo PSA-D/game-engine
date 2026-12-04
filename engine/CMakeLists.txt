@@ -23,20 +23,6 @@ add_library(engine STATIC
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
-        include/platform/DrawParams.h
-        include/platform/IRenderer.h
-        include/platform/ITexture.h
-        include/platform/ImageData.h
-        include/platform/NativeHandles.h
-        include/platform/IPlatformPaths.h
-        include/platform/IAudioClip.h
-        include/platform/IAudioBackend.h
-        include/subsystems/assets/AssetCache.h
-        include/subsystems/assets/AssetManager.h
-        include/subsystems/assets/AnimationClip.h
-        include/subsystems/assets/AudioClipProxy.h
-        include/subsystems/assets/SpriteSheet.h
-        include/subsystems/assets/TextureProxy.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -73,6 +59,12 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
         src/subsystems/assets/AssetManager.cpp
         src/subsystems/assets/AnimationClip.cpp
         src/subsystems/assets/AudioClipProxy.cpp
@@ -81,8 +73,15 @@ add_library(engine STATIC
 
         # Platform
         src/platform/Events.h
+        src/platform/DrawParams.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
         src/platform/IInputSource.h
         src/platform/INativeEventListener.h
+        src/platform/IRenderer.h
+        src/platform/ITexture.h
+        src/platform/ImageData.h
+        src/platform/NativeHandles.h
 
         # Backends
         src/backends/sdl3/SDL3InputSource.cpp
@@ -130,6 +129,7 @@ add_library(engine STATIC
 
         # Platform
         src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IWindow.h
         src/platform/WindowConfig.h
         src/platform/headless/HeadlessInputSource.cpp

@@ -1,21 +1,26 @@
 #pragma once
 
-#include "platform/IAudioBackend.h"
-#include "platform/IPlatformPaths.h"
-#include "platform/IRenderer.h"
 #include "runtime/AssetHandles.h"
-#include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AssetCache.h"
-#include "subsystems/assets/AudioClipProxy.h"
-#include "subsystems/assets/TextureProxy.h"
 
 #include <cstddef>
 #include <filesystem>
 #include <functional>
 #include <string>
 
+namespace engine::platform
+{
+    class IAudioBackend;
+    class IPlatformPaths;
+    class IRenderer;
+} // namespace engine::platform
+
 namespace engine::subsystems::assets
 {
+    class AnimationClip;
+    class AudioClipProxy;
+    class TextureProxy;
+
     class AssetManager
     {
     public:
@@ -24,6 +29,7 @@ namespace engine::subsystems::assets
         AssetManager(platform::IRenderer& renderer,
                      platform::IAudioBackend& audioBackend,
                      const platform::IPlatformPaths& paths);
+        ~AssetManager();
         AssetManager(const AssetManager&) = delete;
         auto operator=(const AssetManager&) -> AssetManager& = delete;
         AssetManager(AssetManager&&) = delete;

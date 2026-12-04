@@ -1,7 +1,6 @@
 #include "subsystems/assets/AssetCache.h"
 
 #include <catch2/catch_test_macros.hpp>
-
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -31,7 +30,6 @@ namespace engine::subsystems::assets
         CHECK(first == duplicate);
         CHECK(cache.size() == 1);
         CHECK(cache.get(first).value == 42);
-        CHECK(cache.getPath(first) == "textures/player.png");
 
         REQUIRE(cache.remove(first));
         CHECK_FALSE(cache.isAlive(first));

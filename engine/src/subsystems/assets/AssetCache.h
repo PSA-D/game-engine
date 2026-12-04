@@ -15,6 +15,8 @@
 
 namespace engine::subsystems::assets
 {
+    class AssetManager;
+
     template <typename T>
     class AssetCache
     {
@@ -93,11 +95,6 @@ namespace engine::subsystems::assets
             return *getSlot(handle).asset;
         }
 
-        [[nodiscard]] const std::string& getPath(Handle handle) const
-        {
-            return getSlot(handle).path;
-        }
-
         [[nodiscard]] bool isAlive(Handle handle) const noexcept
         {
             return handle.isValid() && handle.getIndex() < slots.size() && slots[handle.getIndex()].alive &&
@@ -146,6 +143,22 @@ namespace engine::subsystems::assets
             return pathLookup.size();
         }
 
+    private:
+        friend class AssetManager;
+
+        struct Slot
+        {
+            std::unique_ptr<T> asset;
+            std::string path;
+            std::uint32_t generation{1};
+            bool alive{false};
+        };
+
+        [[nodiscard]] const std::string& getPath(Handle handle) const
+        {
+            return getSlot(handle).path;
+        }
+
         template <typename Function>
         void forEach(Function&& function)
         {
@@ -158,15 +171,6 @@ namespace engine::subsystems::assets
                 }
             }
         }
-
-    private:
-        struct Slot
-        {
-            std::unique_ptr<T> asset;
-            std::string path;
-            std::uint32_t generation{1};
-            bool alive{false};
-        };
 
         [[nodiscard]] Slot& getSlot(Handle handle)
         {

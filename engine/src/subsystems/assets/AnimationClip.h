@@ -17,11 +17,8 @@ namespace engine::subsystems::assets
                       float frameDuration,
                       bool loop);
 
-        [[nodiscard]] const std::string& getName() const noexcept;
         [[nodiscard]] std::size_t getFrame(float elapsedSeconds) const;
         [[nodiscard]] Rect getFrameRect(std::size_t frameIndex) const;
-        [[nodiscard]] std::size_t getFrameCount() const noexcept;
-        [[nodiscard]] float getFrameDuration() const noexcept;
         [[nodiscard]] bool isLooping() const noexcept;
         [[nodiscard]] TextureHandle getTexture() const noexcept;
 

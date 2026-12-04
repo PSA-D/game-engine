@@ -1,9 +1,14 @@
 #include "subsystems/assets/AssetManager.h"
 
-#include <nlohmann/json.hpp>
+#include "platform/IPlatformPaths.h"
+#include "subsystems/assets/AnimationClip.h"
+#include "subsystems/assets/AudioClipProxy.h"
+#include "subsystems/assets/SpriteSheet.h"
+#include "subsystems/assets/TextureProxy.h"
 
 #include <cmath>
 #include <fstream>
+#include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -13,6 +18,12 @@ namespace engine::subsystems::assets
     namespace
     {
         using Json = nlohmann::json;
+
+        auto toUtf8Path(const std::filesystem::path& path) -> std::string
+        {
+            const auto utf8Path = path.u8string();
+            return {reinterpret_cast<const char*>(utf8Path.data()), utf8Path.size()};
+        }
 
         auto readAnimationMetadata(const std::filesystem::path& path) -> Json
         {
@@ -41,6 +52,8 @@ namespace engine::subsystems::assets
     {
     }
 
+    AssetManager::~AssetManager() = default;
+
     TextureHandle AssetManager::loadTexture(const std::string& path)
     {
         std::string cacheKey;
@@ -50,10 +63,8 @@ namespace engine::subsystems::assets
             return *existing;
         }
 
-        auto proxy = std::make_unique<TextureProxy>(cacheKey, resolvedPath, renderer);
-        const auto handle = textures.add(cacheKey, std::move(proxy));
-        textures.get(handle).handle = handle;
-        return handle;
+        auto proxy = std::make_unique<TextureProxy>(toUtf8Path(resolvedPath), renderer);
+        return textures.add(cacheKey, std::move(proxy));
     }
 
     AudioClipHandle AssetManager::loadAudioClip(const std::string& path)
@@ -65,10 +76,8 @@ namespace engine::subsystems::assets
             return *existing;
         }
 
-        auto proxy = std::make_unique<AudioClipProxy>(cacheKey, resolvedPath, audioBackend);
-        const auto handle = audioClips.add(cacheKey, std::move(proxy));
-        audioClips.get(handle).handle = handle;
-        return handle;
+        auto proxy = std::make_unique<AudioClipProxy>(toUtf8Path(resolvedPath), audioBackend);
+        return audioClips.add(cacheKey, std::move(proxy));
     }
 
     AnimationClipHandle AssetManager::loadAnimationClip(const std::string& path)
@@ -105,8 +114,8 @@ namespace engine::subsystems::assets
 
         const TextureHandle texture = loadTexture(texturePath);
         SpriteSheet spriteSheet{texture, frameSize, columns};
-        auto clip = std::make_unique<AnimationClip>(
-            name, std::move(spriteSheet), startFrame, frameCount, frameDuration, loop);
+        auto clip =
+            std::make_unique<AnimationClip>(name, std::move(spriteSheet), startFrame, frameCount, frameDuration, loop);
         return animationClips.add(cacheKey, std::move(clip));
     }
 
@@ -168,16 +177,18 @@ namespace engine::subsystems::assets
             }
         };
 
-        textures.forEach([&](TextureHandle, TextureProxy& proxy)
-                         {
-                             proxy.load();
-                             notifyProgress();
-                         });
-        audioClips.forEach([&](AudioClipHandle, AudioClipProxy& proxy)
-                           {
-                               proxy.load();
-                               notifyProgress();
-                           });
+        textures.forEach(
+            [&](TextureHandle, TextureProxy& proxy)
+            {
+                proxy.load();
+                notifyProgress();
+            });
+        audioClips.forEach(
+            [&](AudioClipHandle, AudioClipProxy& proxy)
+            {
+                proxy.load();
+                notifyProgress();
+            });
     }
 
     void AssetManager::unload(TextureHandle handle)

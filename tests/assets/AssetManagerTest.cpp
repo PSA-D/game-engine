@@ -1,9 +1,11 @@
-#include "AssetTestSupport.h"
-
 #include "subsystems/assets/AssetManager.h"
 
-#include <catch2/catch_test_macros.hpp>
+#include "AssetTestSupport.h"
+#include "subsystems/assets/AnimationClip.h"
+#include "subsystems/assets/AudioClipProxy.h"
+#include "subsystems/assets/TextureProxy.h"
 
+#include <catch2/catch_test_macros.hpp>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -128,8 +130,6 @@ namespace engine::subsystems::assets
         const auto handle = manager.loadAnimationClip("animations/walk.json");
         const auto& clip = manager.getAnimationClip(handle);
 
-        CHECK(clip.getName() == "Walk");
-        CHECK(clip.getFrameCount() == 3);
         CHECK(clip.getFrame(0.0F) == 1);
         CHECK(clip.getFrame(0.5F) == 3);
         CHECK(clip.getFrame(0.75F) == 1);
@@ -156,12 +156,13 @@ namespace engine::subsystems::assets
         std::size_t reportedLoaded = 0;
         std::size_t reportedTotal = 0;
 
-        manager.preloadAll([&](std::size_t loaded, std::size_t total)
-                           {
-                               ++callbacks;
-                               reportedLoaded = loaded;
-                               reportedTotal = total;
-                           });
+        manager.preloadAll(
+            [&](std::size_t loaded, std::size_t total)
+            {
+                ++callbacks;
+                reportedLoaded = loaded;
+                reportedTotal = total;
+            });
 
         CHECK(callbacks == 2);
         CHECK(reportedLoaded == 2);

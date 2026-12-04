@@ -15,8 +15,6 @@ namespace engine::subsystems::assets
 
         [[nodiscard]] Rect getFrameRect(std::size_t frameIndex) const;
         [[nodiscard]] TextureHandle getTexture() const noexcept;
-        [[nodiscard]] const Vector2& getFrameSize() const noexcept;
-        [[nodiscard]] int getColumns() const noexcept;
 
     private:
         TextureHandle texture;

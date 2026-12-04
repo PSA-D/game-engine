@@ -6,7 +6,6 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
-
 #include <array>
 #include <chrono>
 #include <cstddef>
@@ -26,8 +25,7 @@ namespace engine::test
         TemporaryAssetRoot()
         {
             const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-            root = std::filesystem::temp_directory_path() /
-                   ("game-engine-assets-" + std::to_string(stamp));
+            root = std::filesystem::temp_directory_path() / ("game-engine-assets-" + std::to_string(stamp));
             std::filesystem::create_directories(root);
         }
 
@@ -188,8 +186,8 @@ namespace engine::test
         const auto utf8Path = path.u8string();
         const char* filename = reinterpret_cast<const char*>(utf8Path.c_str());
         const std::string extension = path.extension().string();
-        const bool saved = extension == ".png" ? IMG_SavePNG(surface.get(), filename)
-                                                : IMG_SaveJPG(surface.get(), filename, 100);
+        const bool saved =
+            extension == ".png" ? IMG_SavePNG(surface.get(), filename) : IMG_SaveJPG(surface.get(), filename, 100);
         if (!saved)
         {
             throw std::runtime_error("Could not write test image: " + std::string{SDL_GetError()});

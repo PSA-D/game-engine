@@ -134,4 +134,6 @@ target_link_libraries(AssetTests PRIVATE
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
 )
 
+target_include_directories(AssetTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
 add_test(NAME AssetTests COMMAND AssetTests)

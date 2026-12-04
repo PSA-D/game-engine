@@ -1,18 +1,35 @@
 #include "subsystems/assets/AudioClipProxy.h"
 
+#include "platform/IAudioBackend.h"
+#include "platform/IAudioClip.h"
+
+#include <filesystem>
 #include <stdexcept>
 #include <utility>
 
 namespace engine::subsystems::assets
 {
-    AudioClipProxy::AudioClipProxy(std::string assetPath,
-                                   std::filesystem::path assetResolvedPath,
-                                   platform::IAudioBackend& assetBackend)
+    namespace
+    {
+        auto pathFromUtf8(const std::string& path) -> std::filesystem::path
+        {
+            std::u8string encodedPath;
+            encodedPath.reserve(path.size());
+            for (const char character : path)
+            {
+                encodedPath.push_back(static_cast<char8_t>(static_cast<unsigned char>(character)));
+            }
+            return std::filesystem::path{encodedPath};
+        }
+    } // namespace
+
+    AudioClipProxy::AudioClipProxy(std::string assetPath, platform::IAudioBackend& assetBackend)
         : path(std::move(assetPath))
-        , resolvedPath(std::move(assetResolvedPath))
         , backend(assetBackend)
     {
     }
+
+    AudioClipProxy::~AudioClipProxy() = default;
 
     void AudioClipProxy::load() const
     {
@@ -21,7 +38,7 @@ namespace engine::subsystems::assets
             return;
         }
 
-        auto clip = backend.loadClip(resolvedPath);
+        auto clip = backend.loadClip(pathFromUtf8(path));
         if (clip == nullptr)
         {
             throw std::runtime_error("Audio backend returned a null clip for asset '" + path + "'");
@@ -51,13 +68,4 @@ namespace engine::subsystems::assets
         return *real;
     }
 
-    const std::string& AudioClipProxy::getPath() const noexcept
-    {
-        return path;
-    }
-
-    AudioClipHandle AudioClipProxy::getHandle() const noexcept
-    {
-        return handle;
-    }
 } // namespace engine::subsystems::assets

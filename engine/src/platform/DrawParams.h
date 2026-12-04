@@ -8,10 +8,12 @@ namespace engine
 {
     struct DrawParams
     {
-        Vector2 position{};
-        Vector2 size{1.0F, 1.0F};
-        float rotation{0.0F};
+        Rect destRect{};
         Rect sourceRect{};
+        float rotation{0.0F};
+        bool flipX{false};
+        bool flipY{false};
+        Vector2 pivot{0.5F, 0.5F};
         Color tint{255, 255, 255, 255};
     };
 } // namespace engine

@@ -15,8 +15,8 @@ namespace engine::subsystems::assets
         {
             throw std::invalid_argument("SpriteSheet requires a valid texture handle");
         }
-        if (!std::isfinite(frameSize.x) || !std::isfinite(frameSize.y) || frameSize.x <= 0.0F ||
-            frameSize.y <= 0.0F || columns <= 0)
+        if (!std::isfinite(frameSize.x) || !std::isfinite(frameSize.y) || frameSize.x <= 0.0F || frameSize.y <= 0.0F ||
+            columns <= 0)
         {
             throw std::invalid_argument("SpriteSheet frame size and column count must be positive");
         }
@@ -28,8 +28,7 @@ namespace engine::subsystems::assets
         const std::size_t row = frameIndex / static_cast<std::size_t>(columns);
         const float x = static_cast<float>(column) * frameSize.x;
         const float y = static_cast<float>(row) * frameSize.y;
-        if (!std::isfinite(x) || !std::isfinite(y) ||
-            x > static_cast<float>(std::numeric_limits<int>::max()) ||
+        if (!std::isfinite(x) || !std::isfinite(y) || x > static_cast<float>(std::numeric_limits<int>::max()) ||
             y > static_cast<float>(std::numeric_limits<int>::max()))
         {
             throw std::out_of_range("SpriteSheet frame index is too large");
@@ -42,13 +41,4 @@ namespace engine::subsystems::assets
         return texture;
     }
 
-    const Vector2& SpriteSheet::getFrameSize() const noexcept
-    {
-        return frameSize;
-    }
-
-    int SpriteSheet::getColumns() const noexcept
-    {
-        return columns;
-    }
 } // namespace engine::subsystems::assets

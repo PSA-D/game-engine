@@ -4,6 +4,9 @@
 `IPlatformPaths::getAssetRoot()`; absolute paths and paths containing `..` are rejected. Repeated loads of the same
 normalized path return the same handle.
 
+The asset subsystem and platform contracts are internal engine code under `engine/src`; only the asset handle aliases
+are exposed through the public runtime headers.
+
 Texture and audio proxies load their underlying platform resource the first time a property or resource accessor is
 used. `unload(handle)` releases that resource but keeps its handle and path in the cache, so it can be loaded again.
 `unloadAll()` clears the caches and invalidates their handles. `preloadAll()` forces all cached texture and audio proxies
