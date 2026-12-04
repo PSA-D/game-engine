@@ -76,3 +76,27 @@ TEST_CASE("ActionMapper clearBindings only clears the specified action", "[Actio
     REQUIRE(mapper.getBindings("Fire").size() == 1);
     REQUIRE(mapper.getBindings("Fire")[0] == InputBinding{MouseButton::Right});
 }
+
+TEST_CASE("ActionMapper supports runtime remapping of single and multi-bound actions", "[ActionMapper][Remap]")
+{
+    ActionMapper mapper;
+    mapper.bind("Jump", KeyCode::Space);
+    mapper.bind("Jump", MouseButton::Left);
+
+    // Remap only the keyboard binding (Space -> W) while keeping MouseButton::Left
+    REQUIRE(mapper.unbind("Jump", KeyCode::Space));
+    REQUIRE(mapper.bind("Jump", KeyCode::W));
+
+    const auto& partialRemap = mapper.getBindings("Jump");
+    REQUIRE(partialRemap.size() == 2);
+    REQUIRE(partialRemap[0] == InputBinding{MouseButton::Left});
+    REQUIRE(partialRemap[1] == InputBinding{KeyCode::W});
+
+    // Full remap: clear all bindings and assign a single new key
+    REQUIRE(mapper.clearBindings("Jump"));
+    REQUIRE(mapper.bind("Jump", KeyCode::Up));
+
+    const auto& fullRemap = mapper.getBindings("Jump");
+    REQUIRE(fullRemap.size() == 1);
+    REQUIRE(fullRemap[0] == InputBinding{KeyCode::Up});
+}
