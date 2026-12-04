@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 find_package(Catch2 3 CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED) # BackendTests gebruiken SDL rechtstreeks
+find_package(SDL3_image CONFIG REQUIRED)
 
 # Tests mogen de interne headers van de engine gebruiken (engine/src).
 set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
@@ -120,3 +121,21 @@ target_link_libraries(IntegrationTests PRIVATE
 target_include_directories(IntegrationTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME IntegrationTests COMMAND IntegrationTests)
+
+add_executable(AssetTests
+        assets/AssetCacheTest.cpp
+        assets/AssetManagerTest.cpp
+)
+
+target_link_libraries(AssetTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+        SDL3::SDL3
+        $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
+)
+
+target_include_directories(AssetTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+add_test(NAME AssetTests COMMAND AssetTests)
