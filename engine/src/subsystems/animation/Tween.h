@@ -38,8 +38,7 @@ namespace engine::subsystems
         Easing easing;
 
         std::function<void(const T&)> onUpdate;
-        std::function<void()> onComplete;
-
+        std::function<void(const T&)> onComplete = {};
         bool finished{false};
     };
 } // namespace engine::subsystems
@@ -88,7 +87,7 @@ namespace engine::subsystems
             finished = true;
             if (onComplete)
             {
-                onComplete();
+                onComplete(value);
             }
             return;
         }
