@@ -53,11 +53,11 @@ namespace engine
         // renderer komt HIER (na window, voor inputSource)
         std::unique_ptr<platform::IInputSource> inputSource;
 
-        // audioBackend, paths komen hier
+        std::unique_ptr<platform::IAudioBackend> audioBackend;
         std::unique_ptr<platform::IPlatformPaths> paths;
 
         // 2. Subsystemen, in de volgorde van het KD
-        // assets komt hier
+        subsystems::assets::AssetManager assets;
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;

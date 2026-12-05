@@ -126,7 +126,7 @@ add_library(engine STATIC
 
         # Subsystems: audio
         src/subsystems/audio/AudioSubsystem.h
-        src/subsystems/audio/AudioCategory.h
+        src/runtime/AudioCategory.h
         src/subsystems/audio/MusicInstance.h
         src/subsystems/audio/ActiveSfx.h
         src/subsystems/audio/MusicController.cpp
@@ -176,6 +176,7 @@ add_library(engine STATIC
         src/utils/Rect.cpp
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
+        src/subsystems/audio/AudioSubsystem.cpp
 )
 
 target_include_directories(engine

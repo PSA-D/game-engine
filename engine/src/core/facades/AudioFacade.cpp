@@ -1,8 +1,8 @@
 #include "facades/AudioFacade.h"
 
+#include "../../runtime/AudioCategory.h"
 #include "core/facades/AudioFacadeBinding.h"
 #include "platform/VoiceHandle.h"
-#include "subsystems/audio/AudioCategory.h"
 #include "subsystems/audio/AudioSubsystem.h"
 
 #include <stdexcept>
