@@ -23,6 +23,9 @@ namespace engine
         [[nodiscard]] PlaybackState getPlaybackState() const;
         void setPlaybackState(PlaybackState newState);
 
+        [[nodiscard]] bool isPlayOnAwake() const;
+        void setPlayOnAwake(bool enabled);
+
         [[nodiscard]] bool isPlaying() const;
         [[nodiscard]] bool isPaused() const;
         [[nodiscard]] bool isStopped() const;
@@ -38,6 +41,7 @@ namespace engine
 
         bool loop{false};
         bool spatial{false};
+        bool playOnAwake{false};
 
         PlaybackState playbackState{PlaybackState::Stopped};
     };

@@ -56,6 +56,16 @@ namespace engine
         playbackState = newState;
     }
 
+    bool AudioSource::isPlayOnAwake() const
+    {
+        return playOnAwake;
+    }
+
+    void AudioSource::setPlayOnAwake(bool enabled)
+    {
+        playOnAwake = enabled;
+    }
+
     bool AudioSource::isPlaying() const
     {
         return playbackState == PlaybackState::Playing;

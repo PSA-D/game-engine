@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runtime/AudioCategory.h"
+#include "../../../include/runtime/AudioCategory.h"
 #include "subsystems/assets/AssetManager.h"
 #include "subsystems/audio/MusicController.h"
 #include "subsystems/audio/SfxPlayer.h"

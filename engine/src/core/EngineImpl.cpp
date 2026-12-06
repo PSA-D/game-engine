@@ -12,21 +12,50 @@ namespace engine
     EngineImpl::EngineImpl(const EngineConfig& config)
         : factory(core::createPlatformFactory(config.platformBackend))
         , window(factory->createWindow(core::makeWindowConfig(config)))
+        , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
+        , audioBackend(factory->createAudioBackend())
         , paths(factory->createPlatformPaths())
+
+        , assets(*renderer, *audioBackend, *paths)
+
         , input(*inputSource)
-        , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
+
+        , audio(*audioBackend, assets)
+
+        , persistence(
+              std::make_unique<subsystems::JsonSaveStrategy>(),
+              *paths,
+              componentRegistry)
+
         , sceneManager(eventBus)
+
         , gameLoop(
-              sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
+              sceneManager,
+              input,
+              physics,
+              animation,
+              audio,
+              render,
+              ai,
+              ui,
+              debug,
+              editor,
+              config.targetFrameRate)
     {
         bindInputFacade(input);
-
         bindPersistenceFacade(persistence);
 
         const Size size = window->getSize();
-        std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
-                  << '\n';
+
+        std::cout
+            << "[Engine] Venster aangemaakt: '"
+            << window->getTitle()
+            << "' "
+            << size.width
+            << "x"
+            << size.height
+            << '\n';
     }
 
     EngineImpl::~EngineImpl()

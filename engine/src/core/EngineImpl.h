@@ -18,6 +18,7 @@
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
+#include "platform/IRenderer.h"
 
 #include <memory>
 
@@ -50,7 +51,7 @@ namespace engine
         // 1. Platform
         std::unique_ptr<platform::IPlatformFactory> factory;
         std::unique_ptr<platform::IWindow> window;
-        // renderer komt HIER (na window, voor inputSource)
+        std::unique_ptr<platform::IRenderer> renderer;
         std::unique_ptr<platform::IInputSource> inputSource;
 
         std::unique_ptr<platform::IAudioBackend> audioBackend;
@@ -58,6 +59,7 @@ namespace engine
 
         // 2. Subsystemen, in de volgorde van het KD
         subsystems::assets::AssetManager assets;
+
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;
@@ -65,7 +67,7 @@ namespace engine
         subsystems::AnimationSubsystem animation;
         subsystems::UISubsystem ui;
         subsystems::AISubsystem ai;
-        // persistence komt hier
+
         ComponentRegistry componentRegistry;
         subsystems::PersistenceSubsystem persistence;
         subsystems::LevelEditor editor;
