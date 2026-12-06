@@ -123,6 +123,10 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         include/runtime/LoadingScene.h
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
 )
 
 target_include_directories(engine
