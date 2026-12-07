@@ -39,6 +39,9 @@ namespace engine
         [[nodiscard]] Region* getActiveRegion();
         [[nodiscard]] const Region* getActiveRegion() const;
 
+        // Vervangt/reset een Region
+        void replaceRegion(std::unique_ptr<Region> region);
+
     private:
         std::string name;
         std::vector<std::unique_ptr<Region>> regions;
