@@ -60,6 +60,8 @@ add_library(engine STATIC
         include/runtime/AssetHandles.h
         include/runtime/SpriteRenderer.h
         include/runtime/Camera.h
+        include/runtime/Animator.h
+
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -117,6 +119,7 @@ add_library(engine STATIC
         src/core/facades/AudioFacade.cpp
         src/core/facades/AssetsFacade.cpp
         src/core/facades/AssetsFacadeBinding.h
+
 
         # Runtime
         src/runtime/Component.cpp
@@ -241,6 +244,8 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
+        src/runtime/Animator.cpp
+
 
         # Overige subsystems
 
@@ -278,6 +283,7 @@ add_library(engine STATIC
         src/subsystems/animation/Tween.h
         src/subsystems/animation/TweenHandle.h
         src/subsystems/animation/TweenSlot.h
+
 )
 
 target_include_directories(engine
@@ -308,5 +314,6 @@ else()
     message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
     target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
 endif()
+
 
 target_compile_features(engine PUBLIC cxx_std_20)
