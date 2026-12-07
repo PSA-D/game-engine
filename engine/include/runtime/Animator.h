@@ -1,13 +1,14 @@
 #pragma once
 
 #include "AssetHandles.h"
+#include "Component.h"
 #include "PlaybackState.h"
 
 #include <vector>
 
 namespace engine
 {
-    class Animator
+    class Animator : public Component
     {
     public:
         void play(AnimationClipHandle clip);
