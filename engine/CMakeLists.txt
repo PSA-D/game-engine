@@ -3,16 +3,16 @@ cmake_minimum_required(VERSION 3.25)
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
 
-if(NOT TARGET ZLIB::ZLIB AND ZLIB_FOUND)
-    add_library(ZLIB::ZLIB UNKNOWN IMPORTED)
+find_package(ZLIB REQUIRED)
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB UNKNOWN IMPORTED GLOBAL)
     if(ZLIB_LIBRARY_RELEASE)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 IMPORTED_LOCATION "${ZLIB_LIBRARY_RELEASE}"
         )
-    elseif(ZLIB_LIBRARIES)
-        list(GET ZLIB_LIBRARIES 1 _zlib_lib)
+    elseif(ZLIB_LIBRARY)
         set_target_properties(ZLIB::ZLIB PROPERTIES
-                IMPORTED_LOCATION "${_zlib_lib}"
+                IMPORTED_LOCATION "${ZLIB_LIBRARY}"
         )
     endif()
     if(ZLIB_INCLUDE_DIR)
@@ -220,6 +220,7 @@ target_link_libraries(engine
         PRIVATE
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer
+        ZLIB::ZLIB
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
