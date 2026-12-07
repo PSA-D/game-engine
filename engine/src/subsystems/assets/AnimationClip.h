@@ -1,6 +1,7 @@
 #pragma once
 
-#include "subsystems/assets/SpriteSheet.h"
+#include "SpriteSheet.h"
+#include "utils/Rect.h"
 
 #include <cstddef>
 #include <string>
@@ -21,6 +22,12 @@ namespace engine::subsystems::assets
         [[nodiscard]] Rect getFrameRect(std::size_t frameIndex) const;
         [[nodiscard]] bool isLooping() const noexcept;
         [[nodiscard]] TextureHandle getTexture() const noexcept;
+        [[nodiscard]] float getDuration() const noexcept;
+        [[nodiscard]] bool isFinished(float elapsedSeconds) const;
+
+        [[nodiscard]] std::string getName() const;
+        [[nodiscard]] std::size_t getFrameCount() const noexcept;
+        [[nodiscard]] float getFrameDuration() const noexcept;
 
     private:
         std::string name;
