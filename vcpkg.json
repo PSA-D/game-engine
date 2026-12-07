@@ -5,6 +5,14 @@
         "catch2",
         "nlohmann-json",
         {
+            "name": "sdl3-image",
+            "default-features": false,
+            "features": [
+                "jpeg",
+                "png"
+            ]
+        },
+        {
             "name": "sdl3",
             "default-features": false
         }
