@@ -2,7 +2,26 @@ cmake_minimum_required(VERSION 3.25)
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
-find_package(ZLIB REQUIRED)
+
+if(NOT TARGET ZLIB::ZLIB AND ZLIB_FOUND)
+    add_library(ZLIB::ZLIB UNKNOWN IMPORTED)
+    if(ZLIB_LIBRARY_RELEASE)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                IMPORTED_LOCATION "${ZLIB_LIBRARY_RELEASE}"
+        )
+    elseif(ZLIB_LIBRARIES)
+        list(GET ZLIB_LIBRARIES 1 _zlib_lib)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                IMPORTED_LOCATION "${_zlib_lib}"
+        )
+    endif()
+    if(ZLIB_INCLUDE_DIR)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${ZLIB_INCLUDE_DIR}"
+        )
+    endif()
+endif()
+
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
