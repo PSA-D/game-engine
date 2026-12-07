@@ -1,6 +1,7 @@
 #include "subsystems/assets/AssetManager.h"
 
 #include "AssetTestSupport.h"
+#include "facades/Assets.h"
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AudioClipProxy.h"
 #include "subsystems/assets/TextureProxy.h"
@@ -39,6 +40,25 @@ namespace engine::subsystems::assets
         CHECK_FALSE(manager.getTexture(handle).isLoaded());
         static_cast<void>(manager.getTexture(handle).getReal());
         CHECK(renderer.createdTextures == 2);
+    }
+
+    TEST_CASE("Assets facade delegates handle operations to the asset manager", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::writeTestBmp(paths.getAssetRoot() / "textures" / "facade.bmp");
+        test::TestRenderer renderer;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, audioBackend, paths};
+        Assets assets{manager};
+
+        const auto handle = assets.loadTexture("textures/facade.bmp");
+        CHECK(assets.isAlive(handle));
+        CHECK(assets.getPath(handle) == "textures/facade.bmp");
+
+        assets.unload(handle);
+        CHECK(assets.isAlive(handle));
+        assets.unloadAll();
+        CHECK_FALSE(assets.isAlive(handle));
     }
 
     TEST_CASE("TextureProxy propagates decode failures and remains retryable", "[unit][assets]")

@@ -9,6 +9,7 @@ add_library(engine STATIC
         include/core/Engine.h
         include/core/EngineConfig.h
         include/facades/Time.h
+        include/facades/Assets.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -39,6 +40,7 @@ add_library(engine STATIC
         src/core/CompositionRoot.cpp
         src/core/CompositionRoot.h
         src/core/Engine.cpp
+        src/facades/Assets.cpp
         src/core/EngineImpl.cpp
         src/core/EngineImpl.h
         src/core/GameLoop.cpp
