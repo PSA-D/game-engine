@@ -16,7 +16,7 @@ namespace engine::subsystems
     public:
         Tween(T startValue,
               T endValue,
-              engine::GameObject* target,
+              const engine::GameObject* target,
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
@@ -42,14 +42,11 @@ namespace engine::subsystems
         std::function<void(const T&)> onComplete;
         bool finished{false};
     };
-} // namespace engine::subsystems
 
-namespace engine::subsystems
-{
     template <typename T>
     Tween<T>::Tween(T startValue,
                     T endValue,
-                    engine::GameObject* target,
+                    const engine::GameObject* target,
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
@@ -74,10 +71,8 @@ namespace engine::subsystems
 
         elapsedTime += deltaTime;
 
-        const float progress = duration <= 0.0F ? 1.0F : std::min(elapsedTime / duration, 1.0F);
-
+        const float progress = duration <= 0.0F ? 1.0F : std::clamp(elapsedTime / duration, 0.0F, 1.0F);
         const float eased = Interpolator::ease(easing, progress);
-
         const T value = Interpolator::lerp(startValue, endValue, eased);
 
         if (onUpdate)
@@ -87,6 +82,11 @@ namespace engine::subsystems
 
         if (progress >= 1.0F)
         {
+            if (onUpdate)
+            {
+                onUpdate(endValue);
+            }
+
             finished = true;
             if (onComplete)
             {

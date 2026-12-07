@@ -3,7 +3,8 @@
 namespace engine
 {
     class GameObject;
-}
+} // namespace engine
+
 
 namespace engine::subsystems
 {
