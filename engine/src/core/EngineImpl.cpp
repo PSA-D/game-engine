@@ -1,8 +1,8 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
-#include "facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "facades/PersistenceFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>

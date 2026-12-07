@@ -1,10 +1,10 @@
 #pragma once
 
 #include "ComponentRegistry.h"
-#include "core/EngineConfig.h"
 #include "EngineLoopPhases.h"
 #include "GameLoop.h"
 #include "SteadyClock.h"
+#include "core/EngineConfig.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
 #include "platform/IWindow.h"
