@@ -1,9 +1,12 @@
 #pragma once
 
-namespace engine::subsystems
+namespace engine
 {
     class GameObject;
+} // namespace engine
 
+namespace engine::subsystems
+{
     class ITween
     {
     public:
