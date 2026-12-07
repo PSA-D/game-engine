@@ -15,7 +15,7 @@ namespace engine::subsystems::assets
                                  float secondsPerFrame,
                                  bool shouldLoop)
         : name(std::move(clipName))
-        , spriteSheet(std::move(clipSpriteSheet))
+        , spriteSheet(clipSpriteSheet)
         , startFrame(firstFrame)
         , frameCount(numberOfFrames)
         , frameDuration(secondsPerFrame)
@@ -69,5 +69,36 @@ namespace engine::subsystems::assets
     TextureHandle AnimationClip::getTexture() const noexcept
     {
         return spriteSheet.getTexture();
+    }
+
+    float AnimationClip::getDuration() const noexcept
+    {
+        return frameDuration * static_cast<float>(frameCount);
+    }
+
+    bool AnimationClip::isFinished(float elapsedSeconds) const
+    {
+        if (loop)
+        {
+            return false;
+        }
+        if (!std::isfinite(elapsedSeconds))
+        {
+            throw std::invalid_argument("AnimationClip elapsed time must be finite");
+        }
+        return static_cast<double>(elapsedSeconds) >= getDuration();
+    }
+
+    std::string AnimationClip::getName() const
+    {
+        return name;
+    }
+    std::size_t AnimationClip::getFrameCount() const noexcept
+    {
+        return frameCount;
+    }
+    float AnimationClip::getFrameDuration() const noexcept
+    {
+        return frameDuration;
     }
 } // namespace engine::subsystems::assets
