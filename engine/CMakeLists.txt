@@ -25,6 +25,8 @@ add_library(engine STATIC
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
+        include/runtime/Animator.h
+        include/runtime/PlaybackState.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -47,11 +49,12 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/facades/PersistenceFacade.cpp
 
         # Facades
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -75,7 +78,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-       
+        src/runtime/Animator.cpp
 
         # Platform
         src/platform/Events.h
@@ -149,8 +152,6 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine
@@ -170,8 +171,8 @@ target_link_libraries(engine
 )
 
 target_include_directories(engine
-    PUBLIC include
-    PRIVATE src
+        PUBLIC include
+        PRIVATE src
 )
 
 target_compile_features(engine PUBLIC cxx_std_20)
