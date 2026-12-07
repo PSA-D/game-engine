@@ -90,12 +90,13 @@ jobs:
       - name: Configure GCC
         if: matrix.compiler == 'gcc'
         run: |
-          for attempt in 1 2 3; do
-            cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DENGINE_BUILD_TESTS=ON -DENGINE_ENABLE_SANITIZERS=OFF -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON && exit 0
-            echo "Configure attempt $attempt failed"
-            sleep 10
-          done
-          exit 1
+            for attempt in 1 2 3; do
+              rm -rf build/ci
+              cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DENGINE_BUILD_TESTS=ON -DENGINE_ENABLE_SANITIZERS=OFF -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON && exit 0
+              echo "Configure attempt $attempt failed"
+              sleep 10
+            done
+            exit 1
 
       - name: Configure MSVC
         if: matrix.compiler == 'msvc'
