@@ -36,4 +36,4 @@ namespace engine::platform
             return NativeHandles{};
         }
     };
-} // namespace engine::platform::headless
+} // namespace engine::platform

@@ -34,4 +34,4 @@ namespace engine::platform
         void resume(VoiceHandle) override {}
         void setMasterVolume(float) override {}
     };
-} // namespace engine::platform::headless
+} // namespace engine::platform

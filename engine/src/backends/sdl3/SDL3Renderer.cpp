@@ -1,4 +1,5 @@
 #include "backends/sdl3/SDL3Renderer.h"
+
 #include "backends/sdl3/SDL3Window.h"
 
 namespace engine::backends

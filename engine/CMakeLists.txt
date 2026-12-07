@@ -11,6 +11,9 @@ add_library(engine STATIC
         include/core/EngineConfig.h
         include/facades/Time.h
         include/facades/InputFacade.h
+        include/facades/AudioFacade.h
+        include/facades/PersistenceFacade.h
+        include/runtime/AudioCategory.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -51,11 +54,15 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/facades/PersistenceFacade.cpp
 
         # Facades
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/AudioBinding.h
+        src/core/facades/AudioBinding.cpp
+        src/core/facades/AudioFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -128,7 +135,7 @@ add_library(engine STATIC
 
         # Subsystems: audio
         src/subsystems/audio/AudioSubsystem.h
-        include/runtime/AudioCategory.h
+        src/subsystems/audio/AudioSubsystem.cpp
         src/subsystems/audio/MusicInstance.h
         src/subsystems/audio/ActiveSfx.h
         src/subsystems/audio/MusicController.cpp
@@ -172,16 +179,12 @@ add_library(engine STATIC
         src/platform/headless/HeadlessPlatformFactory.h
         src/platform/headless/HeadlessWindow.cpp
         src/platform/headless/HeadlessWindow.h
+        src/platform/headless/NullAudioBackend.h
+        src/platform/headless/NullRenderer.h
 
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
-        src/subsystems/audio/AudioSubsystem.cpp
-        src/core/facades/AudioBinding.cpp
-        src/platform/headless/NullAudioBackend.h
-        src/platform/headless/NullRenderer.h
 )
 
 target_include_directories(engine

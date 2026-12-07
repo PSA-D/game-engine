@@ -1,6 +1,7 @@
-#include "runtime/EventBus.h"
-#include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
+
+#include "runtime/AudioCategory.h"
+#include "runtime/EventBus.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/PlaybackState.h"
@@ -28,11 +29,12 @@ namespace engine
                 : scene{sceneManager.createScene("AudioTestScene")}
                 , level{scene.createLevel("MainLevel")}
                 , region{level.createRegion("MainRegion")}
-                , gameObject{ [&]() -> GameObject& {
-                      scene.activateLevel(level);
-                      level.activateRegion(region);
-                      return scene.createGameObject("AudioObject");
-                  }()}
+                , gameObject{[&]() -> GameObject&
+                             {
+                                 scene.activateLevel(level);
+                                 level.activateRegion(region);
+                                 return scene.createGameObject("AudioObject");
+                             }()}
             {
             }
         };
