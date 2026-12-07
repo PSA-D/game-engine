@@ -23,6 +23,7 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/Collision.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
         include/utils/AssetHandle.h

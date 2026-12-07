@@ -1,5 +1,6 @@
 #include "runtime/BehaviourScript.h"
 
+#include "runtime/Collision.h"
 #include "runtime/GameObject.h"
 #include "runtime/Region.h"
 
@@ -55,6 +56,30 @@ namespace
         void onDestroy() override
         {
             ++(*destroyCount);
+        }
+    };
+
+    // Houdt bij welke collision-callbacks binnenkomen en met welk ander object.
+    class RecordingBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        using BehaviourScript::BehaviourScript;
+
+        int enterCount{0};
+        int exitCount{0};
+        const engine::GameObject* lastOther{nullptr};
+
+    protected:
+        void onCollisionEnter(const engine::Collision& collision) override
+        {
+            ++enterCount;
+            lastOther = collision.other;
+        }
+
+        void onCollisionExit(const engine::Collision& collision) override
+        {
+            ++exitCount;
+            lastOther = collision.other;
         }
     };
 } // namespace
@@ -120,4 +145,44 @@ TEST_CASE("Removing a started BehaviourScript runs onDestroy", "[unit][runtime]"
 
     CHECK(*destroyCount == 1);
     CHECK_FALSE(gameObject.hasComponent<RemovingBehaviour>());
+}
+
+TEST_CASE("BehaviourScript krijgt collision-callbacks via notify", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& self = region.createGameObject();
+    engine::GameObject& other = region.createGameObject();
+    auto& script = self.addComponent<RecordingBehaviour>();
+    const engine::Collision collision{.other = &other};
+
+    SECTION("notifyCollisionEnter roept onCollisionEnter aan met de juiste other")
+    {
+        script.notifyCollisionEnter(collision);
+        CHECK(script.enterCount == 1);
+        CHECK(script.exitCount == 0);
+        CHECK(script.lastOther == &other);
+    }
+
+    SECTION("notifyCollisionExit roept onCollisionExit aan met de juiste other")
+    {
+        script.notifyCollisionExit(collision);
+        CHECK(script.exitCount == 1);
+        CHECK(script.enterCount == 0);
+        CHECK(script.lastOther == &other);
+    }
+
+    SECTION("Een tijdelijk Collision-object kan worden doorgegeven")
+    {
+        script.notifyCollisionEnter(engine::Collision{.other = &other});
+        CHECK(script.enterCount == 1);
+    }
+
+    SECTION("Een disabled script krijgt geen callbacks")
+    {
+        script.setEnabled(false);
+        script.notifyCollisionEnter(collision);
+        script.notifyCollisionExit(collision);
+        CHECK(script.enterCount == 0);
+        CHECK(script.exitCount == 0);
+    }
 }

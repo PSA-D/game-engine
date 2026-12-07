@@ -5,7 +5,7 @@
 namespace engine
 {
     class Collider;
-    class Collision;
+    struct Collision;
 
     class BehaviourScript : public Component
     {
@@ -13,14 +13,21 @@ namespace engine
         explicit BehaviourScript(GameObject& owner) noexcept;
         ~BehaviourScript() override = default;
 
+        void notifyCollisionEnter(const Collision& collision);
+        void notifyCollisionExit(const Collision& collision);
+        void notifyTriggerEnter(Collider& other);
+        void notifyTriggerExit(Collider& other);
+
         void update();
         void destroy();
 
         virtual void onStart();
         virtual void onUpdate();
         virtual void onDestroy();
-        virtual void onCollisionEnter(Collision& collision);
-        virtual void onCollisionExit(Collision& collision);
+
+    protected:
+        virtual void onCollisionEnter(const Collision& collision);
+        virtual void onCollisionExit(const Collision& collision);
         virtual void onTriggerEnter(Collider& other);
         virtual void onTriggerExit(Collider& other);
 
