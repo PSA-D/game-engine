@@ -3,6 +3,7 @@
 #include "GameObject.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -13,6 +14,24 @@ namespace engine
     class GameObject;
     class Level;
     class Region;
+
+    // Functie voor hoe een level gemaakt moet worden.
+    // Hierdoor kan het level precies hetzelfde opgebouwd worden.
+    //
+    // Voorbeeld:
+    // void buildLevel1(Level& level) {
+    //     Region& main = level.createRegion("Main");
+    //     GameObject& player = main.createGameObject("Player");
+    //     player.addComponent<Sprite>("player.png");
+    //
+    //     for (int i = 0; i < 5; ++i)
+    //     {
+    //         GameObject& enemy = main.createGameObject("Enemy");
+    //         enemy.addComponent<Sprite>("enemy.png");
+    //     }
+    //     level.activateRegion(main);
+    // }
+    using LevelBuilder = std::function<void(Level& level)>;
 
     // Een scene: een verzameling Levels, waarvan er één actief is.
     // De actieve Region van het actieve Level is het deel van de wereld waar het spel zich nu afspeelt.
@@ -59,6 +78,15 @@ namespace engine
         // Niet aanroepen tijdens een Update: verwijzingen naar het oude Level zijn daarna ongeldig.
         void replaceLevel(std::unique_ptr<Level> level);
 
+        // Geeft aan hoe een level gemaakt moet worden en slaat dat op,
+        // zodat het level op dezelfde manier opgestart kan worden
+        Level& loadLevel(const std::string& levelName, LevelBuilder builder);
+        void requestLevelRestart() noexcept;
+        void destroyLevel(const Level& level);
+        // Start het level opnieuw als er een restart is aangevraagd.
+        // Roep dit aan op het einde van een frame in de GameLoop.
+        void applyRequestedLevelRestart();
+
         // ---- GameObjects (in de actieve Region van het actieve Level) ----
 
         // Gooit std::logic_error als er geen actief Level met een actieve Region is.
@@ -90,10 +118,15 @@ namespace engine
     private:
         [[nodiscard]] Region* getActiveRegion() const;
         [[nodiscard]] std::vector<GameObject*> collectActiveGameObjects() const;
+        void buildAndActivate(const std::string& levelName);
 
         std::uint64_t id;
         std::string name;
         std::vector<std::unique_ptr<Level>> levels;
         Level* activeLevel{nullptr};
+
+        // Verzameling van level builder methodes
+        std::unordered_map<std::string, LevelBuilder> builders;
+        bool restartLevelRequested = false;
     };
 } // namespace engine
