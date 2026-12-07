@@ -114,9 +114,9 @@ namespace engine::test
     class TestAudioBackend final : public platform::IAudioBackend
     {
     public:
-        [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> loadClip(const std::filesystem::path&) override
         {
-            ++createdClips;
+            ++loadedClips;
             return std::make_unique<TestAudioClip>();
         }
 
@@ -131,7 +131,7 @@ namespace engine::test
         void resume(platform::VoiceHandle) override {}
         void setMasterVolume(float) override {}
 
-        std::size_t createdClips{0};
+        std::size_t loadedClips{0};
     };
 
     inline void writeTestBmp(const std::filesystem::path& path)
