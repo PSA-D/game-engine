@@ -23,21 +23,14 @@ namespace engine::subsystems
         return nullptr;
     }
 
-    platform::VoiceHandle MusicController::play(
-        const platform::IAudioClip& clip,
-        bool loop,
-        float fadeIn)
+    platform::VoiceHandle MusicController::play(const platform::IAudioClip& clip, bool loop, float fadeIn)
     {
         constexpr float INITIAL_VOLUME = 1.0F;
 
         const bool hasFadeIn = fadeIn > 0.0F;
         const float startVolume = hasFadeIn ? 0.0F : INITIAL_VOLUME;
 
-        const auto voice = backend.play(
-            clip,
-            startVolume * categoryVolume,
-            1.0F,
-            loop);
+        const auto voice = backend.play(clip, startVolume * categoryVolume, 1.0F, loop);
 
         if (!voice.isValid())
         {
@@ -78,12 +71,7 @@ namespace engine::subsystems
         if (fadeOut <= 0.0F)
         {
             backend.stop(voice);
-            std::erase_if(
-                activeMusic,
-                [voice](const MusicInstance& item)
-                {
-                    return item.voice == voice;
-                });
+            std::erase_if(activeMusic, [voice](const MusicInstance& item) { return item.voice == voice; });
             return;
         }
 
@@ -122,10 +110,7 @@ namespace engine::subsystems
         backend.setVoiceVolume(voice, instance->volume * categoryVolume);
     }
 
-    void MusicController::fadeTo(
-        platform::VoiceHandle voice,
-        float targetVolume,
-        float duration)
+    void MusicController::fadeTo(platform::VoiceHandle voice, float targetVolume, float duration)
     {
         MusicInstance* instance = findInstance(voice);
         if (instance == nullptr)
@@ -185,16 +170,12 @@ namespace engine::subsystems
 
             if (instance.fadeDuration > 0.0F && instance.fadeElapsed < instance.fadeDuration)
             {
-                instance.fadeElapsed = std::min(
-                    instance.fadeDuration,
-                    instance.fadeElapsed + deltaTime);
+                instance.fadeElapsed = std::min(instance.fadeDuration, instance.fadeElapsed + deltaTime);
 
                 const float t = instance.fadeElapsed / instance.fadeDuration;
                 instance.volume = std::lerp(instance.fadeFrom, instance.fadeTo, t);
 
-                backend.setVoiceVolume(
-                    instance.voice,
-                    instance.volume * categoryVolume);
+                backend.setVoiceVolume(instance.voice, instance.volume * categoryVolume);
 
                 if (instance.fadeElapsed >= instance.fadeDuration && instance.stopWhenFaded)
                 {
@@ -207,4 +188,4 @@ namespace engine::subsystems
             ++it;
         }
     }
-}
+} // namespace engine::subsystems

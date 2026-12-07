@@ -11,4 +11,4 @@ namespace engine::subsystems
         float volume{1.0F};
         float remaining{0.0F};
     };
-}
+} // namespace engine::subsystems

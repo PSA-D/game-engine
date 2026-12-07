@@ -1,6 +1,7 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
+#include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
@@ -23,43 +24,26 @@ namespace engine
 
         , audio(*audioBackend, assets)
 
-        , persistence(
-              std::make_unique<subsystems::JsonSaveStrategy>(),
-              *paths,
-              componentRegistry)
+        , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
 
         , sceneManager(eventBus)
 
         , gameLoop(
-              sceneManager,
-              input,
-              physics,
-              animation,
-              audio,
-              render,
-              ai,
-              ui,
-              debug,
-              editor,
-              config.targetFrameRate)
+              sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
     {
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
+        bindAudio(audio);
 
         const Size size = window->getSize();
 
-        std::cout
-            << "[Engine] Venster aangemaakt: '"
-            << window->getTitle()
-            << "' "
-            << size.width
-            << "x"
-            << size.height
-            << '\n';
+        std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
+                  << '\n';
     }
 
     EngineImpl::~EngineImpl()
     {
+        unbindAudio();
         unbindPersistenceFacade();
         unbindInputFacade();
         std::cout << "[Engine] Afsluiten\n";

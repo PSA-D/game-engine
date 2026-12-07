@@ -36,14 +36,12 @@ namespace engine::platform
         return std::make_unique<HeadlessPlatformPaths>();
     }
 
-    std::unique_ptr<IRenderer>
-HeadlessPlatformFactory::createRenderer(IWindow&)
+    std::unique_ptr<IRenderer> HeadlessPlatformFactory::createRenderer(IWindow&)
     {
         return std::make_unique<NullRenderer>();
     }
 
-    std::unique_ptr<IAudioBackend>
-    HeadlessPlatformFactory::createAudioBackend()
+    std::unique_ptr<IAudioBackend> HeadlessPlatformFactory::createAudioBackend()
     {
         return std::make_unique<NullAudioBackend>();
     }

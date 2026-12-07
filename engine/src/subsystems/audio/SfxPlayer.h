@@ -1,9 +1,9 @@
 #pragma once
 
-#include "subsystems/audio/ActiveSfx.h"
 #include "platform/IAudioBackend.h"
 #include "platform/IAudioClip.h"
 #include "platform/VoiceHandle.h"
+#include "subsystems/audio/ActiveSfx.h"
 
 #include <cstddef>
 #include <vector>
@@ -13,13 +13,9 @@ namespace engine::subsystems
     class SfxPlayer
     {
     public:
-        SfxPlayer(platform::IAudioBackend& backend,
-                  std::size_t maxVoices);
+        SfxPlayer(platform::IAudioBackend& backend, std::size_t maxVoices);
 
-        [[nodiscard]] platform::VoiceHandle play(
-            const platform::IAudioClip& clip,
-            float volume,
-            float pitch);
+        [[nodiscard]] platform::VoiceHandle play(const platform::IAudioClip& clip, float volume, float pitch);
 
         void stop(platform::VoiceHandle voice);
 
@@ -37,4 +33,4 @@ namespace engine::subsystems
 
         std::vector<ActiveSfx> activeSfx;
     };
-}
+} // namespace engine::subsystems

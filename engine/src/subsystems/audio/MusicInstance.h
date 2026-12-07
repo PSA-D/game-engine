@@ -17,4 +17,4 @@ namespace engine::subsystems
 
         bool stopWhenFaded{false};
     };
-}
+} // namespace engine::subsystems

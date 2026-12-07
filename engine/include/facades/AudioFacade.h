@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../runtime/AudioCategory.h"
+#include "runtime/AudioCategory.h"
 
 namespace engine
 {
@@ -14,14 +14,11 @@ namespace engine
         [[nodiscard]]
         static float getVolume(AudioCategory category);
 
-        static void setMuted(
-            AudioCategory category,
-            bool muted);
+        static void setMuted(AudioCategory category, bool muted);
 
         [[nodiscard]]
-        static bool isMuted(
-            AudioCategory category);
+        static bool isMuted(AudioCategory category);
 
         static void stopAll();
     };
-}
+} // namespace engine

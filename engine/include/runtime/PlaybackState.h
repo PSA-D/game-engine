@@ -10,4 +10,4 @@ namespace engine
         Playing,
         Paused
     };
-}
+} // namespace engine

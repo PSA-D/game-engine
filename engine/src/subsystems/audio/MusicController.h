@@ -14,10 +14,7 @@ namespace engine::subsystems
     public:
         explicit MusicController(platform::IAudioBackend& backend);
 
-        [[nodiscard]] platform::VoiceHandle play(
-            const platform::IAudioClip& clip,
-            bool loop,
-            float fadeIn);
+        [[nodiscard]] platform::VoiceHandle play(const platform::IAudioClip& clip, bool loop, float fadeIn);
 
         void stop(platform::VoiceHandle voice, float fadeOut);
 
@@ -26,10 +23,7 @@ namespace engine::subsystems
 
         void setVolume(platform::VoiceHandle voice, float volume);
 
-        void fadeTo(
-            platform::VoiceHandle voice,
-            float targetVolume,
-            float duration);
+        void fadeTo(platform::VoiceHandle voice, float targetVolume, float duration);
 
         void setCategoryVolume(float volume);
 
@@ -46,4 +40,4 @@ namespace engine::subsystems
 
         std::vector<MusicInstance> activeMusic;
     };
-}
+} // namespace engine::subsystems

@@ -1,17 +1,20 @@
 #include "runtime/AudioSource.h"
 
+#include <algorithm>
+
 namespace engine
 {
-    using engine::PlaybackState;
+    AudioSource::AudioSource(GameObject& owner)
+        : Component{owner}
+    {
+    }
 
-    const engine::assets::AudioClipHandle&
-    AudioSource::getAudioClip() const
+    const AudioClipHandle& AudioSource::getAudioClip() const
     {
         return audioClip;
     }
 
-    void AudioSource::setAudioClip(
-        const engine::assets::AudioClipHandle& clip)
+    void AudioSource::setAudioClip(const AudioClipHandle& clip)
     {
         audioClip = clip;
     }
@@ -23,7 +26,7 @@ namespace engine
 
     void AudioSource::setVolume(float newVolume)
     {
-        volume = newVolume;
+        volume = std::clamp(newVolume, 0.0F, 1.0F);
     }
 
     bool AudioSource::isLooping() const
@@ -61,9 +64,19 @@ namespace engine
         return playOnAwake;
     }
 
-    void AudioSource::setPlayOnAwake(bool enabled)
+    void AudioSource::setPlayOnAwake(bool PlayOnAwake)
     {
-        playOnAwake = enabled;
+        playOnAwake = PlayOnAwake;
+    }
+
+    AudioCategory AudioSource::getCategory() const
+    {
+        return category;
+    }
+
+    void AudioSource::setCategory(AudioCategory newCategory)
+    {
+        category = newCategory;
     }
 
     bool AudioSource::isPlaying() const
@@ -99,4 +112,4 @@ namespace engine
     {
         playbackState = PlaybackState::Stopped;
     }
-}
+} // namespace engine

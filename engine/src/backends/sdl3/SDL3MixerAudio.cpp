@@ -113,6 +113,29 @@ namespace engine::backends
         return std::make_unique<SDL3AudioClip>(audio, duration);
     }
 
+    std::unique_ptr<platform::IAudioClip> SDL3MixerAudio::loadClip(const std::filesystem::path& path)
+    {
+        if (mixer == nullptr || path.empty())
+        {
+            return nullptr;
+        }
+
+        const auto utf8Path = path.u8string();
+        const char* rawPath = reinterpret_cast<const char*>(utf8Path.c_str());
+
+        constexpr bool predecode = true;
+        MIX_Audio* audio = MIX_LoadAudio(mixer, rawPath, predecode);
+        if (audio == nullptr)
+        {
+            logSdlError("geluid laden");
+            return nullptr;
+        }
+
+        // Pas dit aan als SDL3AudioClip een andere constructor of eenheidsconversie voor duration gebruikt.
+        const float duration = 0.0F;
+        return std::make_unique<SDL3AudioClip>(audio, duration);
+    }
+
     platform::VoiceHandle SDL3MixerAudio::play(const platform::IAudioClip& clip, float volume, float pitch, bool loop)
     {
         // Een clip van een andere backend kunnen we niet afspelen.

@@ -121,8 +121,7 @@ namespace engine
         return audio().isCategoryMuted(toSubsystemCategory(category));
     }
 
-    void AudioFacade::setLevelSoundtrack(const std::string& levelName, AudioClipHandle clip,
-                                         float crossfadeDuration)
+    void AudioFacade::setLevelSoundtrack(const std::string& levelName, AudioClipHandle clip, float crossfadeDuration)
     {
         audio().setLevelSoundtrack(levelName, clip, crossfadeDuration);
     }

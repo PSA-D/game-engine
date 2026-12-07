@@ -101,6 +101,8 @@ add_library(engine STATIC
         src/backends/sdl3/VoiceSlot.h
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/sdl3/SDL3Renderer.cpp
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -177,6 +179,9 @@ add_library(engine STATIC
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
         src/subsystems/audio/AudioSubsystem.cpp
+        src/core/facades/AudioBinding.cpp
+        src/platform/headless/NullAudioBackend.h
+        src/platform/headless/NullRenderer.h
 )
 
 target_include_directories(engine

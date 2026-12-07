@@ -39,7 +39,7 @@ namespace engine::platform
         // Maakt de bron van input-events voor dit venster. Het window moet langer leven dan de input source.
         [[nodiscard]] virtual std::unique_ptr<IInputSource> createInputSource(IWindow& window) = 0;
         [[nodiscard]] virtual std::unique_ptr<IPlatformPaths> createPlatformPaths() = 0;
-        [[nodiscard]]virtual std::unique_ptr<IRenderer> createRenderer(IWindow& window) = 0;
-        [[nodiscard]]virtual std::unique_ptr<IAudioBackend> createAudioBackend() = 0;
+        [[nodiscard]] virtual std::unique_ptr<IRenderer> createRenderer(IWindow& window) = 0;
+        [[nodiscard]] virtual std::unique_ptr<IAudioBackend> createAudioBackend() = 0;
     };
 } // namespace engine::platform

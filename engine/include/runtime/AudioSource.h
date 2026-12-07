@@ -1,15 +1,21 @@
 #pragma once
 
-#include "assets/AudioClipHandle.h"
+#include "runtime/AssetHandles.h"
+#include "runtime/AudioCategory.h"
+#include "runtime/Component.h"
 #include "runtime/PlaybackState.h"
 
 namespace engine
 {
-    class AudioSource
+    class GameObject;
+
+    class AudioSource final : public Component
     {
     public:
-        [[nodiscard]] const engine::assets::AudioClipHandle& getAudioClip() const;
-        void setAudioClip(const engine::assets::AudioClipHandle& clip);
+        explicit AudioSource(GameObject& owner);
+
+        [[nodiscard]] const AudioClipHandle& getAudioClip() const;
+        void setAudioClip(const AudioClipHandle& clip);
 
         [[nodiscard]] float getVolume() const;
         void setVolume(float newVolume);
@@ -24,7 +30,10 @@ namespace engine
         void setPlaybackState(PlaybackState newState);
 
         [[nodiscard]] bool isPlayOnAwake() const;
-        void setPlayOnAwake(bool enabled);
+        void setPlayOnAwake(bool PlayOnAwake);
+
+        [[nodiscard]] AudioCategory getCategory() const;
+        void setCategory(AudioCategory category);
 
         [[nodiscard]] bool isPlaying() const;
         [[nodiscard]] bool isPaused() const;
@@ -35,7 +44,7 @@ namespace engine
         void stop();
 
     private:
-        engine::assets::AudioClipHandle audioClip;
+        AudioClipHandle audioClip{};
 
         float volume{1.0F};
 
@@ -44,5 +53,6 @@ namespace engine
         bool playOnAwake{false};
 
         PlaybackState playbackState{PlaybackState::Stopped};
+        AudioCategory category{AudioCategory::Sfx};
     };
-}
+} // namespace engine

@@ -72,6 +72,7 @@ add_executable(RuntimeTests
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
         runtime/EventBusTest.cpp
+        runtime/AudioSourceTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -95,6 +96,7 @@ add_executable(SubsystemTests
         persistence/PersistenceFacadeIntegrationTest.cpp
         subsystems/Audio/MusicInstanceTests.cpp
         subsystems/Audio/ActiveSfxTests.cpp
+        subsystems/Audio/AudioSubsystemTest.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE

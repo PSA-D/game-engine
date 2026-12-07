@@ -1,6 +1,6 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include "subsystems/audio/ActiveSfx.h"
+
+#include <catch2/catch_test_macros.hpp>
 
 using engine::subsystems::ActiveSfx;
 

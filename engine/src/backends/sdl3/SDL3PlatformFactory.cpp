@@ -1,10 +1,10 @@
 #include "backends/sdl3/SDL3PlatformFactory.h"
 
 #include "backends/sdl3/SDL3InputSource.h"
-#include "backends/sdl3/SDL3PlatformPaths.h"
-#include "backends/sdl3/SDL3Window.h"
 #include "backends/sdl3/SDL3MixerAudio.h"
+#include "backends/sdl3/SDL3PlatformPaths.h"
 #include "backends/sdl3/SDL3Renderer.h"
+#include "backends/sdl3/SDL3Window.h"
 
 #include <SDL3/SDL.h>
 #include <stdexcept>
@@ -38,21 +38,17 @@ namespace engine::backends
         return std::make_unique<SDL3PlatformPaths>();
     }
 
-    std::unique_ptr<platform::IRenderer>
-SDL3PlatformFactory::createRenderer(platform::IWindow& window)
+    std::unique_ptr<platform::IRenderer> SDL3PlatformFactory::createRenderer(platform::IWindow& window)
     {
-        auto* sdlWindow =
-            dynamic_cast<SDL3Window*>(&window);
+        auto* sdlWindow = dynamic_cast<SDL3Window*>(&window);
 
         if (sdlWindow == nullptr)
-            throw std::invalid_argument(
-                "SDL3PlatformFactory::createRenderer: window hoort niet bij SDL3.");
+            throw std::invalid_argument("SDL3PlatformFactory::createRenderer: window hoort niet bij SDL3.");
 
         return std::make_unique<SDL3Renderer>(*sdlWindow);
     }
 
-    std::unique_ptr<platform::IAudioBackend>
-    SDL3PlatformFactory::createAudioBackend()
+    std::unique_ptr<platform::IAudioBackend> SDL3PlatformFactory::createAudioBackend()
     {
         return std::make_unique<SDL3MixerAudio>();
     }

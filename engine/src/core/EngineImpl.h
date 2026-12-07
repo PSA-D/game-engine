@@ -6,10 +6,12 @@
 #include "facades/PersistenceFacade.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
+#include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
 #include "subsystems/animation/AnimationSubsystem.h"
+#include "subsystems/assets/AssetManager.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
 #include "subsystems/editor/LevelEditor.h"
@@ -18,7 +20,6 @@
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
-#include "platform/IRenderer.h"
 
 #include <memory>
 

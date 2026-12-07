@@ -4,29 +4,20 @@
 
 namespace engine::subsystems
 {
-    SfxPlayer::SfxPlayer(platform::IAudioBackend& backend,
-                         std::size_t maxVoices)
+    SfxPlayer::SfxPlayer(platform::IAudioBackend& backend, std::size_t maxVoices)
         : backend(backend)
         , maxVoices(maxVoices)
     {
     }
 
-    platform::VoiceHandle SfxPlayer::play(
-        const platform::IAudioClip& clip,
-        float volume,
-        float pitch)
+    platform::VoiceHandle SfxPlayer::play(const platform::IAudioClip& clip, float volume, float pitch)
     {
         if (activeSfx.size() >= maxVoices)
         {
             return {};
         }
 
-        const auto voice =
-            backend.play(
-                clip,
-                volume * categoryVolume,
-                pitch,
-                false);
+        const auto voice = backend.play(clip, volume * categoryVolume, pitch, false);
 
         if (!voice.isValid())
         {
@@ -47,15 +38,10 @@ namespace engine::subsystems
     {
         backend.stop(voice);
 
-        activeSfx.erase(
-            std::remove_if(
-                activeSfx.begin(),
-                activeSfx.end(),
-                [&](const ActiveSfx& sfx)
-                {
-                    return sfx.voice == voice;
-                }),
-            activeSfx.end());
+        activeSfx.erase(std::remove_if(activeSfx.begin(),
+                                       activeSfx.end(),
+                                       [&](const ActiveSfx& sfx) { return sfx.voice == voice; }),
+                        activeSfx.end());
     }
 
     void SfxPlayer::stopAll()
@@ -74,9 +60,7 @@ namespace engine::subsystems
 
         for (const auto& sfx : activeSfx)
         {
-            backend.setVoiceVolume(
-                sfx.voice,
-                sfx.volume * categoryVolume);
+            backend.setVoiceVolume(sfx.voice, sfx.volume * categoryVolume);
         }
     }
 
@@ -87,14 +71,9 @@ namespace engine::subsystems
             sfx.remaining -= deltaTime;
         }
 
-        activeSfx.erase(
-            std::remove_if(
-                activeSfx.begin(),
-                activeSfx.end(),
-                [](const ActiveSfx& sfx)
-                {
-                    return sfx.remaining <= 0.0F;
-                }),
-            activeSfx.end());
+        activeSfx.erase(std::remove_if(activeSfx.begin(),
+                                       activeSfx.end(),
+                                       [](const ActiveSfx& sfx) { return sfx.remaining <= 0.0F; }),
+                        activeSfx.end());
     }
-}
+} // namespace engine::subsystems
