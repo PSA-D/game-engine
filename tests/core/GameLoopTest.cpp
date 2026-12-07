@@ -1,5 +1,6 @@
 #include "core/GameLoop.h"
 
+#include "core/EngineConfig.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
@@ -22,7 +23,7 @@ namespace engine
         SceneManager sceneManager{eventBus};
         platform::HeadlessInputSource inputSource;
         subsystems::InputSubsystem input{inputSource};
-        subsystems::PhysicsSubsystem physics;
+        subsystems::PhysicsSubsystem physics{nullptr, EngineConfig::defaultPhysicsTimeStep}; // zonder backend
         subsystems::AnimationSubsystem animation;
         subsystems::AudioSubsystem audio;
         subsystems::RenderSubsystem render;

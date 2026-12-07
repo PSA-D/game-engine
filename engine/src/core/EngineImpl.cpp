@@ -15,6 +15,7 @@ namespace engine
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
         , input(*inputSource)
+        , physics(core::createPhysicsWorld(config.physicsBackend), config.physicsTimeStep)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
         , gameLoop(

@@ -39,6 +39,7 @@ namespace engine
     {
         static constexpr Size defaultWindowSize{1280, 720};
         static constexpr int defaultTargetFrameRate{60};
+        static constexpr float defaultPhysicsTimeStep{1.0F / 60.0F};
 
         std::string appName{"Game"};
         Size windowSize{defaultWindowSize};
@@ -47,6 +48,10 @@ namespace engine
         bool vsync{true};
 
         int targetFrameRate{defaultTargetFrameRate};
+
+        // Vaste tijdstap van de physics in seconden: zoveel simulatietijd rekent de physics per stap door,
+        // los van de framerate. 1/60 betekent 60 physics-stappen per seconde.
+        float physicsTimeStep{defaultPhysicsTimeStep};
 
         PlatformBackend platformBackend{PlatformBackend::SDL3};
         PhysicsBackend physicsBackend{PhysicsBackend::None};

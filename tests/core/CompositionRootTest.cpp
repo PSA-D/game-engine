@@ -2,9 +2,11 @@
 
 #include "core/EngineConfig.h"
 #include "platform/IWindow.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
 #include "utils/Size.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <stdexcept>
 
 namespace engine::core
 {
@@ -51,5 +53,18 @@ namespace engine::core
 
         CHECK(window->getTitle() == "Headless");
         CHECK(window->getSize() == Size{640, 480});
+    }
+
+    TEST_CASE("createPhysicsWorld(None) geeft een NullPhysicsWorld", "[unit][core][physics]")
+    {
+        const auto world = createPhysicsWorld(PhysicsBackend::None);
+
+        REQUIRE(world != nullptr);
+        CHECK(dynamic_cast<const subsystems::NullPhysicsWorld*>(world.get()) != nullptr);
+    }
+
+    TEST_CASE("createPhysicsWorld(Box2D) meldt dat de backend nog niet beschikbaar is", "[unit][core][physics]")
+    {
+        CHECK_THROWS_AS(createPhysicsWorld(PhysicsBackend::Box2D), std::runtime_error);
     }
 } // namespace engine::core
