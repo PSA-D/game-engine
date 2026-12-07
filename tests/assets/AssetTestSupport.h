@@ -120,6 +120,12 @@ namespace engine::test
             return std::make_unique<TestAudioClip>();
         }
 
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
+        {
+            ++createdClips;
+            return std::make_unique<TestAudioClip>();
+        }
+
         platform::VoiceHandle play(const platform::IAudioClip&, float, float, bool) override
         {
             return {};
@@ -132,6 +138,7 @@ namespace engine::test
         void setMasterVolume(float) override {}
 
         std::size_t loadedClips{0};
+        std::size_t createdClips{0};
     };
 
     inline void writeTestBmp(const std::filesystem::path& path)
