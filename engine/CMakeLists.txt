@@ -130,7 +130,6 @@ add_library(engine STATIC
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
-        src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
 
@@ -151,6 +150,16 @@ add_library(engine STATIC
         src/utils/Rect.cpp
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
+
+        # Subsystems: physics
+        src/subsystems/physics/FixedTimestep.cpp
+        src/subsystems/physics/FixedTimestep.h
+        src/subsystems/physics/IPhysicsWorld.h
+        src/subsystems/physics/NullPhysicsWorld.cpp
+        src/subsystems/physics/NullPhysicsWorld.h
+        src/subsystems/physics/PhysicsSubsystem.cpp
+        src/subsystems/physics/PhysicsSubsystem.h
+        src/subsystems/physics/PhysicsTypes.h
 )
 
 target_include_directories(engine

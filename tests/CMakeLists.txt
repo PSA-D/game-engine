@@ -122,6 +122,24 @@ target_include_directories(IntegrationTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DI
 
 add_test(NAME IntegrationTests COMMAND IntegrationTests)
 
+add_executable(PhysicsTests
+        physics/FixedTimestepTest.cpp
+        physics/NullPhysicsWorldTest.cpp
+        physics/PhysicsSubsystemTest.cpp
+        physics/SpyPhysicsWorld.h
+)
+
+target_link_libraries(PhysicsTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(PhysicsTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+add_test(NAME PhysicsTests COMMAND PhysicsTests)
+
 add_executable(AssetTests
         assets/AssetCacheTest.cpp
         assets/AssetManagerTest.cpp
