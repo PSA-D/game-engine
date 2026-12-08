@@ -5,6 +5,7 @@
 #include <any>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <typeindex>
 #include <utility>
 #include <vector>
@@ -14,6 +15,14 @@ namespace engine
     class EventBus
     {
     public:
+        EventBus() = default;
+        ~EventBus();
+
+        EventBus(const EventBus&) = delete;
+        auto operator=(const EventBus&) -> EventBus& = delete;
+        EventBus(EventBus&&) = delete;
+        auto operator=(EventBus&&) -> EventBus& = delete;
+
         template <typename T>
         auto subscribe(std::function<void(const T&)> callback) -> Subscription
         {
@@ -22,16 +31,22 @@ namespace engine
                 id,
                 typeid(T),
                 [callback = std::move(callback)](const std::any& value) { callback(std::any_cast<const T&>(value)); },
+                true,
             });
+
+            std::weak_ptr<bool> weakAlive = alive_;
             return Subscription(
-                [this, id]
+                [weakAlive, this, id]
                 {
-                    for (auto& subscriber : subscribers_)
+                    if (const auto alive = weakAlive.lock(); alive && *alive)
                     {
-                        if (subscriber.id == id)
+                        for (auto& subscriber : subscribers_)
                         {
-                            subscriber.connected = false;
-                            break;
+                            if (subscriber.id == id)
+                            {
+                                subscriber.connected = false;
+                                break;
+                            }
                         }
                     }
                 });
@@ -60,6 +75,7 @@ namespace engine
             std::any value;
         };
 
+        std::shared_ptr<bool> alive_{std::make_shared<bool>(true)};
         std::vector<Subscriber> subscribers_;
         std::vector<PendingEvent> pending_;
         std::uint64_t nextSubscriberId_{1};

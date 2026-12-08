@@ -2,6 +2,14 @@
 
 namespace engine
 {
+    EventBus::~EventBus()
+    {
+        if (alive_)
+        {
+            *alive_ = false;
+        }
+    }
+
     void EventBus::dispatchPending()
     {
         std::vector<PendingEvent> current;
