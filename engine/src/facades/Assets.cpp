@@ -19,7 +19,7 @@ namespace engine
             }
             return *boundManager;
         }
-    }
+    } // namespace
 
     namespace detail
     {
@@ -27,7 +27,7 @@ namespace engine
         {
             boundManager = manager;
         }
-    }
+    } // namespace detail
 
     TextureHandle Assets::loadTexture(const std::string& path)
     {
