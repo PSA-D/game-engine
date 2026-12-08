@@ -133,6 +133,8 @@ add_executable(PhysicsTests
         physics/SpyPhysicsWorld.h
         physics/PhysicsTestScene.h
         physics/SpyPhysicsWorldTest.cpp
+        physics/PhysicsSyncTest.cpp
+        physics/ContactDispatchTest.cpp
 )
 
 target_link_libraries(PhysicsTests PRIVATE
