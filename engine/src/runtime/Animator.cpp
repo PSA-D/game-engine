@@ -30,7 +30,7 @@ namespace engine
             return;
 
         // Als het de huidige is, reset alle waarden
-        if (found->second == currentClip)
+        if (found->first == currentName)
         {
             currentName.clear();
             currentClip = {};

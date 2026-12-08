@@ -70,6 +70,7 @@ add_executable(RuntimeTests
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
         runtime/EventBusTest.cpp
+        runtime/AnimatorTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -125,6 +126,7 @@ add_test(NAME IntegrationTests COMMAND IntegrationTests)
 add_executable(AssetTests
         assets/AssetCacheTest.cpp
         assets/AssetManagerTest.cpp
+        assets/AnimationClipTest.cpp
 )
 
 target_link_libraries(AssetTests PRIVATE

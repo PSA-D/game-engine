@@ -1,9 +1,12 @@
 #pragma once
 
-enum class PlaybackState : uint8_t
+namespace engine
 {
-    Stopped,
-    Playing,
-    Paused,
-    Finished,
-};
+    enum class PlaybackState : uint8_t
+    {
+        Stopped,
+        Playing,
+        Paused,
+        Finished,
+    };
+} // namespace engine
