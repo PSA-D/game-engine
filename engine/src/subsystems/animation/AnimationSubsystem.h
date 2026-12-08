@@ -21,6 +21,7 @@ namespace engine::subsystems
     class AnimationSubsystem
     {
     public:
+        AnimationSubsystem() = default;
         explicit AnimationSubsystem(assets::AssetManager& assetManager);
 
         void update(float deltaTime, Scene& scene);
@@ -39,7 +40,7 @@ namespace engine::subsystems
         [[nodiscard]]
         TweenSlot* resolve(TweenHandle handle);
 
-        assets::AssetManager& assets;
+        assets::AssetManager* assets{nullptr};
 
         std::vector<TweenSlot> tweens;
     };
@@ -58,10 +59,7 @@ namespace engine::subsystems
             &target,
             duration,
             easing,
-            [&target](const Vector2& pos)
-            {
-                target.getTransform().setLocalPosition(pos);
-            },
+            [&target](const Vector2& pos) { target.getTransform().setLocalPosition(pos); },
             std::move(onComplete));
 
         return animations.addTween(std::move(tween));
@@ -75,7 +73,8 @@ namespace engine::subsystems
                                             std::function<void()> onComplete = {})
     {
         const Vector2 startPosition = target.getTransform().getLocalPosition();
-        return tweenLocalPosition(animations, target, startPosition, endPosition, duration, easing, std::move(onComplete));
+        return tweenLocalPosition(
+            animations, target, startPosition, endPosition, duration, easing, std::move(onComplete));
     }
 
     inline TweenHandle tweenLocalRotation(AnimationSubsystem& animations,
@@ -92,10 +91,7 @@ namespace engine::subsystems
             &target,
             duration,
             easing,
-            [&target](const float& rot)
-            {
-                target.getTransform().setLocalRotation(rot);
-            },
+            [&target](const float& rot) { target.getTransform().setLocalRotation(rot); },
             std::move(onComplete));
 
         return animations.addTween(std::move(tween));
@@ -109,7 +105,8 @@ namespace engine::subsystems
                                             std::function<void()> onComplete = {})
     {
         const float startRotation = target.getTransform().getLocalRotation();
-        return tweenLocalRotation(animations, target, startRotation, endRotationRadians, duration, easing, std::move(onComplete));
+        return tweenLocalRotation(
+            animations, target, startRotation, endRotationRadians, duration, easing, std::move(onComplete));
     }
 
     inline TweenHandle tweenLocalScale(AnimationSubsystem& animations,
@@ -126,10 +123,7 @@ namespace engine::subsystems
             &target,
             duration,
             easing,
-            [&target](const Vector2& scale)
-            {
-                target.getTransform().setLocalScale(scale);
-            },
+            [&target](const Vector2& scale) { target.getTransform().setLocalScale(scale); },
             std::move(onComplete));
 
         return animations.addTween(std::move(tween));
