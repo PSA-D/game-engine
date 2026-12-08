@@ -7,6 +7,7 @@
 #include "platform/VoiceHandle.h"
 
 #include <filesystem>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <vector>

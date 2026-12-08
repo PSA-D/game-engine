@@ -23,6 +23,7 @@ if(NOT TARGET ZLIB::ZLIB)
 endif()
 
 find_package(SDL3_image CONFIG REQUIRED)
+find_package(SDL3_mixer CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(engine STATIC
@@ -201,6 +202,10 @@ add_library(engine STATIC
         src/platform/headless/HeadlessWindow.h
         src/platform/headless/NullAudioBackend.h
         src/platform/headless/NullRenderer.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/AudioData.h
+        src/platform/VoiceHandle.h
 
         # Utils
         src/utils/Interpolator.cpp
