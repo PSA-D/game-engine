@@ -2,27 +2,89 @@
 
 #include "subsystems/physics/IPhysicsWorld.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace engine::subsystems::test
 {
-    // Test-hulp: een physicswereld die niets simuleert, maar bijhoudt hoe hij wordt aangeroepen.
+    // Test-hulp: een physicswereld die niets simuleert, maar opschrijft hoe hij wordt aangeroepen.
     // Zo is PhysicsSubsystem te testen zonder echte physics-backend.
+    //
+    // Naspelen in een test:
+    // - beweging:  calls.bodies[id].state.position = {5, 3};   (alsof physics de body verplaatst heeft)
+    // - botsingen: calls.contactsToReport.push_back(ContactEvent{...});   (pollContacts geeft ze één keer terug)
     class SpyPhysicsWorld final : public IPhysicsWorld
     {
     public:
-        // De test houdt een pointer naar deze tellers, omdat PhysicsSubsystem de world zelf bezit.
+        // De test houdt een referentie naar deze gegevens, omdat PhysicsSubsystem de world zelf bezit.
         struct Calls
         {
+            struct Body
+            {
+                BodyDesc desc;                      // waarmee de body gemaakt is
+                BodyState state;                    // wat getBodyState teruggeeft; de test mag dit aanpassen
+                bool alive{true};                   // false na destroyBody
+                bool enabled{true};                 // laatste setBodyEnabled
+                std::vector<std::uint32_t> shapeIds; // in volgorde van addShape
+                Vector2 totalForce{};               // som van alle applyForce
+                Vector2 totalImpulse{};             // som van alle applyImpulse
+                int transformSets{0};               // aantal setBodyTransform
+                int velocitySets{0};                // aantal setVelocity
+            };
+
+            struct Shape
+            {
+                std::uint32_t bodyId{BodyHandle::invalidId};
+                ShapeDesc desc;
+                bool removed{false};                // true na removeShape of destroyBody van de body
+            };
+
             int stepCount{0};
             std::vector<float> stepDeltaTimes;
             Vector2 gravity{};
+
+            std::vector<Body> bodies;               // index = BodyHandle.id
+            std::vector<Shape> shapes;              // index = ShapeHandle.id
+            std::vector<ContactEvent> contactsToReport;
+
+            // Hoeveel bodies er nog bestaan.
+            [[nodiscard]] int aliveBodyCount() const
+            {
+                int count = 0;
+                for (const Body& body : bodies)
+                    count += body.alive ? 1 : 0;
+                return count;
+            }
+
+            // De vormen die nu op deze body zitten (zonder verwijderde).
+            [[nodiscard]] std::vector<ShapeDesc> shapesOf(std::uint32_t bodyId) const
+            {
+                std::vector<ShapeDesc> result;
+                for (const Shape& shape : shapes)
+                {
+                    if (shape.bodyId == bodyId && !shape.removed)
+                        result.push_back(shape.desc);
+                }
+                return result;
+            }
+
+            // De laatst gemaakte body die nog bestaat; nullptr als er geen is.
+            [[nodiscard]] const Body* lastAliveBody() const
+            {
+                for (auto body = bodies.rbegin(); body != bodies.rend(); ++body)
+                {
+                    if (body->alive)
+                        return &*body;
+                }
+                return nullptr;
+            }
         };
 
-        explicit SpyPhysicsWorld(Calls& calls)
-            : calls(calls)
+        explicit SpyPhysicsWorld(Calls& recordedCalls)
+            : calls(recordedCalls)
         {
         }
 
@@ -42,39 +104,93 @@ namespace engine::subsystems::test
             return calls.gravity;
         }
 
-        [[nodiscard]] BodyHandle createBody(const BodyDesc& /*desc*/) override
+        [[nodiscard]] BodyHandle createBody(const BodyDesc& desc) override
         {
-            return BodyHandle{};
+            Calls::Body body;
+            body.desc = desc;
+            body.state.position = desc.position;
+            body.state.rotation = desc.rotation;
+            calls.bodies.push_back(body);
+            return BodyHandle{.id = static_cast<std::uint32_t>(calls.bodies.size() - 1), .generation = 0};
         }
 
-        void destroyBody(BodyHandle /*body*/) override {}
-
-        [[nodiscard]] bool isValid(BodyHandle /*body*/) const override
+        void destroyBody(BodyHandle body) override
         {
-            return false;
+            if (!isValid(body))
+                return;
+            calls.bodies[body.id].alive = false;
+            for (Calls::Shape& shape : calls.shapes) // net als Box2D: de vormen gaan mee
+            {
+                if (shape.bodyId == body.id)
+                    shape.removed = true;
+            }
         }
 
-        void setBodyEnabled(BodyHandle /*body*/, bool /*enabled*/) override {}
-
-        [[nodiscard]] ShapeHandle addShape(BodyHandle /*body*/, const ShapeDesc& /*shapeDesc*/) override
+        [[nodiscard]] bool isValid(BodyHandle body) const override
         {
-            return ShapeHandle{};
+            return body.generation == 0 && body.id < calls.bodies.size() && calls.bodies[body.id].alive;
         }
 
-        void removeShape(ShapeHandle /*shape*/) override {}
-
-        [[nodiscard]] BodyState getBodyState(BodyHandle /*body*/) const override
+        void setBodyEnabled(BodyHandle body, bool enabled) override
         {
-            return BodyState{};
+            if (isValid(body))
+                calls.bodies[body.id].enabled = enabled;
         }
 
-        void setBodyTransform(BodyHandle /*body*/, Vector2 /*position*/, float /*rotation*/) override {}
+        [[nodiscard]] ShapeHandle addShape(BodyHandle body, const ShapeDesc& shapeDesc) override
+        {
+            if (!isValid(body))
+                return ShapeHandle{};
+            calls.shapes.push_back(Calls::Shape{.bodyId = body.id, .desc = shapeDesc});
+            const auto shapeId = static_cast<std::uint32_t>(calls.shapes.size() - 1);
+            calls.bodies[body.id].shapeIds.push_back(shapeId);
+            return ShapeHandle{.id = shapeId, .generation = 0};
+        }
 
-        void setVelocity(BodyHandle /*body*/, Vector2 /*velocity*/) override {}
+        void removeShape(ShapeHandle shape) override
+        {
+            if (shape.generation == 0 && shape.id < calls.shapes.size())
+                calls.shapes[shape.id].removed = true;
+        }
 
-        void applyForce(BodyHandle /*body*/, Vector2 /*force*/) override {}
+        [[nodiscard]] BodyState getBodyState(BodyHandle body) const override
+        {
+            return isValid(body) ? calls.bodies[body.id].state : BodyState{};
+        }
 
-        void applyImpulse(BodyHandle /*body*/, Vector2 /*impulse*/) override {}
+        void setBodyTransform(BodyHandle body, Vector2 position, float rotation) override
+        {
+            if (!isValid(body))
+                return;
+            Calls::Body& target = calls.bodies[body.id];
+            target.state.position = position;
+            target.state.rotation = rotation;
+            ++target.transformSets;
+        }
+
+        void setVelocity(BodyHandle body, Vector2 velocity) override
+        {
+            if (!isValid(body))
+                return;
+            calls.bodies[body.id].state.linearVelocity = velocity;
+            ++calls.bodies[body.id].velocitySets;
+        }
+
+        void applyForce(BodyHandle body, Vector2 force) override
+        {
+            if (!isValid(body))
+                return;
+            calls.bodies[body.id].totalForce.x += force.x;
+            calls.bodies[body.id].totalForce.y += force.y;
+        }
+
+        void applyImpulse(BodyHandle body, Vector2 impulse) override
+        {
+            if (!isValid(body))
+                return;
+            calls.bodies[body.id].totalImpulse.x += impulse.x;
+            calls.bodies[body.id].totalImpulse.y += impulse.y;
+        }
 
         [[nodiscard]] std::optional<RaycastHit> raycast(Vector2 /*origin*/,
                                                         Vector2 /*direction*/,
@@ -86,7 +202,7 @@ namespace engine::subsystems::test
 
         [[nodiscard]] std::vector<ContactEvent> pollContacts() override
         {
-            return {};
+            return std::exchange(calls.contactsToReport, {});
         }
 
     private:

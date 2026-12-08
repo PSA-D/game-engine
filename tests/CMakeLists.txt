@@ -131,6 +131,8 @@ add_executable(PhysicsTests
         physics/PhysicsSubsystemTest.cpp
         physics/ShapeConversionTest.cpp
         physics/SpyPhysicsWorld.h
+        physics/PhysicsTestScene.h
+        physics/SpyPhysicsWorldTest.cpp
 )
 
 target_link_libraries(PhysicsTests PRIVATE
