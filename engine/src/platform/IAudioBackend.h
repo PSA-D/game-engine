@@ -4,6 +4,7 @@
 #include "platform/IAudioClip.h"
 #include "platform/VoiceHandle.h"
 
+#include <filesystem>
 #include <memory>
 
 namespace engine::platform

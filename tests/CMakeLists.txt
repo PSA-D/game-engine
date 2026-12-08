@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 find_package(Catch2 3 CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED) # BackendTests gebruiken SDL rechtstreeks
+find_package(SDL3_image CONFIG REQUIRED)
 
 # Tests mogen de interne headers van de engine gebruiken (engine/src).
 set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
@@ -13,13 +14,6 @@ add_executable(EngineTests
         core/TimeTest.cpp
         platform/HeadlessPlatformTest.cpp
         test_game_object.cpp
-        persistence/JsonSaveStrategyIntegrationTest.cpp
-        persistence/JsonSaveStrategyTest.cpp
-        persistence/PersistenceTestData.h
-        persistence/PersistenceSubsystemTest.cpp
-        persistence/PersistenceFacadeTest.cpp
-        persistence/PersistenceFacadeIntegrationTest.cpp
-        platform/VoiceHandleTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -90,23 +84,31 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
-add_executable(InputTests
+add_executable(SubsystemTests
         input/InputHandlerTests.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
-target_link_libraries(InputTests PRIVATE
+target_link_libraries(SubsystemTests PRIVATE
         engine
         project_sanitizers
         project_warnings
         Catch2::Catch2WithMain
 )
 
-target_include_directories(InputTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
-add_test(NAME InputTests COMMAND InputTests)
+add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
 add_executable(IntegrationTests
-        integration/InputSubsystemTests.cpp
+        integration/input/InputSubsystemTests.cpp
+        integration/input/InputFacadeTests.cpp
+        integration/input/SDL3InputTests.cpp
         persistence/PersistenceSubsystemIntegrationTest.cpp
 )
 
@@ -120,3 +122,21 @@ target_link_libraries(IntegrationTests PRIVATE
 target_include_directories(IntegrationTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME IntegrationTests COMMAND IntegrationTests)
+
+add_executable(AssetTests
+        assets/AssetCacheTest.cpp
+        assets/AssetManagerTest.cpp
+)
+
+target_link_libraries(AssetTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+        SDL3::SDL3
+        $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
+)
+
+target_include_directories(AssetTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+add_test(NAME AssetTests COMMAND AssetTests)

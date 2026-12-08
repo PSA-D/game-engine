@@ -9,6 +9,7 @@ add_library(engine STATIC
         include/core/Engine.h
         include/core/EngineConfig.h
         include/facades/Time.h
+        include/facades/InputFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -22,6 +23,8 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/AssetHandles.h
+        include/runtime/LoadingScene.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -44,8 +47,12 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/Persistence.cpp
-        src/core/Persistence.h
+
+        # Facades
+        src/core/facades/InputFacade.cpp
+        src/core/facades/InputFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -58,11 +65,30 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+       
 
         # Platform
         src/platform/Events.h
+        src/platform/DrawParams.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
         src/platform/IInputSource.h
         src/platform/INativeEventListener.h
+        src/platform/IRenderer.h
+        src/platform/ITexture.h
+        src/platform/ImageData.h
+        src/platform/NativeHandles.h
 
         # Backends
         src/backends/sdl3/SDL3InputSource.cpp
@@ -78,6 +104,8 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3MixerAudio.cpp
         src/backends/sdl3/SDL3MixerAudio.h
         src/backends/sdl3/VoiceSlot.h
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -101,7 +129,6 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
 
-
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
@@ -115,24 +142,23 @@ add_library(engine STATIC
 
         # Platform
         src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IWindow.h
         src/platform/WindowConfig.h
-        src/platform/IPlatformPaths.h
         src/platform/headless/HeadlessInputSource.cpp
         src/platform/headless/HeadlessInputSource.h
         src/platform/headless/HeadlessPlatformFactory.cpp
         src/platform/headless/HeadlessPlatformFactory.h
         src/platform/headless/HeadlessWindow.cpp
         src/platform/headless/HeadlessWindow.h
-
-        # Utils
-        src/utils/Interpolator.cpp
-        src/utils/Rect.cpp
-        include/runtime/LoadingScene.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
         src/platform/AudioData.h
         src/platform/VoiceHandle.h
+
+        # Utils
+        src/utils/Interpolator.cpp
+        src/utils/Rect.cpp
 )
 
 target_include_directories(engine
@@ -148,6 +174,7 @@ target_link_libraries(engine
         PRIVATE
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer
+        $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
 
