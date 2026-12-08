@@ -49,6 +49,9 @@ namespace engine::backends
 
     SDL3MixerAudio::SDL3MixerAudio()
     {
+        // Eerst reserveren vóór SDL/mixer initialisatie, zodat een exception geen resources lekt.
+        voices.reserve(MAX_VOICES);
+
         // De fabriek start SDL zelf. Het audiodeel starten we hier ook, zodat dit werkt ongeacht welke onderdelen de
         // fabriek aanzet.
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
@@ -72,8 +75,6 @@ namespace engine::backends
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
             throw std::runtime_error("SDL3MixerAudio: geluidsapparaat openen mislukt: " + message);
         }
-
-        voices.reserve(MAX_VOICES);
     }
 
     SDL3MixerAudio::~SDL3MixerAudio()
@@ -142,9 +143,14 @@ namespace engine::backends
             }
             else
             {
-                if (loop)
-                    SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
-                started = MIX_PlayTrack(slot.track, options);
+                if (loop && !SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1))
+                {
+                    started = false;
+                }
+                else
+                {
+                    started = MIX_PlayTrack(slot.track, options);
+                }
             }
             SDL_DestroyProperties(options); // 0 mag
         }
