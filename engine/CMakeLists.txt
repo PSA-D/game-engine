@@ -41,6 +41,7 @@ add_library(engine STATIC
         src/core/CompositionRoot.h
         src/core/Engine.cpp
         src/facades/Assets.cpp
+        src/facades/AssetsBinding.h
         src/core/EngineImpl.cpp
         src/core/EngineImpl.h
         src/core/GameLoop.cpp

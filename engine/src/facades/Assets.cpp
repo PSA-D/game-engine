@@ -1,81 +1,101 @@
 #include "facades/Assets.h"
 
+#include "facades/AssetsBinding.h"
 #include "subsystems/assets/AssetManager.h"
+
+#include <stdexcept>
 
 namespace engine
 {
-    Assets::Assets(subsystems::assets::AssetManager& assetManager) noexcept
-        : manager(assetManager)
+    namespace
     {
+        subsystems::assets::AssetManager* boundManager{nullptr};
+
+        auto getBoundManager() -> subsystems::assets::AssetManager&
+        {
+            if (boundManager == nullptr)
+            {
+                throw std::logic_error("Assets facade is not bound to an engine");
+            }
+            return *boundManager;
+        }
+    }
+
+    namespace detail
+    {
+        void bindAssetsManager(subsystems::assets::AssetManager* manager) noexcept
+        {
+            boundManager = manager;
+        }
     }
 
     TextureHandle Assets::loadTexture(const std::string& path)
     {
-        return manager.loadTexture(path);
+        return getBoundManager().loadTexture(path);
     }
 
     AudioClipHandle Assets::loadAudioClip(const std::string& path)
     {
-        return manager.loadAudioClip(path);
+        return getBoundManager().loadAudioClip(path);
     }
 
     AnimationClipHandle Assets::loadAnimationClip(const std::string& path)
     {
-        return manager.loadAnimationClip(path);
+        return getBoundManager().loadAnimationClip(path);
     }
 
-    bool Assets::isAlive(TextureHandle handle) const noexcept
+    bool Assets::isAlive(TextureHandle handle) noexcept
     {
-        return manager.isAlive(handle);
+        return boundManager != nullptr && boundManager->isAlive(handle);
     }
 
-    bool Assets::isAlive(AudioClipHandle handle) const noexcept
+    bool Assets::isAlive(AudioClipHandle handle) noexcept
     {
-        return manager.isAlive(handle);
+        return boundManager != nullptr && boundManager->isAlive(handle);
     }
 
-    bool Assets::isAlive(AnimationClipHandle handle) const noexcept
+    bool Assets::isAlive(AnimationClipHandle handle) noexcept
     {
-        return manager.isAlive(handle);
+        return boundManager != nullptr && boundManager->isAlive(handle);
     }
 
-    const std::string& Assets::getPath(TextureHandle handle) const
+    const std::string& Assets::getPath(TextureHandle handle)
     {
-        return manager.getPath(handle);
+        return getBoundManager().getPath(handle);
     }
 
-    const std::string& Assets::getPath(AudioClipHandle handle) const
+    const std::string& Assets::getPath(AudioClipHandle handle)
     {
-        return manager.getPath(handle);
+        return getBoundManager().getPath(handle);
     }
 
-    const std::string& Assets::getPath(AnimationClipHandle handle) const
+    const std::string& Assets::getPath(AnimationClipHandle handle)
     {
-        return manager.getPath(handle);
+        return getBoundManager().getPath(handle);
     }
 
     void Assets::preloadAll(const PreloadProgress& progress)
     {
-        manager.preloadAll(progress);
+        getBoundManager().preloadAll(progress);
     }
 
     void Assets::unload(TextureHandle handle)
     {
-        manager.unload(handle);
+        getBoundManager().unload(handle);
     }
 
     void Assets::unload(AudioClipHandle handle)
     {
-        manager.unload(handle);
+        getBoundManager().unload(handle);
     }
 
     void Assets::unload(AnimationClipHandle handle)
     {
-        manager.unload(handle);
+        getBoundManager().unload(handle);
     }
 
     void Assets::unloadAll()
     {
-        manager.unloadAll();
+        getBoundManager().unloadAll();
     }
 } // namespace engine

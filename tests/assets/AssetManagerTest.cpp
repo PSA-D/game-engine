@@ -2,6 +2,7 @@
 
 #include "AssetTestSupport.h"
 #include "facades/Assets.h"
+#include "facades/AssetsBinding.h"
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AudioClipProxy.h"
 #include "subsystems/assets/TextureProxy.h"
@@ -15,6 +16,23 @@
 
 namespace engine::subsystems::assets
 {
+    namespace
+    {
+        class ScopedAssetsBinding
+        {
+        public:
+            explicit ScopedAssetsBinding(AssetManager& manager)
+            {
+                detail::bindAssetsManager(&manager);
+            }
+
+            ~ScopedAssetsBinding()
+            {
+                detail::bindAssetsManager(nullptr);
+            }
+        };
+    } // namespace
+
     TEST_CASE("AssetManager loads textures lazily, reuses handles, and unloads proxy resources", "[unit][assets]")
     {
         test::TemporaryAssetRoot paths;
@@ -49,16 +67,22 @@ namespace engine::subsystems::assets
         test::TestRenderer renderer;
         test::TestAudioBackend audioBackend;
         AssetManager manager{renderer, audioBackend, paths};
-        Assets assets{manager};
+        ScopedAssetsBinding binding{manager};
 
-        const auto handle = assets.loadTexture("textures/facade.bmp");
-        CHECK(assets.isAlive(handle));
-        CHECK(assets.getPath(handle) == "textures/facade.bmp");
+        const auto handle = Assets::loadTexture("textures/facade.bmp");
+        CHECK(Assets::isAlive(handle));
+        CHECK(Assets::getPath(handle) == "textures/facade.bmp");
 
-        assets.unload(handle);
-        CHECK(assets.isAlive(handle));
-        assets.unloadAll();
-        CHECK_FALSE(assets.isAlive(handle));
+        Assets::unload(handle);
+        CHECK(Assets::isAlive(handle));
+        Assets::unloadAll();
+        CHECK_FALSE(Assets::isAlive(handle));
+    }
+
+    TEST_CASE("Assets facade reports when it has not been bound to an engine", "[unit][assets]")
+    {
+        CHECK_THROWS_AS(Assets::loadTexture("textures/missing.bmp"), std::logic_error);
+        CHECK_FALSE(Assets::isAlive(TextureHandle{}));
     }
 
     TEST_CASE("TextureProxy propagates decode failures and remains retryable", "[unit][assets]")
