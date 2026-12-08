@@ -40,6 +40,10 @@ namespace engine
         void processPendingDestruction();
 
     private:
+        friend class GameObject;
+
+        [[nodiscard]] GameObject& cloneGameObject(const GameObject& source, std::string_view cloneName);
+
         // Vernietigt eerst alle kinderen, daarna het object zelf.
         void destroyRecursive(GameObject& gameObject);
 
