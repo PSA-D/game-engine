@@ -1,0 +1,124 @@
+// Laag: UNIT. Transform::setWorldPosition / setWorldRotation, met en zonder parent.
+
+#include "runtime/Transform.h"
+
+#include "runtime/GameObject.h"
+#include "runtime/Region.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <numbers>
+
+namespace
+{
+    using Catch::Matchers::WithinAbs;
+
+    constexpr double tolerance{1.0e-4};
+    constexpr float halfPi{std::numbers::pi_v<float> / 2.0F};
+} // namespace
+
+TEST_CASE("Transform::setWorldPosition zonder parent zet de lokale positie", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::Transform& transform = region.createGameObject().getTransform();
+
+    transform.setWorldPosition({3.0F, -4.0F});
+
+    CHECK(transform.getLocalPosition() == engine::Vector2{3.0F, -4.0F});
+    CHECK(transform.getWorldPosition() == engine::Vector2{3.0F, -4.0F});
+}
+
+TEST_CASE("Transform::setWorldRotation zonder parent zet de lokale rotatie", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::Transform& transform = region.createGameObject().getTransform();
+
+    transform.setWorldRotation(1.25F);
+
+    CHECK(transform.getLocalRotation() == 1.25F);
+}
+
+TEST_CASE("Transform::setWorldPosition rekent terug naar lokaal bij een parent", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& parent = region.createGameObject();
+    engine::GameObject& child = region.createGameObject();
+    REQUIRE(child.setParent(&parent, false));
+
+    SECTION("Parent alleen verschoven")
+    {
+        parent.getTransform().setLocalPosition({100.0F, 50.0F});
+
+        child.getTransform().setWorldPosition({110.0F, 60.0F});
+
+        const engine::Vector2 local = child.getTransform().getLocalPosition();
+        CHECK_THAT(local.x, WithinAbs(10.0, tolerance));
+        CHECK_THAT(local.y, WithinAbs(10.0, tolerance));
+    }
+
+    SECTION("Parent verschoven en een kwartslag gedraaid")
+    {
+        parent.getTransform().setLocalPosition({10.0F, 0.0F});
+        parent.getTransform().setLocalRotation(halfPi);
+
+        child.getTransform().setWorldPosition({10.0F, 5.0F});
+
+        // Een kwartslag draaien maakt van lokaal (5, 0) wereld (0, 5) ten opzichte van de parent.
+        const engine::Vector2 local = child.getTransform().getLocalPosition();
+        CHECK_THAT(local.x, WithinAbs(5.0, tolerance));
+        CHECK_THAT(local.y, WithinAbs(0.0, tolerance));
+
+        const engine::Vector2 world = child.getTransform().getWorldPosition();
+        CHECK_THAT(world.x, WithinAbs(10.0, tolerance));
+        CHECK_THAT(world.y, WithinAbs(5.0, tolerance));
+    }
+
+    SECTION("Parent geschaald")
+    {
+        parent.getTransform().setLocalScale({2.0F, 2.0F});
+
+        child.getTransform().setWorldPosition({8.0F, 4.0F});
+
+        const engine::Vector2 local = child.getTransform().getLocalPosition();
+        CHECK_THAT(local.x, WithinAbs(4.0, tolerance));
+        CHECK_THAT(local.y, WithinAbs(2.0, tolerance));
+    }
+
+    SECTION("Parent met scale 0: er verandert niets")
+    {
+        child.getTransform().setLocalPosition({1.0F, 2.0F});
+        parent.getTransform().setLocalScale({0.0F, 0.0F});
+
+        child.getTransform().setWorldPosition({8.0F, 4.0F});
+
+        CHECK(child.getTransform().getLocalPosition() == engine::Vector2{1.0F, 2.0F});
+    }
+
+    SECTION("Kleinkind: werkt door meerdere parents heen")
+    {
+        engine::GameObject& grandchild = region.createGameObject();
+        REQUIRE(grandchild.setParent(&child, false));
+        parent.getTransform().setLocalPosition({100.0F, 0.0F});
+        child.getTransform().setLocalPosition({10.0F, 0.0F});
+
+        grandchild.getTransform().setWorldPosition({111.0F, 1.0F});
+
+        const engine::Vector2 local = grandchild.getTransform().getLocalPosition();
+        CHECK_THAT(local.x, WithinAbs(1.0, tolerance));
+        CHECK_THAT(local.y, WithinAbs(1.0, tolerance));
+    }
+}
+
+TEST_CASE("Transform::setWorldRotation trekt de rotatie van de parent eraf", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& parent = region.createGameObject();
+    engine::GameObject& child = region.createGameObject();
+    REQUIRE(child.setParent(&parent, false));
+    parent.getTransform().setLocalRotation(0.5F);
+
+    child.getTransform().setWorldRotation(1.0F);
+
+    CHECK_THAT(child.getTransform().getLocalRotation(), WithinAbs(0.5, tolerance));
+    CHECK_THAT(child.getTransform().getWorldRotation(), WithinAbs(1.0, tolerance));
+}

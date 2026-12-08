@@ -66,6 +66,32 @@ namespace engine
         return {scaleX, determinant / scaleX};
     }
 
+    void Transform::setWorldPosition(const Vector2& position)
+    {
+        const GameObject* parent = getOwner().getParent();
+        if (parent == nullptr)
+        {
+            localPosition = position;
+            return;
+        }
+
+        // De inverse van de wereldmatrix van de parent draait schuiven, draaien en schalen terug.
+        const auto inverse = parent->getTransform().getWorldTransform().inverse();
+        if (!inverse.has_value())
+            return;
+
+        const Matrix3& m = *inverse;
+        localPosition = {(m.at(0, 0) * position.x) + (m.at(0, 1) * position.y) + m.at(0, 2),
+                         (m.at(1, 0) * position.x) + (m.at(1, 1) * position.y) + m.at(1, 2)};
+    }
+
+    void Transform::setWorldRotation(float rotationRadians)
+    {
+        const GameObject* parent = getOwner().getParent();
+        localRotation =
+            parent == nullptr ? rotationRadians : rotationRadians - parent->getTransform().getWorldRotation();
+    }
+
     Matrix3 Transform::getWorldTransform() const
     {
         const float cosine = std::cos(localRotation);

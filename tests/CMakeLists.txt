@@ -71,6 +71,7 @@ add_executable(RuntimeTests
         runtime/BehaviourScriptTest.cpp
         runtime/RigidbodyTest.cpp
         runtime/ColliderTest.cpp
+        runtime/TransformWorldTest.cpp
         runtime/EventBusTest.cpp
 )
 

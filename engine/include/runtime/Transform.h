@@ -23,6 +23,11 @@ namespace engine
         [[nodiscard]] Vector2 getWorldScale() const;
         [[nodiscard]] Matrix3 getWorldTransform() const;
 
+        // Zet de wereldpositie/-rotatie door terug te rekenen naar lokaal (ten opzichte van de parent).
+        // Zonder parent is lokaal gelijk aan wereld. Gebruikt door physics bij de write-back.
+        void setWorldPosition(const Vector2& position);
+        void setWorldRotation(float rotationRadians);
+
     private:
         Vector2 localPosition{};
         float localRotation{0.0F};
