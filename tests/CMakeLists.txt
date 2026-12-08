@@ -70,6 +70,7 @@ add_executable(RuntimeTests
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
         runtime/RigidbodyTest.cpp
+        runtime/ColliderTest.cpp
         runtime/EventBusTest.cpp
 )
 

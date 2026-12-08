@@ -24,7 +24,11 @@ add_library(engine STATIC
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
         include/runtime/Collision.h
-        include/runtime/RigidBody.h
+        include/runtime/Rigidbody.h
+        include/runtime/Collider.h
+        include/runtime/BoxCollider.h
+        include/runtime/CircleCollider.h
+        include/runtime/PolygonCollider.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
         include/utils/AssetHandle.h
@@ -66,7 +70,11 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
-        src/runtime/RigidBody.cpp
+        src/runtime/Rigidbody.cpp
+        src/runtime/Collider.cpp
+        src/runtime/BoxCollider.cpp
+        src/runtime/CircleCollider.cpp
+        src/runtime/PolygonCollider.cpp
         src/subsystems/assets/AssetCache.h
         src/subsystems/assets/AssetManager.h
         src/subsystems/assets/AnimationClip.h

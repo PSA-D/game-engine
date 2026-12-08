@@ -1,4 +1,4 @@
-#include "runtime/RigidBody.h"
+#include "runtime/Rigidbody.h"
 
 #include <cmath>
 #include <stdexcept>

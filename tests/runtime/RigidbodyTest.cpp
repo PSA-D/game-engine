@@ -1,6 +1,6 @@
 // Laag: UNIT. Rigidbody-component: instellingen, controles, revision en gebufferde opdrachten.
 
-#include "runtime/RigidBody.h"
+#include "runtime/Rigidbody.h"
 
 #include "runtime/GameObject.h"
 #include "runtime/Region.h"
@@ -11,8 +11,8 @@
 
 namespace
 {
-    constexpr float NOT_A_NUMBER{std::numeric_limits<float>::quiet_NaN()};
-    constexpr float INFINITE{std::numeric_limits<float>::infinity()};
+    constexpr float notANumber{std::numeric_limits<float>::quiet_NaN()};
+    constexpr float infinite{std::numeric_limits<float>::infinity()};
 } // namespace
 
 TEST_CASE("Rigidbody kan aan een GameObject worden toegevoegd", "[unit][runtime][physics]")
@@ -83,8 +83,8 @@ TEST_CASE("Rigidbody keurt ongeldige instellingen af", "[unit][runtime][physics]
     {
         CHECK_THROWS_AS(rigidbody.setMass(0.0F), std::invalid_argument);
         CHECK_THROWS_AS(rigidbody.setMass(-1.0F), std::invalid_argument);
-        CHECK_THROWS_AS(rigidbody.setMass(NOT_A_NUMBER), std::invalid_argument);
-        CHECK_THROWS_AS(rigidbody.setMass(INFINITE), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setMass(notANumber), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setMass(infinite), std::invalid_argument);
 
         CHECK(rigidbody.getMass() == 1.0F); // oude waarde blijft staan
         CHECK(rigidbody.getRevision() == 0); // niets veranderd, dus geen nieuwe revision
@@ -96,9 +96,9 @@ TEST_CASE("Rigidbody keurt ongeldige instellingen af", "[unit][runtime][physics]
         CHECK_NOTHROW(rigidbody.setAngularDamping(0.0F));
 
         CHECK_THROWS_AS(rigidbody.setLinearDamping(-0.1F), std::invalid_argument);
-        CHECK_THROWS_AS(rigidbody.setLinearDamping(NOT_A_NUMBER), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setLinearDamping(notANumber), std::invalid_argument);
         CHECK_THROWS_AS(rigidbody.setAngularDamping(-0.1F), std::invalid_argument);
-        CHECK_THROWS_AS(rigidbody.setAngularDamping(INFINITE), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setAngularDamping(infinite), std::invalid_argument);
 
         CHECK(rigidbody.getLinearDamping() == 0.0F);
         CHECK(rigidbody.getAngularDamping() == 0.0F);
@@ -110,8 +110,8 @@ TEST_CASE("Rigidbody keurt ongeldige instellingen af", "[unit][runtime][physics]
         CHECK_NOTHROW(rigidbody.setGravityScale(-1.0F));
         CHECK(rigidbody.getGravityScale() == -1.0F);
 
-        CHECK_THROWS_AS(rigidbody.setGravityScale(NOT_A_NUMBER), std::invalid_argument);
-        CHECK_THROWS_AS(rigidbody.setGravityScale(INFINITE), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setGravityScale(notANumber), std::invalid_argument);
+        CHECK_THROWS_AS(rigidbody.setGravityScale(infinite), std::invalid_argument);
         CHECK(rigidbody.getGravityScale() == -1.0F);
     }
 }
