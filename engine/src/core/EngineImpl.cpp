@@ -17,8 +17,8 @@ namespace engine
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
         , input(*inputSource)
-        , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , render(*renderer)
+        , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
         , gameLoop(
               sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
