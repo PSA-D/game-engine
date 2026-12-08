@@ -67,17 +67,6 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
-        src/subsystems/assets/AssetCache.h
-        src/subsystems/assets/AssetManager.h
-        src/subsystems/assets/AnimationClip.h
-        src/subsystems/assets/AudioClipProxy.h
-        src/subsystems/assets/SpriteSheet.h
-        src/subsystems/assets/TextureProxy.h
-        src/subsystems/assets/AssetManager.cpp
-        src/subsystems/assets/AnimationClip.cpp
-        src/subsystems/assets/AudioClipProxy.cpp
-        src/subsystems/assets/SpriteSheet.cpp
-        src/subsystems/assets/TextureProxy.cpp
         src/runtime/Animator.cpp
 
         # Platform
@@ -119,6 +108,19 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
 
+        # Subsystems: assets
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
         src/subsystems/persistence/ISaveStrategy.h
@@ -132,7 +134,6 @@ add_library(engine STATIC
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
-        src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
