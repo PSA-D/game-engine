@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace engine
 {
     enum class PlaybackState : uint8_t
