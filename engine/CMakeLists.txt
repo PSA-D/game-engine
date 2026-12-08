@@ -10,6 +10,7 @@ add_library(engine STATIC
         include/core/EngineConfig.h
         include/facades/Time.h
         include/facades/Assets.h
+        include/facades/InputFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -24,6 +25,7 @@ add_library(engine STATIC
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
+        include/runtime/LoadingScene.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -48,8 +50,11 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/Persistence.cpp
-        src/core/Persistence.h
+        src/core/facades/PersistenceFacade.cpp
+
+        # Facades
+        src/core/facades/InputFacade.cpp
+        src/core/facades/InputFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -73,6 +78,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
+       
 
         # Platform
         src/platform/Events.h
@@ -95,6 +101,8 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
         src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -117,7 +125,6 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
-
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
@@ -145,7 +152,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        include/runtime/LoadingScene.h
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine

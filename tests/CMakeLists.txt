@@ -14,12 +14,6 @@ add_executable(EngineTests
         core/TimeTest.cpp
         platform/HeadlessPlatformTest.cpp
         test_game_object.cpp
-        persistence/JsonSaveStrategyIntegrationTest.cpp
-        persistence/JsonSaveStrategyTest.cpp
-        persistence/PersistenceTestData.h
-        persistence/PersistenceSubsystemTest.cpp
-        persistence/PersistenceFacadeTest.cpp
-        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -89,23 +83,31 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
-add_executable(InputTests
+add_executable(SubsystemTests
         input/InputHandlerTests.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
-target_link_libraries(InputTests PRIVATE
+target_link_libraries(SubsystemTests PRIVATE
         engine
         project_sanitizers
         project_warnings
         Catch2::Catch2WithMain
 )
 
-target_include_directories(InputTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
-add_test(NAME InputTests COMMAND InputTests)
+add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
 add_executable(IntegrationTests
-        integration/InputSubsystemTests.cpp
+        integration/input/InputSubsystemTests.cpp
+        integration/input/InputFacadeTests.cpp
+        integration/input/SDL3InputTests.cpp
         persistence/PersistenceSubsystemIntegrationTest.cpp
 )
 
