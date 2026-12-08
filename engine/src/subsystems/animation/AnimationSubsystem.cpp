@@ -6,7 +6,7 @@
 namespace engine::subsystems
 {
     AnimationSubsystem::AnimationSubsystem(assets::AssetManager& assetManager)
-        : assets(assetManager)
+        : assets(&assetManager)
     {
     }
 
