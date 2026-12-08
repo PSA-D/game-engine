@@ -114,7 +114,7 @@ namespace engine::test
     class TestAudioBackend final : public platform::IAudioBackend
     {
     public:
-        [[nodiscard]] std::unique_ptr<platform::IAudioClip> loadClip(const std::filesystem::path&) override
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
         {
             ++loadedClips;
             return std::make_unique<TestAudioClip>();
