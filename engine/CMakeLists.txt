@@ -171,6 +171,8 @@ add_library(engine STATIC
         src/subsystems/physics/PhysicsSubsystem.cpp
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/physics/PhysicsTypes.h
+        src/subsystems/physics/ShapeConversion.cpp
+        src/subsystems/physics/ShapeConversion.h
 )
 
 target_include_directories(engine

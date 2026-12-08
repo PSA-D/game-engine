@@ -129,6 +129,7 @@ add_executable(PhysicsTests
         physics/FixedTimestepTest.cpp
         physics/NullPhysicsWorldTest.cpp
         physics/PhysicsSubsystemTest.cpp
+        physics/ShapeConversionTest.cpp
         physics/SpyPhysicsWorld.h
 )
 

@@ -49,7 +49,8 @@ namespace engine::subsystems
         bool fixedRotation{false};
     };
 
-    // Box: size / Circle: radius / Polygon: vertices
+    // Box: size (hele breedte/hoogte; de backend rekent zelf om naar half-extents) / Circle: radius /
+    // Polygon: vertices (convex, 3..8). density wordt door PhysicsSubsystem uit de Rigidbody-massa berekend.
     struct ShapeDesc
     {
         static constexpr std::uint32_t allLayers{std::numeric_limits<std::uint32_t>::max()};
