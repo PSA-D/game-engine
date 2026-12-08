@@ -1,16 +1,142 @@
 #pragma once
 
-namespace engine
-{
-    class Scene;
-} // namespace engine
+#include "runtime/GameObject.h"
+#include "runtime/Scene.h"
+#include "runtime/Transform.h"
+#include "subsystems/animation/ITween.h"
+#include "subsystems/animation/Tween.h"
+#include "subsystems/animation/TweenHandle.h"
+#include "subsystems/animation/TweenSlot.h"
+#include "subsystems/assets/AssetManager.h"
+#include "utils/Easing.h"
+#include "utils/Vector2.h"
+
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace engine::subsystems
 {
-    // Leeg tot de animation-US. Nog geen diagram; zelfde vorm als de andere subsystemen.
     class AnimationSubsystem
     {
     public:
-        void update(float /*deltaTime*/, Scene& /*scene*/) {}
+        AnimationSubsystem() = default;
+        explicit AnimationSubsystem(assets::AssetManager& assetManager);
+
+        void update(float deltaTime, Scene& scene);
+
+        [[nodiscard]]
+        TweenHandle addTween(std::unique_ptr<ITween> tween);
+
+        void removeTween(TweenHandle handle);
+
+        void removeTweensOf(const engine::GameObject& target);
+
+    private:
+        void updateAnimators(Scene& scene, float deltaTime);
+        void updateTweens(float deltaTime);
+
+        [[nodiscard]]
+        TweenSlot* resolve(TweenHandle handle);
+
+        assets::AssetManager* assets{nullptr};
+
+        std::vector<TweenSlot> tweens;
     };
+
+    inline TweenHandle tweenLocalPosition(AnimationSubsystem& animations,
+                                          engine::GameObject& target,
+                                          const Vector2& startPosition,
+                                          const Vector2& endPosition,
+                                          float duration,
+                                          Easing easing = Easing::Linear,
+                                          std::function<void()> onComplete = {})
+    {
+        auto tween = std::make_unique<Tween<Vector2>>(
+            startPosition,
+            endPosition,
+            &target,
+            duration,
+            easing,
+            [&target](const Vector2& pos) { target.getTransform().setLocalPosition(pos); },
+            std::move(onComplete));
+
+        return animations.addTween(std::move(tween));
+    }
+
+    inline TweenHandle tweenLocalPositionTo(AnimationSubsystem& animations,
+                                            engine::GameObject& target,
+                                            const Vector2& endPosition,
+                                            float duration,
+                                            Easing easing = Easing::Linear,
+                                            std::function<void()> onComplete = {})
+    {
+        const Vector2 startPosition = target.getTransform().getLocalPosition();
+        return tweenLocalPosition(
+            animations, target, startPosition, endPosition, duration, easing, std::move(onComplete));
+    }
+
+    inline TweenHandle tweenLocalRotation(AnimationSubsystem& animations,
+                                          engine::GameObject& target,
+                                          float startRotationRadians,
+                                          float endRotationRadians,
+                                          float duration,
+                                          Easing easing = Easing::Linear,
+                                          std::function<void()> onComplete = {})
+    {
+        auto tween = std::make_unique<Tween<float>>(
+            startRotationRadians,
+            endRotationRadians,
+            &target,
+            duration,
+            easing,
+            [&target](const float& rot) { target.getTransform().setLocalRotation(rot); },
+            std::move(onComplete));
+
+        return animations.addTween(std::move(tween));
+    }
+
+    inline TweenHandle tweenLocalRotationTo(AnimationSubsystem& animations,
+                                            engine::GameObject& target,
+                                            float endRotationRadians,
+                                            float duration,
+                                            Easing easing = Easing::Linear,
+                                            std::function<void()> onComplete = {})
+    {
+        const float startRotation = target.getTransform().getLocalRotation();
+        return tweenLocalRotation(
+            animations, target, startRotation, endRotationRadians, duration, easing, std::move(onComplete));
+    }
+
+    inline TweenHandle tweenLocalScale(AnimationSubsystem& animations,
+                                       engine::GameObject& target,
+                                       const Vector2& startScale,
+                                       const Vector2& endScale,
+                                       float duration,
+                                       Easing easing = Easing::Linear,
+                                       std::function<void()> onComplete = {})
+    {
+        auto tween = std::make_unique<Tween<Vector2>>(
+            startScale,
+            endScale,
+            &target,
+            duration,
+            easing,
+            [&target](const Vector2& scale) { target.getTransform().setLocalScale(scale); },
+            std::move(onComplete));
+
+        return animations.addTween(std::move(tween));
+    }
+
+    inline TweenHandle tweenLocalScaleTo(AnimationSubsystem& animations,
+                                         engine::GameObject& target,
+                                         const Vector2& endScale,
+                                         float duration,
+                                         Easing easing = Easing::Linear,
+                                         std::function<void()> onComplete = {})
+    {
+        const Vector2 startScale = target.getTransform().getLocalScale();
+        return tweenLocalScale(animations, target, startScale, endScale, duration, easing, std::move(onComplete));
+    }
 } // namespace engine::subsystems

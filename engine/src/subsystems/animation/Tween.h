@@ -1,5 +1,6 @@
 #pragma once
 
+#include "runtime/GameObject.h"
 #include "subsystems/animation/ITween.h"
 #include "utils/Easing.h"
 #include "utils/Interpolator.h"
@@ -16,11 +17,11 @@ namespace engine::subsystems
     public:
         Tween(T startValue,
               T endValue,
-              engine::GameObject* target,
+              const engine::GameObject* target,
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
-              std::function<void(const T&)> onComplete = {});
+              std::function<void()> onComplete = {});
 
         void update(float deltaTime) override;
 
@@ -39,21 +40,19 @@ namespace engine::subsystems
         Easing easing;
 
         std::function<void(const T&)> onUpdate;
-        std::function<void(const T&)> onComplete;
+        std::function<void()> onComplete;
+
         bool finished{false};
     };
-} // namespace engine::subsystems
 
-namespace engine::subsystems
-{
     template <typename T>
     Tween<T>::Tween(T startValue,
                     T endValue,
-                    engine::GameObject* target,
+                    const engine::GameObject* target,
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
-                    std::function<void(const T&)> onComplete)
+                    std::function<void()> onComplete)
         : startValue(std::move(startValue))
         , endValue(std::move(endValue))
         , target(target)
@@ -74,10 +73,8 @@ namespace engine::subsystems
 
         elapsedTime += deltaTime;
 
-        const float progress = duration <= 0.0F ? 1.0F : std::min(elapsedTime / duration, 1.0F);
-
+        const float progress = duration <= 0.0F ? 1.0F : std::clamp(elapsedTime / duration, 0.0F, 1.0F);
         const float eased = Interpolator::ease(easing, progress);
-
         const T value = Interpolator::lerp(startValue, endValue, eased);
 
         if (onUpdate)
@@ -87,10 +84,14 @@ namespace engine::subsystems
 
         if (progress >= 1.0F)
         {
+            if (onUpdate)
+            {
+                onUpdate(endValue);
+            }
             finished = true;
             if (onComplete)
             {
-                onComplete(endValue);
+                onComplete();
             }
         }
     }

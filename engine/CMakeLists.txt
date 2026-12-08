@@ -47,11 +47,12 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/facades/PersistenceFacade.cpp
 
         # Facades
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -116,6 +117,13 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
 
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
         src/subsystems/persistence/ISaveStrategy.h
@@ -149,8 +157,6 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine
