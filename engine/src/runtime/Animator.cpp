@@ -2,12 +2,45 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace engine
 {
+    Animator::Animator(GameObject& owner)
+        : Component(owner)
+    {
+    }
+
+    void Animator::addClip(std::string name, AnimationClipHandle clip)
+    {
+        if (name.empty() || !clip.isValid())
+            throw std::invalid_argument("Animation clip needs a name and a valid handle");
+
+        clips[std::move(name)] = clip;
+    }
+    void Animator::removeClip(const std::string& name)
+    {
+        const auto found = clips.find(name);
+        if (found == clips.end())
+            return;
+
+        if (found->second == currentClip)
+        {
+            currentName.clear();
+            currentClip = {};
+            playbackState = PlaybackState::Stopped;
+            elapsedTime = 0.0f;
+        }
+        clips.erase(found);
+    }
+    bool Animator::hasClip(const std::string& name) const
+    {
+        return clips.contains(name);
+    }
+
     void Animator::update(float dt)
     {
-        if (dt < 0.0f)
+        if (!std::isfinite(dt) || dt < 0.0f)
             return;
 
         if (playbackState == PlaybackState::Playing)
@@ -16,19 +49,27 @@ namespace engine
         }
     }
 
-    void Animator::play(AnimationClipHandle clip)
+    void Animator::play(const std::string& name)
     {
+        const auto found = clips.find(name);
+        if (found == clips.end())
+            throw std::invalid_argument("Animation clip " + name + " not found");
+
+        const AnimationClipHandle clip = found->second;
         if (clip != currentClip || playbackState == PlaybackState::Stopped || playbackState == PlaybackState::Finished)
         {
             currentClip = clip;
-            elapsedTime = 0.0F;
+            elapsedTime = 0.0f;
         }
+
+        currentName = name;
         playbackState = PlaybackState::Playing;
     }
 
     void Animator::pause()
     {
-        playbackState = PlaybackState::Paused;
+        if (playbackState == PlaybackState::Playing)
+            playbackState = PlaybackState::Paused;
     }
     void Animator::resume()
     {
@@ -39,7 +80,8 @@ namespace engine
     }
     void Animator::finish()
     {
-        playbackState = PlaybackState::Finished;
+        if (playbackState == PlaybackState::Playing)
+            playbackState = PlaybackState::Finished;
     }
 
     void Animator::stop()
@@ -50,9 +92,9 @@ namespace engine
 
     void Animator::setPlaybackSpeed(float speed)
     {
-        if (!std::isfinite(speed) || speed <= 0.0F)
+        if (!std::isfinite(speed) || speed <= 0.0f)
         {
-            throw std::invalid_argument("Playback speed must be finite and non-negative");
+            throw std::invalid_argument("Playback speed must be finite and positive");
         }
         playbackSpeed = speed;
     }
@@ -64,6 +106,10 @@ namespace engine
     AnimationClipHandle Animator::getCurrentClip() const
     {
         return currentClip;
+    }
+    const std::string& Animator::getCurrentClipName() const
+    {
+        return currentName;
     }
     float Animator::getElapsedTime() const
     {
