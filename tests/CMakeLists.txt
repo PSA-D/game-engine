@@ -95,6 +95,7 @@ add_executable(SubsystemTests
         subsystems/Audio/MusicInstanceTests.cpp
         subsystems/Audio/ActiveSfxTests.cpp
         subsystems/Audio/AudioSubsystemTest.cpp
+        subsystems/Audio/AudioSubsystemMusicTests.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE
