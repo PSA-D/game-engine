@@ -14,10 +14,11 @@ namespace
         return value;
     }
 
-    // Voor bounciness: tussen 0 en 1 (NaN valt af, want elke vergelijking met NaN is false).
+    // Voor bounciness: tussen 0 en 1. NaN eerst apart afvangen: elke vergelijking met NaN is false,
+    // dus "value < 0 || value > 1" alleen zou NaN doorlaten.
     float requireBetweenZeroAndOne(float value, const char* what)
     {
-        if (value < 0.0F || value > 1.0F)
+        if (std::isnan(value) || value < 0.0F || value > 1.0F)
             throw std::invalid_argument(std::string(what) + " moet tussen 0 en 1 liggen");
         return value;
     }
