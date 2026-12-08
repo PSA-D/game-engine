@@ -24,19 +24,22 @@ namespace engine::subsystems::assets
 
     Rect SpriteSheet::getFrameRect(std::size_t frameIndex) const
     {
-        const std::size_t column = frameIndex % static_cast<std::size_t>(columns);
-        const std::size_t row = frameIndex / static_cast<std::size_t>(columns);
+        const std::size_t column = frameIndex % columns;
+        const std::size_t row = frameIndex / columns;
+
         const float x = static_cast<float>(column) * frameSize.x;
         const float y = static_cast<float>(row) * frameSize.y;
+
         if (!std::isfinite(x) || !std::isfinite(y) || x > static_cast<float>(std::numeric_limits<int>::max()) ||
             y > static_cast<float>(std::numeric_limits<int>::max()))
         {
             throw std::out_of_range("SpriteSheet frame index is too large");
         }
+
         return {{x, y}, frameSize};
     }
 
-    TextureHandle SpriteSheet::getTexture() const noexcept
+    TextureHandle SpriteSheet::getTextureHandle() const noexcept
     {
         return texture;
     }

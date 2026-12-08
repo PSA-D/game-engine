@@ -68,7 +68,7 @@ namespace engine::subsystems::assets
 
     TextureHandle AnimationClip::getTexture() const noexcept
     {
-        return spriteSheet.getTexture();
+        return spriteSheet.getTextureHandle();
     }
 
     float AnimationClip::getDuration() const noexcept
