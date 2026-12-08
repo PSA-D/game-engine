@@ -21,29 +21,31 @@ namespace engine::subsystems
     class AnimationSubsystem
     {
     public:
-        AnimationSubsystem() = default;
         explicit AnimationSubsystem(assets::AssetManager& assetManager);
 
-        void update(float deltaTime, Scene& scene);
+        void update(float deltaTime, const Scene& scene);
 
         [[nodiscard]]
         TweenHandle addTween(std::unique_ptr<ITween> tween);
 
         void removeTween(TweenHandle handle);
 
-        void removeTweensOf(const engine::GameObject& target);
+        // Als een GameObject destroyed wordt, MOET dit aangeroepen worden! Anders komen er exceptions.
+        void removeTweensOf(const GameObject& target);
 
     private:
-        void updateAnimators(Scene& scene, float deltaTime);
+        void updateAnimators(const Scene& scene, float deltaTime) const;
         void updateTweens(float deltaTime);
 
         [[nodiscard]]
         TweenSlot* resolve(TweenHandle handle);
 
-        assets::AssetManager* assets{nullptr};
+        assets::AssetManager& assets;
 
         std::vector<TweenSlot> tweens;
     };
+
+    // -- Tween methods --
 
     inline TweenHandle tweenLocalPosition(AnimationSubsystem& animations,
                                           engine::GameObject& target,
