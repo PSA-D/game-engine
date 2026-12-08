@@ -1,16 +1,19 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 
-#include <cstddef>
+#include "runtime/Animator.h"
+#include "subsystems/assets/AnimationClip.h"
+
+#include <cstdint>
 #include <utility>
 
 namespace engine::subsystems
 {
     AnimationSubsystem::AnimationSubsystem(assets::AssetManager& assetManager)
-        : assets(&assetManager)
+        : assets(assetManager)
     {
     }
 
-    void AnimationSubsystem::update(float deltaTime, Scene& scene)
+    void AnimationSubsystem::update(float deltaTime, const Scene& scene)
     {
         updateAnimators(scene, deltaTime);
         updateTweens(deltaTime);
@@ -57,7 +60,7 @@ namespace engine::subsystems
         slot->tween.reset();
     }
 
-    void AnimationSubsystem::removeTweensOf(const engine::GameObject& target)
+    void AnimationSubsystem::removeTweensOf(const GameObject& target)
     {
         for (auto& slot : tweens)
         {
@@ -73,30 +76,31 @@ namespace engine::subsystems
         }
     }
 
-    void AnimationSubsystem::updateAnimators(Scene& scene, float deltaTime)
+    void AnimationSubsystem::updateAnimators(const Scene& scene, float deltaTime) const
     {
-        (void)scene;
-        (void)deltaTime;
+        for (GameObject* gameObject : scene.collectActiveGameObjects())
+        {
+            auto* animator = gameObject->getComponent<Animator>();
+            if (animator == nullptr || animator->getPlaybackState() != PlaybackState::Playing)
+            {
+                continue;
+            }
 
-        /*
-         * Animator support komt later.
-         * Verwachte implementatie:
-         *
-         * for (GameObject* gameObject : scene.collectActiveGameObjects())
-         * {
-         *     if (auto* animator =
-         *         gameObject->getComponent<Animator>())
-         *     {
-         *         animator->update(deltaTime, assets);
-         *     }
-         * }
-         */
+            const assets::AnimationClip& clip = assets.getAnimationClip(animator->getCurrentClip());
+            animator->update(deltaTime);
+
+            if (clip.isFinished(animator->getElapsedTime()))
+            {
+                animator->finish();
+            }
+        }
     }
 
     void AnimationSubsystem::updateTweens(float deltaTime)
     {
-        for (auto& slot : tweens)
+        for (std::size_t i = 0; i < tweens.size(); ++i)
         {
+            auto& slot = tweens.at(i);
             if (!slot.tween)
             {
                 continue;

@@ -115,9 +115,10 @@ namespace engine
         // Aan te roepen aan het eind van een frame.
         void processPendingDestruction() const;
 
+        [[nodiscard]] std::vector<GameObject*> collectActiveGameObjects() const;
+
     private:
         [[nodiscard]] Region* getActiveRegion() const;
-        [[nodiscard]] std::vector<GameObject*> collectActiveGameObjects() const;
         void buildAndActivate(const std::string& levelName);
 
         std::uint64_t id;
