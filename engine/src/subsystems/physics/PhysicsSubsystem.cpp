@@ -79,7 +79,7 @@ namespace engine::subsystems
                 const Vector2 oldVelocity = world->getBodyState(found->second.handle).linearVelocity;
                 destroyEntry(found->second);
                 found->second = createBodyFor(*gameObject, std::move(wanted));
-                world->setVelocity(found->second.handle, oldVelocity);   // B5: snelheid overnemen
+                world->setVelocity(found->second.handle, oldVelocity); // B5: snelheid overnemen
             }
 
             BodyEntry& entry = found->second;
@@ -90,17 +90,19 @@ namespace engine::subsystems
             const bool enabled = entry.rigidbody == nullptr || entry.rigidbody->isEnabled();
             if (enabled != entry.rigidbodyEnabled)
             {
-                world->setBodyEnabled(entry.handle, enabled);   // B6
+                world->setBodyEnabled(entry.handle, enabled); // B6
                 entry.rigidbodyEnabled = enabled;
             }
         }
 
-        std::erase_if(bodyByObject, [this](auto& item) {
-            if (item.second.seen)
-                return false;
-            destroyEntry(item.second);
-            return true;
-        });
+        std::erase_if(bodyByObject,
+                      [this](auto& item)
+                      {
+                          if (item.second.seen)
+                              return false;
+                          destroyEntry(item.second);
+                          return true;
+                      });
     }
 
     void PhysicsSubsystem::pushToWorld()
@@ -159,7 +161,7 @@ namespace engine::subsystems
             const ShapeEntry* shapeB = findShape(event.shapeB);
             if (shapeA == nullptr || shapeB == nullptr)
                 continue;
-            
+
             notify(*shapeA, *shapeB, event);
             notify(*shapeB, *shapeA, event);
         }

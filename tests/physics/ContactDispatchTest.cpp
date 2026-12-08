@@ -1,8 +1,6 @@
 // Laag: UNIT. PhysicsSubsystem::dispatchContacts (stap 10): contact-events uit de world
 // worden callbacks op de BehaviourScripts van beide objecten.
 
-#include "subsystems/physics/PhysicsSubsystem.h"
-
 #include "PhysicsTestScene.h"
 #include "SpyPhysicsWorld.h"
 #include "runtime/BehaviourScript.h"
@@ -10,6 +8,7 @@
 #include "runtime/CircleCollider.h"
 #include "runtime/Collision.h"
 #include "runtime/Rigidbody.h"
+#include "subsystems/physics/PhysicsSubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>

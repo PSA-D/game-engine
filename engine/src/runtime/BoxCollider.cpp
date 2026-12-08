@@ -12,7 +12,7 @@ namespace
             throw std::invalid_argument("BoxCollider::size: breedte en hoogte moeten groter dan 0 zijn");
         return size;
     }
-}
+} // namespace
 
 namespace engine
 {

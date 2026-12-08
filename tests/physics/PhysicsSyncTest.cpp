@@ -1,14 +1,13 @@
 // Laag: UNIT. PhysicsSubsystem met een SpyPhysicsWorld:
 // syncBodies (stap 7), pushToWorld (stap 8) en writeBackTransforms (stap 9).
 
-#include "subsystems/physics/PhysicsSubsystem.h"
-
 #include "PhysicsTestScene.h"
 #include "SpyPhysicsWorld.h"
 #include "runtime/BoxCollider.h"
 #include "runtime/CircleCollider.h"
 #include "runtime/Region.h"
 #include "runtime/Rigidbody.h"
+#include "subsystems/physics/PhysicsSubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>

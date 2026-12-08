@@ -24,30 +24,30 @@ namespace engine::subsystems::test
         {
             struct Body
             {
-                BodyDesc desc;                      // waarmee de body gemaakt is
-                BodyState state;                    // wat getBodyState teruggeeft; de test mag dit aanpassen
-                bool alive{true};                   // false na destroyBody
-                bool enabled{true};                 // laatste setBodyEnabled
+                BodyDesc desc;                       // waarmee de body gemaakt is
+                BodyState state;                     // wat getBodyState teruggeeft; de test mag dit aanpassen
+                bool alive{true};                    // false na destroyBody
+                bool enabled{true};                  // laatste setBodyEnabled
                 std::vector<std::uint32_t> shapeIds; // in volgorde van addShape
-                Vector2 totalForce{};               // som van alle applyForce
-                Vector2 totalImpulse{};             // som van alle applyImpulse
-                int transformSets{0};               // aantal setBodyTransform
-                int velocitySets{0};                // aantal setVelocity
+                Vector2 totalForce{};                // som van alle applyForce
+                Vector2 totalImpulse{};              // som van alle applyImpulse
+                int transformSets{0};                // aantal setBodyTransform
+                int velocitySets{0};                 // aantal setVelocity
             };
 
             struct Shape
             {
                 std::uint32_t bodyId{BodyHandle::invalidId};
                 ShapeDesc desc;
-                bool removed{false};                // true na removeShape of destroyBody van de body
+                bool removed{false}; // true na removeShape of destroyBody van de body
             };
 
             int stepCount{0};
             std::vector<float> stepDeltaTimes;
             Vector2 gravity{};
 
-            std::vector<Body> bodies;               // index = BodyHandle.id
-            std::vector<Shape> shapes;              // index = ShapeHandle.id
+            std::vector<Body> bodies;  // index = BodyHandle.id
+            std::vector<Shape> shapes; // index = ShapeHandle.id
             std::vector<ContactEvent> contactsToReport;
 
             // Hoeveel bodies er nog bestaan.

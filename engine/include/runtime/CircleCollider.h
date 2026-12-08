@@ -11,7 +11,8 @@ namespace engine
         explicit CircleCollider(GameObject& owner, float radius = 0.5F);
         [[nodiscard]] float getRadius() const noexcept;
         void setRadius(float newRadius);
+
     private:
         float radius;
     };
-}
+} // namespace engine

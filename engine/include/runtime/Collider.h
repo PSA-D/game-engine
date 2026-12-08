@@ -17,11 +17,11 @@ namespace engine
         [[nodiscard]] bool isTrigger() const noexcept;
         void setTrigger(bool trigger) noexcept;
         [[nodiscard]] float getFriction() const noexcept;
-        void setFriction(float newFriction);              // >= 0
+        void setFriction(float newFriction); // >= 0
         [[nodiscard]] float getBounciness() const noexcept;
-        void setBounciness(float newBounciness);          // 0..1
+        void setBounciness(float newBounciness); // 0..1
         [[nodiscard]] std::uint8_t getLayer() const noexcept;
-        void setLayer(std::uint8_t newLayer);             // 0..maxLayer (bit in collidesWith)
+        void setLayer(std::uint8_t newLayer); // 0..maxLayer (bit in collidesWith)
         [[nodiscard]] std::uint32_t getCollidesWith() const noexcept;
         void setCollidesWith(std::uint32_t mask) noexcept;
         [[nodiscard]] const Vector2& getOffset() const noexcept;
@@ -30,7 +30,10 @@ namespace engine
 
     protected:
         explicit Collider(GameObject& owner) noexcept;
-        void touch() noexcept { ++revision; }
+        void touch() noexcept
+        {
+            ++revision;
+        }
 
     private:
         bool trigger{false};

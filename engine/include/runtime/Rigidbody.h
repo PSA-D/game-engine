@@ -48,7 +48,10 @@ namespace engine
         [[nodiscard]] std::uint32_t getRevision() const noexcept;
 
     private:
-        void touch() noexcept { ++revision; }
+        void touch() noexcept
+        {
+            ++revision;
+        }
 
         BodyType bodyType;
         float mass{1.0F};

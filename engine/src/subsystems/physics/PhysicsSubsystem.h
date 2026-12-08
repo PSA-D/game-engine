@@ -50,7 +50,7 @@ namespace engine::subsystems
             Signature signature;
             std::vector<ShapeHandle> shapes;
             GameObject* gameObject{nullptr}; // alleen geldig tijdens update()
-            Rigidbody* rigidbody{nullptr}; // alleen geldig tijdens update()
+            Rigidbody* rigidbody{nullptr};   // alleen geldig tijdens update()
             bool rigidbodyEnabled{true};
             Vector2 lastPosition{};
             float lastRotation{0.0F};

@@ -1,8 +1,9 @@
 // Laag: UNIT. Collider-basis en de drie vormen: standaardwaarden, controles en revision.
 
+#include "runtime/Collider.h"
+
 #include "runtime/BoxCollider.h"
 #include "runtime/CircleCollider.h"
-#include "runtime/Collider.h"
 #include "runtime/GameObject.h"
 #include "runtime/PolygonCollider.h"
 #include "runtime/Region.h"

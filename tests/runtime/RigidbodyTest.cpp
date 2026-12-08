@@ -86,7 +86,7 @@ TEST_CASE("Rigidbody keurt ongeldige instellingen af", "[unit][runtime][physics]
         CHECK_THROWS_AS(rigidbody.setMass(notANumber), std::invalid_argument);
         CHECK_THROWS_AS(rigidbody.setMass(infinite), std::invalid_argument);
 
-        CHECK(rigidbody.getMass() == 1.0F); // oude waarde blijft staan
+        CHECK(rigidbody.getMass() == 1.0F);  // oude waarde blijft staan
         CHECK(rigidbody.getRevision() == 0); // niets veranderd, dus geen nieuwe revision
     }
 

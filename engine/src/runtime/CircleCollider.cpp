@@ -12,7 +12,7 @@ namespace
             throw std::invalid_argument("CircleCollider::radius: radius moet groter dan 0 zijn");
         return radius;
     }
-}
+} // namespace
 
 namespace engine
 {
