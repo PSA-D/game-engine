@@ -11,6 +11,7 @@
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
 #include "subsystems/animation/AnimationSubsystem.h"
+#include "subsystems/assets/AssetManager.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
 #include "subsystems/editor/LevelEditor.h"
@@ -38,7 +39,6 @@ namespace engine
         auto operator=(EngineImpl&&) -> EngineImpl& = delete;
 
         void run();
-        [[nodiscard]] std::unique_ptr<platform::ITexture> createTexture(const ImageData& data);
         [[nodiscard]] SceneManager& getSceneManager() noexcept;
 
     private:
@@ -55,11 +55,10 @@ namespace engine
         std::unique_ptr<platform::IRenderer> renderer;
         std::unique_ptr<platform::IInputSource> inputSource;
 
-        // audioBackend, paths komen hier
         std::unique_ptr<platform::IPlatformPaths> paths;
+        std::unique_ptr<subsystems::assets::AssetManager> assetManager;
 
         // 2. Subsystemen, in de volgorde van het KD
-        // assets komt hier
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;

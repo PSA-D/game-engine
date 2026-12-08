@@ -1,8 +1,10 @@
 #pragma once
 
+#include "platform/ImageData.h"
 #include "runtime/AssetHandles.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace engine::platform
@@ -17,6 +19,7 @@ namespace engine::subsystems::assets
     {
     public:
         TextureProxy(std::string path, platform::IRenderer& renderer);
+        TextureProxy(ImageData image, platform::IRenderer& renderer);
         ~TextureProxy();
 
         void load() const;
@@ -29,6 +32,7 @@ namespace engine::subsystems::assets
     private:
         std::string path;
         platform::IRenderer& renderer;
+        mutable std::optional<ImageData> image;
         mutable std::unique_ptr<platform::ITexture> real;
     };
 } // namespace engine::subsystems::assets

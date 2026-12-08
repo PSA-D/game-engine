@@ -1,7 +1,9 @@
 #include "systems/RenderSystem.h"
 
 #include "components/SpriteRenderer.h"
-#include "core/GameObject.h"
+#include "core/facades/AssetsFacadeBinding.h"
+#include "platform/DrawParams.h"
+#include "runtime/GameObject.h"
 
 namespace engine
 {
@@ -23,7 +25,16 @@ namespace engine
             SpriteRenderer* sprite = gameObject->getComponent<SpriteRenderer>();
             if (sprite != nullptr && sprite->isEnabled())
             {
-                renderer.drawTexture(sprite->getTexture(), sprite->getDrawParams());
+                const SpriteDrawParams& spriteParams = sprite->getDrawParams();
+                DrawParams params;
+                params.destRect = spriteParams.destRect;
+                params.sourceRect = spriteParams.sourceRect;
+                params.rotation = spriteParams.rotation;
+                params.flipX = spriteParams.flipX;
+                params.flipY = spriteParams.flipY;
+                params.pivot = spriteParams.pivot;
+                params.tint = spriteParams.tint;
+                renderer.drawTexture(getTextureForRendering(sprite->getTextureHandle()), params);
             }
         }
         renderer.present();

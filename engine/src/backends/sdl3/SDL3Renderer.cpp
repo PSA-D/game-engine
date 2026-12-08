@@ -121,7 +121,8 @@ namespace engine::backends
             throw std::invalid_argument("SDL3Renderer requires an SDL3 texture");
         }
 
-        const SDL_FRect destination{params.position.x, params.position.y, params.size.x, params.size.y};
+        const SDL_FRect destination{
+            params.destRect.position.x, params.destRect.position.y, params.destRect.size.x, params.destRect.size.y};
         const SDL_FRect* source = nullptr;
         SDL_FRect sourceRect;
         if (params.sourceRect.size.x > 0.0F && params.sourceRect.size.y > 0.0F)
@@ -139,13 +140,23 @@ namespace engine::backends
         }
         constexpr double radiansToDegrees = 180.0 / 3.14159265358979323846;
         const double rotation = static_cast<double>(params.rotation) * radiansToDegrees;
-        if (!SDL_RenderTextureRotated(rendererState->renderer,
-                                      sdlTexture->getNativeTexture(),
-                                      source,
-                                      &destination,
-                                      rotation,
-                                      nullptr,
-                                      SDL_FLIP_NONE))
+        const SDL_FPoint center{destination.w * params.pivot.x, destination.h * params.pivot.y};
+        SDL_FlipMode flip = SDL_FLIP_NONE;
+        if (params.flipX && params.flipY)
+        {
+            flip = SDL_FLIP_HORIZONTAL_AND_VERTICAL;
+        }
+        else if (params.flipX)
+        {
+            flip = SDL_FLIP_HORIZONTAL;
+        }
+        else if (params.flipY)
+        {
+            flip = SDL_FLIP_VERTICAL;
+        }
+
+        if (!SDL_RenderTextureRotated(
+                rendererState->renderer, sdlTexture->getNativeTexture(), source, &destination, rotation, &center, flip))
         {
             throw std::runtime_error(SDL_GetError());
         }
@@ -194,11 +205,8 @@ namespace engine::backends
             throw std::invalid_argument("Texture pixel data must contain RGBA pixels for every image pixel");
         }
 
-        SDLTextureHandle nativeTexture{SDL_CreateTexture(rendererState->renderer,
-                                                         SDL_PIXELFORMAT_RGBA32,
-                                                         SDL_TEXTUREACCESS_STATIC,
-                                                         data.width,
-                                                         data.height)};
+        SDLTextureHandle nativeTexture{SDL_CreateTexture(
+            rendererState->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, data.width, data.height)};
         if (nativeTexture == nullptr)
         {
             throw std::runtime_error(SDL_GetError());

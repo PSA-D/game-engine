@@ -1,9 +1,11 @@
 #pragma once
 
+#include "assets/TextureData.h"
 #include "runtime/AssetHandles.h"
 #include "subsystems/assets/AssetCache.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <string>
@@ -29,6 +31,7 @@ namespace engine::subsystems::assets
         AssetManager(platform::IRenderer& renderer,
                      platform::IAudioBackend& audioBackend,
                      const platform::IPlatformPaths& paths);
+        AssetManager(platform::IRenderer& renderer, const platform::IPlatformPaths& paths);
         ~AssetManager();
         AssetManager(const AssetManager&) = delete;
         auto operator=(const AssetManager&) -> AssetManager& = delete;
@@ -36,6 +39,7 @@ namespace engine::subsystems::assets
         auto operator=(AssetManager&&) -> AssetManager& = delete;
 
         [[nodiscard]] TextureHandle loadTexture(const std::string& path);
+        [[nodiscard]] TextureHandle createTexture(TextureData data);
         [[nodiscard]] AudioClipHandle loadAudioClip(const std::string& path);
         [[nodiscard]] AnimationClipHandle loadAnimationClip(const std::string& path);
 
@@ -60,10 +64,11 @@ namespace engine::subsystems::assets
         [[nodiscard]] std::filesystem::path resolvePath(const std::string& path, std::string& cacheKey) const;
 
         platform::IRenderer& renderer;
-        platform::IAudioBackend& audioBackend;
+        platform::IAudioBackend* audioBackend;
         const platform::IPlatformPaths& paths;
         AssetCache<TextureProxy> textures;
         AssetCache<AudioClipProxy> audioClips;
         AssetCache<AnimationClip> animationClips;
+        std::uint64_t nextMemoryTextureId{0};
     };
 } // namespace engine::subsystems::assets

@@ -1,11 +1,22 @@
 #include "subsystems/assets/AssetManager.h"
 
 #include "AssetTestSupport.h"
+#include "components/Camera.h"
+#include "components/SpriteRenderer.h"
+#include "core/Engine.h"
+#include "core/EngineConfig.h"
+#include "core/facades/AssetsFacadeBinding.h"
+#include "facades/AssetsFacade.h"
+#include "runtime/Level.h"
+#include "runtime/Region.h"
+#include "runtime/Scene.h"
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AudioClipProxy.h"
 #include "subsystems/assets/TextureProxy.h"
+#include "subsystems/render/RenderSubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -103,6 +114,94 @@ namespace engine::subsystems::assets
         manager.unload(handle);
         CHECK_FALSE(proxy.isLoaded());
         CHECK(manager.isAlive(handle));
+    }
+
+    TEST_CASE("AssetManager creates in-memory textures lazily and validates their pixels", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::TestRenderer renderer;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, audioBackend, paths};
+
+        const auto first = manager.createTexture(TextureData{1, 1, {255, 0, 0, 255}});
+        const auto second = manager.createTexture(TextureData{1, 1, {0, 255, 0, 255}});
+
+        CHECK(first != second);
+        CHECK_FALSE(manager.getTexture(first).isLoaded());
+        CHECK(manager.getTexture(first).getWidth() == 1);
+        CHECK(manager.getTexture(first).isLoaded());
+        CHECK(renderer.createdTextures == 1);
+        manager.unload(first);
+        CHECK_FALSE(manager.getTexture(first).isLoaded());
+        CHECK(manager.getTexture(first).getWidth() == 1);
+        CHECK(renderer.createdTextures == 2);
+        CHECK_THROWS_AS(manager.createTexture(TextureData{1, 1, {255, 255, 255}}), std::invalid_argument);
+        CHECK_THROWS_AS(manager.loadTexture("<memory>/0"), std::invalid_argument);
+    }
+
+    TEST_CASE("AssetManager reports unavailable audio backend clearly", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::TestRenderer renderer;
+        AssetManager manager{renderer, paths};
+
+        CHECK_THROWS_WITH(manager.loadAudioClip("audio/theme.ogg"),
+                          "Cannot load audio assets because no audio backend is configured");
+    }
+
+    TEST_CASE("AssetsFacade exposes loaded textures without exposing the proxy", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::writeTestBmp(paths.getAssetRoot() / "textures" / "facade.bmp");
+        test::TestRenderer renderer;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, audioBackend, paths};
+        bindAssetsFacade(manager);
+
+        const auto handle = AssetsFacade::loadTexture("textures/facade.bmp");
+        CHECK(AssetsFacade::isAlive(handle));
+        CHECK(AssetsFacade::getPath(handle) == "textures/facade.bmp");
+
+        Scene scene{1, "Asset render"};
+        Level& level = scene.createLevel("Level");
+        Region& region = level.createRegion("Region");
+        level.activateRegion(region);
+        scene.activateLevel(level);
+        region.createGameObject("Camera").addComponent<Camera>();
+
+        GameObject& sprite = region.createGameObject("Sprite");
+        SpriteDrawParams params;
+        params.destRect.size = {1.0F, 1.0F};
+        sprite.addComponent<SpriteRenderer>(handle, params);
+
+        subsystems::RenderSubsystem renderSubsystem{renderer};
+        renderSubsystem.beginFrame();
+        renderSubsystem.render(scene);
+        REQUIRE(renderer.drawCalls.size() == 1);
+        CHECK(renderer.drawCalls.front().texture != nullptr);
+        CHECK(renderer.createdTextures == 1);
+
+        AssetsFacade::unloadAll();
+        CHECK_FALSE(manager.isAlive(handle));
+        unbindAssetsFacade();
+    }
+
+    TEST_CASE("EngineImpl binds and unbinds the assets facade", "[integration][assets]")
+    {
+        EngineConfig config;
+        config.platformBackend = PlatformBackend::Headless;
+        TextureHandle handle;
+
+        {
+            Engine game{config};
+            handle = AssetsFacade::loadTexture("missing.png");
+            CHECK(AssetsFacade::isAlive(handle));
+            CHECK(AssetsFacade::getPath(handle) == "missing.png");
+            CHECK_THROWS_WITH(AssetsFacade::loadAudioClip("unavailable.ogg"),
+                              "Cannot load audio assets because no audio backend is configured");
+        }
+
+        CHECK_THROWS_AS(AssetsFacade::isAlive(handle), std::logic_error);
     }
 
     TEST_CASE("AssetManager loads animation metadata and creates sprite-sheet frame rectangles", "[unit][assets]")

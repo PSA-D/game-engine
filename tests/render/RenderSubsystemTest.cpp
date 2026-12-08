@@ -1,11 +1,14 @@
 #include "subsystems/render/RenderSubsystem.h"
 
+#include "components/Camera.h"
 #include "components/SpriteRenderer.h"
+#include "core/facades/AssetsFacadeBinding.h"
+#include "platform/IPlatformPaths.h"
 #include "platform/ImageData.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
 #include "runtime/Scene.h"
-#include "systems/render/Camera.h"
+#include "subsystems/assets/AssetManager.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
@@ -13,6 +16,20 @@
 
 namespace
 {
+    class TestPaths final : public engine::platform::IPlatformPaths
+    {
+    public:
+        [[nodiscard]] std::filesystem::path getAssetRoot() const override
+        {
+            return {};
+        }
+
+        [[nodiscard]] std::filesystem::path getUserDataPath() const override
+        {
+            return {};
+        }
+    };
+
     class TestTexture final : public engine::platform::ITexture
     {
     public:
@@ -117,8 +134,8 @@ TEST_CASE("RenderSubsystem transforms world coordinates through viewport and zoo
     CHECK(renderer.clearColors[0].b == clearColor.b);
     CHECK(renderer.clearColors[0].a == clearColor.a);
     REQUIRE(renderer.drawCalls.size() == 1);
-    CHECK((renderer.drawCalls[0].params.position == engine::Vector2{104.0F, 45.0F}));
-    CHECK((renderer.drawCalls[0].params.size == engine::Vector2{20.0F, 20.0F}));
+    CHECK((renderer.drawCalls[0].params.destRect.position == engine::Vector2{104.0F, 45.0F}));
+    CHECK((renderer.drawCalls[0].params.destRect.size == engine::Vector2{20.0F, 20.0F}));
 
     subsystem.endFrame();
     CHECK(renderer.presentCount == 1);
@@ -146,8 +163,8 @@ TEST_CASE("RenderSubsystem renders cameras in priority order", "[render][subsyst
     subsystem.render();
 
     REQUIRE(renderer.drawCalls.size() == 2);
-    CHECK(renderer.drawCalls[0].params.position.x == 50.0F);
-    CHECK(renderer.drawCalls[1].params.position.x == 30.0F);
+    CHECK(renderer.drawCalls[0].params.destRect.position.x == 50.0F);
+    CHECK(renderer.drawCalls[1].params.destRect.position.x == 30.0F);
     subsystem.endFrame();
 }
 
@@ -156,7 +173,11 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
     FakeRenderer renderer;
     renderer.outputSize = {100.0F, 100.0F};
     engine::subsystems::RenderSubsystem subsystem(renderer);
-    TestTexture texture;
+    TestPaths paths;
+    engine::subsystems::assets::AssetManager assets{renderer, paths};
+    const engine::TextureHandle texture =
+        assets.createTexture(engine::TextureData{1, 1, std::vector<std::uint8_t>(4, 255)});
+    engine::bindAssetsFacade(assets);
 
     engine::Scene scene{1, "Main"};
     engine::Level& level = scene.createLevel("Level");
@@ -170,21 +191,26 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
     camera.zoom = 1.0F;
 
     engine::GameObject& spriteObject = region.createGameObject("Sprite");
-    engine::DrawParams params;
-    params.position = {10.0F, 10.0F};
-    params.size = {20.0F, 20.0F};
+    engine::SpriteDrawParams params;
+    params.destRect.position = {10.0F, 10.0F};
+    params.destRect.size = {20.0F, 20.0F};
     params.sourceRect = {{1.0F, 2.0F}, {8.0F, 9.0F}};
+    params.flipX = true;
+    params.flipY = true;
     params.tint = {12, 34, 56, 78};
     spriteObject.addComponent<engine::SpriteRenderer>(texture, params);
 
     subsystem.beginFrame();
     subsystem.render(scene);
+    engine::unbindAssetsFacade();
 
     REQUIRE(renderer.drawCalls.size() == 1);
-    CHECK(renderer.drawCalls[0].params.position.x == 50.0F);
-    CHECK(renderer.drawCalls[0].params.position.y == 50.0F);
-    CHECK(renderer.drawCalls[0].params.size == engine::Vector2{20.0F, 20.0F});
+    CHECK(renderer.drawCalls[0].params.destRect.position.x == 50.0F);
+    CHECK(renderer.drawCalls[0].params.destRect.position.y == 50.0F);
+    CHECK(renderer.drawCalls[0].params.destRect.size == engine::Vector2{20.0F, 20.0F});
     CHECK(renderer.drawCalls[0].params.sourceRect == params.sourceRect);
+    CHECK(renderer.drawCalls[0].params.flipX);
+    CHECK(renderer.drawCalls[0].params.flipY);
     CHECK(renderer.drawCalls[0].params.tint.r == 12);
     CHECK(renderer.drawCalls[0].params.tint.g == 34);
     CHECK(renderer.drawCalls[0].params.tint.b == 56);

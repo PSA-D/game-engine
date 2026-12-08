@@ -1,12 +1,14 @@
 #pragma once
 
+#include <cstdint>
+#include <vector>
+
 namespace engine
 {
-    struct Size
+    struct TextureData
     {
         int width{0};
         int height{0};
-
-        friend constexpr bool operator==(const Size&, const Size&) = default;
+        std::vector<std::uint8_t> pixels;
     };
 } // namespace engine

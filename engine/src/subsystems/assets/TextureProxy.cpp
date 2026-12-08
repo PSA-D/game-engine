@@ -23,12 +23,29 @@ namespace engine::subsystems::assets
     {
     }
 
+    TextureProxy::TextureProxy(ImageData imageData, platform::IRenderer& assetRenderer)
+        : renderer(assetRenderer)
+        , image(std::move(imageData))
+    {
+    }
+
     TextureProxy::~TextureProxy() = default;
 
     void TextureProxy::load() const
     {
         if (real != nullptr)
         {
+            return;
+        }
+
+        if (image)
+        {
+            auto texture = renderer.createTexture(*image);
+            if (texture == nullptr)
+            {
+                throw std::runtime_error("Renderer returned a null texture for generated asset");
+            }
+            real = std::move(texture);
             return;
         }
 
@@ -65,11 +82,11 @@ namespace engine::subsystems::assets
             throw std::runtime_error("Texture pixel data is invalid: " + path);
         }
 
-        ImageData image;
-        image.width = rgbaSurface->w;
-        image.height = rgbaSurface->h;
+        ImageData decodedImage;
+        decodedImage.width = rgbaSurface->w;
+        decodedImage.height = rgbaSurface->h;
         const std::size_t rowBytes = width * 4U;
-        image.pixels.resize(rowBytes * height);
+        decodedImage.pixels.resize(rowBytes * height);
 
         const bool mustUnlock = SDL_MUSTLOCK(rgbaSurface.get());
         if (mustUnlock && !SDL_LockSurface(rgbaSurface.get()))
@@ -81,7 +98,7 @@ namespace engine::subsystems::assets
         for (std::size_t row = 0; row < height; ++row)
         {
             const auto* sourceRow = source + (row * static_cast<std::size_t>(rgbaSurface->pitch));
-            auto* destinationRow = image.pixels.data() + (row * rowBytes);
+            auto* destinationRow = decodedImage.pixels.data() + (row * rowBytes);
             std::copy_n(sourceRow, rowBytes, destinationRow);
         }
 
@@ -90,7 +107,7 @@ namespace engine::subsystems::assets
             SDL_UnlockSurface(rgbaSurface.get());
         }
 
-        auto texture = renderer.createTexture(image);
+        auto texture = renderer.createTexture(decodedImage);
         if (texture == nullptr)
         {
             throw std::runtime_error("Renderer returned a null texture for asset '" + path + "'");

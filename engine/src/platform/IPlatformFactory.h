@@ -1,7 +1,7 @@
 #pragma once
 
-#include "IPlatformPaths.h"
 #include "platform/IInputSource.h"
+#include "platform/IPlatformPaths.h"
 #include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "platform/WindowConfig.h"

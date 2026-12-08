@@ -1,7 +1,8 @@
-#include "../../engine/src/core/GameLoop.h"
+#include "components/Camera.h"
 #include "components/SpriteRenderer.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
+#include "facades/AssetsFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
 #include "runtime/BehaviourScript.h"
@@ -10,11 +11,10 @@
 #include "runtime/Region.h"
 #include "runtime/Scene.h"
 #include "runtime/SceneManager.h"
-#include "systems/render/Camera.h"
 
-#include <cstdlib>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <iostream>
 #include <stdexcept>
@@ -59,6 +59,16 @@ namespace
         }
     };
 
+    class SpinBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        explicit SpinBehaviour(engine::GameObject& owner) noexcept
+            : BehaviourScript(owner)
+        {
+        }
+
+        void onUpdate() override
+        {
             rotation += 0.01F;
             getOwner().getTransform().setLocalRotation(rotation);
         }
@@ -67,9 +77,9 @@ namespace
         float rotation{0.0F};
     };
 
-    auto makeDemoTexture() -> engine::ImageData
+    auto makeDemoTexture() -> engine::TextureData
     {
-        engine::ImageData image;
+        engine::TextureData image;
         image.width = textureSize;
         image.height = textureSize;
         const std::size_t imageWidth = static_cast<std::size_t>(textureSize);
@@ -102,8 +112,7 @@ namespace
                     }
                 }
 
-                const std::size_t pixel =
-                    (static_cast<std::size_t>(y) * imageWidth + static_cast<std::size_t>(x)) * 4U;
+                const std::size_t pixel = (static_cast<std::size_t>(y) * imageWidth + static_cast<std::size_t>(x)) * 4U;
                 image.pixels[pixel] = color.r;
                 image.pixels[pixel + 1] = color.g;
                 image.pixels[pixel + 2] = color.b;
@@ -115,7 +124,7 @@ namespace
 
     auto addSprite(engine::Scene& scene,
                    std::string_view name,
-                   engine::platform::ITexture& texture,
+                   engine::TextureHandle texture,
                    engine::Vector2 position,
                    engine::Vector2 size,
                    engine::Color tint) -> engine::GameObject&
@@ -123,14 +132,14 @@ namespace
         engine::GameObject& object = scene.createGameObject(name);
         object.getTransform().setLocalPosition(position);
 
-        engine::DrawParams params;
-        params.size = size;
+        engine::SpriteDrawParams params;
+        params.destRect.size = size;
         params.tint = tint;
         object.addComponent<engine::SpriteRenderer>(texture, params);
         return object;
     }
 
-    auto createDemoScene(engine::Engine& game, engine::platform::ITexture& texture) -> engine::Scene&
+    auto createDemoScene(engine::Engine& game, engine::TextureHandle texture) -> engine::Scene&
     {
         engine::SceneManager& sceneManager = game.getSceneManager();
         engine::Scene& scene = sceneManager.createScene("Rendering demo");
@@ -175,8 +184,8 @@ auto main() -> int
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
         {
-            std::unique_ptr<engine::platform::ITexture> texture = game.createTexture(makeDemoTexture());
-            engine::Scene& scene = createDemoScene(game, *texture);
+            const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
+            engine::Scene& scene = createDemoScene(game, texture);
             engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
             inputPlayer.addComponent<PlayerController>();
             const auto listener = std::make_unique<PlayerController>(inputPlayer);

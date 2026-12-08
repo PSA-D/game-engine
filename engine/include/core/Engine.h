@@ -1,8 +1,6 @@
 #pragma once
 
 #include "EngineConfig.h"
-#include "platform/ImageData.h"
-#include "platform/ITexture.h"
 
 #include <memory>
 
@@ -28,7 +26,6 @@ namespace engine
         auto operator=(Engine&&) -> Engine& = delete;
 
         void run();
-        [[nodiscard]] std::unique_ptr<platform::ITexture> createTexture(const ImageData& data);
         [[nodiscard]] SceneManager& getSceneManager();
 
     private:

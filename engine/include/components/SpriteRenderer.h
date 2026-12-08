@@ -1,22 +1,35 @@
 #pragma once
 
-#include "platform/DrawParams.h"
-#include "platform/ITexture.h"
+#include "runtime/AssetHandles.h"
 #include "runtime/Component.h"
+#include "utils/Color.h"
+#include "utils/Rect.h"
+#include "utils/Vector2.h"
 
 namespace engine
 {
+    struct SpriteDrawParams
+    {
+        Rect destRect{};
+        Rect sourceRect{};
+        float rotation{0.0F};
+        bool flipX{false};
+        bool flipY{false};
+        Vector2 pivot{0.5F, 0.5F};
+        Color tint{255, 255, 255, 255};
+    };
+
     class SpriteRenderer final : public Component
     {
     public:
-        SpriteRenderer(GameObject& owner, platform::ITexture& texture, DrawParams params = {}) noexcept;
+        SpriteRenderer(GameObject& owner, TextureHandle texture, SpriteDrawParams params = {}) noexcept;
 
-        [[nodiscard]] platform::ITexture& getTexture() const noexcept;
-        [[nodiscard]] const DrawParams& getDrawParams() const noexcept;
-        void setDrawParams(const DrawParams& params) noexcept;
+        [[nodiscard]] TextureHandle getTextureHandle() const noexcept;
+        [[nodiscard]] const SpriteDrawParams& getDrawParams() const noexcept;
+        void setDrawParams(const SpriteDrawParams& params) noexcept;
 
     private:
-        platform::ITexture& texture;
-        DrawParams params;
+        TextureHandle texture;
+        SpriteDrawParams params;
     };
 } // namespace engine

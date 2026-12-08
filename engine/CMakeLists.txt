@@ -8,8 +8,11 @@ add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
         include/core/EngineConfig.h
+        include/assets/TextureData.h
         include/facades/Time.h
+        include/facades/AssetsFacade.h
         include/facades/InputFacade.h
+        include/facades/PersistenceFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -26,6 +29,7 @@ add_library(engine STATIC
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
         include/components/SpriteRenderer.h
+        include/components/Camera.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -49,6 +53,8 @@ add_library(engine STATIC
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
         src/core/facades/PersistenceFacade.cpp
+        src/core/facades/AssetsFacade.cpp
+        src/core/facades/AssetsFacadeBinding.h
 
         # Facades
         src/core/facades/InputFacade.cpp
@@ -79,32 +85,36 @@ add_library(engine STATIC
         src/components/SpriteRenderer.cpp
 
         # Platform
-        src/platform/Events.h
         src/platform/DrawParams.h
+        src/platform/Events.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
+        src/platform/ImageData.h
         src/platform/IInputSource.h
         src/platform/INativeEventListener.h
+        src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IRenderer.h
         src/platform/ITexture.h
-        src/platform/ImageData.h
+        src/platform/IWindow.h
         src/platform/NativeHandles.h
+        src/platform/WindowConfig.h
 
         # Backends
+        src/backends/null/NullRenderer.cpp
+        src/backends/null/NullRenderer.h
         src/backends/sdl3/SDL3InputSource.cpp
         src/backends/sdl3/SDL3InputSource.h
         src/backends/sdl3/SDL3KeyMap.cpp
         src/backends/sdl3/SDL3KeyMap.h
-        src/backends/sdl3/SDL3Window.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
+        src/backends/sdl3/SDL3Window.h
         src/backends/sdl3/SDL3Window.cpp
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
-        src/backends/sdl3/SDL3Renderer.cpp
-        src/backends/sdl3/SDL3Renderer.h
-        src/backends/NullRenderer.cpp
-        src/backends/NullRenderer.h
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -127,22 +137,15 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
-    src/subsystems/animation/AnimationSubsystem.h
-    src/subsystems/audio/AudioSubsystem.h
-    src/subsystems/debug/DebugSubsystem.h
-    src/subsystems/editor/LevelEditor.h
-    src/subsystems/input/InputSubsystem.h
-    src/subsystems/physics/PhysicsSubsystem.h
-    include/subsystems/render/RenderSubsystem.h
-    include/systems/render/Camera.h
-    include/systems/render/CameraView.h
-    include/systems/render/Culler.h
-    include/systems/render/RenderItem.h
-    include/systems/render/RenderQueue.h
-    src/subsystems/ui/UISubsystem.h
-    src/subsystems/render/RenderSubsystem.cpp
-    src/systems/render/Culler.cpp
-    src/systems/render/RenderQueue.cpp
+        src/subsystems/render/RenderSubsystem.cpp
+        src/systems/render/Culler.cpp
+        src/systems/render/RenderQueue.cpp
+        src/systems/RenderSystem.cpp
+        src/systems/RenderSystem.h
+        src/systems/render/CameraView.h
+        src/systems/render/Culler.h
+        src/systems/render/RenderItem.h
+        src/systems/render/RenderQueue.h
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
@@ -150,16 +153,10 @@ add_library(engine STATIC
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
-        src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
 
-        # Platform
-        src/platform/IPlatformFactory.h
-        src/platform/IPlatformPaths.h
-        src/platform/IWindow.h
-        src/platform/WindowConfig.h
         src/platform/headless/HeadlessInputSource.cpp
         src/platform/headless/HeadlessInputSource.h
         src/platform/headless/HeadlessPlatformFactory.cpp
@@ -171,7 +168,6 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine
@@ -183,19 +179,10 @@ target_link_libraries(engine
         PUBLIC
         project_sanitizers
         project_warnings
-        engine-platform
-        # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
-        engine-null-renderer
-        engine-sdl3-renderer
         SDL3::SDL3
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
-)
-
-target_include_directories(engine
-    PUBLIC include
-    PRIVATE src
 )
 
 target_compile_features(engine PUBLIC cxx_std_20)

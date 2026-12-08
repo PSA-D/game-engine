@@ -1,10 +1,11 @@
 #include "subsystems/render/RenderSubsystem.h"
 
+#include "components/Camera.h"
 #include "components/SpriteRenderer.h"
+#include "core/facades/AssetsFacadeBinding.h"
 #include "platform/DrawParams.h"
 #include "runtime/Scene.h"
 #include "runtime/Transform.h"
-#include "systems/render/Camera.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,30 +23,28 @@ namespace engine::subsystems
             const float viewportLeft = outputSize.x * view.viewport.position.x;
             const float viewportTop = outputSize.y * view.viewport.position.y;
 
-            const float itemCosine = std::cos(item.rotation);
-            const float itemSine = std::sin(item.rotation);
-            const float centerOffsetX = (0.5F - item.pivot.x) * item.size.x;
-            const float centerOffsetY = (0.5F - item.pivot.y) * item.size.y;
-            const float worldCenterX = item.position.x + (itemCosine * centerOffsetX) - (itemSine * centerOffsetY);
-            const float worldCenterY = item.position.y + (itemSine * centerOffsetX) + (itemCosine * centerOffsetY);
-
             const float cameraCosine = std::cos(view.rotation);
             const float cameraSine = std::sin(view.rotation);
-            const float relativeX = worldCenterX - view.position.x;
-            const float relativeY = worldCenterY - view.position.y;
+            const float relativeX = item.position.x - view.position.x;
+            const float relativeY = item.position.y - view.position.y;
             const float cameraX = (cameraCosine * relativeX) + (cameraSine * relativeY);
             const float cameraY = (-cameraSine * relativeX) + (cameraCosine * relativeY);
             const float pixelWidth = item.size.x * view.zoom;
             const float pixelHeight = item.size.y * view.zoom;
 
-            return {
-                {viewportLeft + (viewportWidth * 0.5F) + (cameraX * view.zoom) - (pixelWidth * 0.5F),
-                 viewportTop + (viewportHeight * 0.5F) + (cameraY * view.zoom) - (pixelHeight * 0.5F)},
-                {pixelWidth, pixelHeight},
-                item.rotation - view.rotation,
-                item.sourceRect,
-                item.tint,
-            };
+            const float anchorX = viewportLeft + (viewportWidth * 0.5F) + (cameraX * view.zoom);
+            const float anchorY = viewportTop + (viewportHeight * 0.5F) + (cameraY * view.zoom);
+
+            DrawParams params;
+            params.destRect = {{anchorX - (pixelWidth * item.pivot.x), anchorY - (pixelHeight * item.pivot.y)},
+                               {pixelWidth, pixelHeight}};
+            params.sourceRect = item.sourceRect;
+            params.rotation = item.rotation - view.rotation;
+            params.flipX = item.flipX;
+            params.flipY = item.flipY;
+            params.pivot = item.pivot;
+            params.tint = item.tint;
+            return params;
         }
     } // namespace
 
@@ -144,17 +143,19 @@ namespace engine::subsystems
                 continue;
             }
 
-            const DrawParams& params = sprite->getDrawParams();
+            const SpriteDrawParams& params = sprite->getDrawParams();
             Transform& transform = sprite->getOwner().getTransform();
             RenderItem item;
-            item.texture = &sprite->getTexture();
+            item.texture = &getTextureForRendering(sprite->getTextureHandle());
             item.sourceRect = params.sourceRect;
             item.position = transform.getWorldPosition();
-            item.position.x += params.position.x;
-            item.position.y += params.position.y;
+            item.position.x += params.destRect.position.x;
+            item.position.y += params.destRect.position.y;
             item.rotation = transform.getWorldRotation() + params.rotation;
-            item.pivot = {0.5F, 0.5F};
-            item.size = params.size;
+            item.pivot = params.pivot;
+            item.size = params.destRect.size;
+            item.flipX = params.flipX;
+            item.flipY = params.flipY;
             item.tint = params.tint;
             submit(item);
         }

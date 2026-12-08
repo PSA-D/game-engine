@@ -16,6 +16,7 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <vector>
 
 namespace engine::test
 {
@@ -76,8 +77,17 @@ namespace engine::test
     class TestRenderer final : public platform::IRenderer
     {
     public:
+        struct DrawCall
+        {
+            const platform::ITexture* texture;
+            DrawParams params;
+        };
+
         void clear(const Color&) override {}
-        void drawTexture(const platform::ITexture&, const DrawParams&) override {}
+        void drawTexture(const platform::ITexture& texture, const DrawParams& params) override
+        {
+            drawCalls.push_back({&texture, params});
+        }
         void drawRect(const Rect&, const Color&, bool) override {}
         void present() override {}
 
@@ -98,6 +108,7 @@ namespace engine::test
         }
 
         std::size_t createdTextures{0};
+        std::vector<DrawCall> drawCalls;
     };
 
     class TestAudioClip final : public platform::IAudioClip

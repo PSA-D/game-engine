@@ -2,24 +2,24 @@
 
 namespace engine
 {
-    SpriteRenderer::SpriteRenderer(GameObject& owner, platform::ITexture& textureRef, DrawParams drawParams) noexcept
+    SpriteRenderer::SpriteRenderer(GameObject& owner, TextureHandle textureHandle, SpriteDrawParams drawParams) noexcept
         : Component(owner)
-        , texture(textureRef)
+        , texture(textureHandle)
         , params(drawParams)
     {
     }
 
-    platform::ITexture& SpriteRenderer::getTexture() const noexcept
+    TextureHandle SpriteRenderer::getTextureHandle() const noexcept
     {
         return texture;
     }
 
-    const DrawParams& SpriteRenderer::getDrawParams() const noexcept
+    const SpriteDrawParams& SpriteRenderer::getDrawParams() const noexcept
     {
         return params;
     }
 
-    void SpriteRenderer::setDrawParams(const DrawParams& drawParams) noexcept
+    void SpriteRenderer::setDrawParams(const SpriteDrawParams& drawParams) noexcept
     {
         params = drawParams;
     }

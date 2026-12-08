@@ -15,6 +15,8 @@ namespace engine
         float rotation{0.0F};
         Vector2 pivot{0.5F, 0.5F};
         Vector2 size{1.0F, 1.0F};
+        bool flipX{false};
+        bool flipY{false};
         Color tint{255, 255, 255, 255};
         int sortingLayer{0};
         int orderInLayer{0};
