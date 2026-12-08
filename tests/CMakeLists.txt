@@ -48,6 +48,7 @@ add_test(NAME UtilsTests COMMAND UtilsTests)
 add_executable(BackendTests
         backends/sdl3/SDL3InputSourceTest.cpp
         backends/sdl3/SDL3KeyMapTest.cpp
+        backends/sdl3/SDL3AudioClipTest.cpp
 )
 
 target_link_libraries(BackendTests PRIVATE

@@ -15,7 +15,8 @@
         {
             "name": "sdl3",
             "default-features": false
-        }
+        },
+        "sdl3-mixer"
     ],
     "default-features": [
         "platform-backends"

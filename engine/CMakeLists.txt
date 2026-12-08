@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
+find_package(SDL3_mixer CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(engine STATIC
@@ -47,11 +48,12 @@ add_library(engine STATIC
         src/core/GameLoop.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/facades/PersistenceFacade.cpp
 
         # Facades
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -98,6 +100,11 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
         src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3AudioClip.cpp
+        src/backends/sdl3/SDL3AudioClip.h
+        src/backends/sdl3/SDL3MixerAudio.cpp
+        src/backends/sdl3/SDL3MixerAudio.h
+        src/backends/sdl3/VoiceSlot.h
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
 
@@ -145,12 +152,14 @@ add_library(engine STATIC
         src/platform/headless/HeadlessPlatformFactory.h
         src/platform/headless/HeadlessWindow.cpp
         src/platform/headless/HeadlessWindow.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/AudioData.h
+        src/platform/VoiceHandle.h
 
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
 )
 
 target_include_directories(engine
@@ -165,6 +174,7 @@ target_link_libraries(engine
         # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
         SDL3::SDL3
+        SDL3_mixer::SDL3_mixer
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
