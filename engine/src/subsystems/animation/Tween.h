@@ -17,11 +17,11 @@ namespace engine::subsystems
     public:
         Tween(T startValue,
               T endValue,
-              const engine::GameObject* target,
+              engine::GameObject* target,
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
-              std::function<void()> onComplete = {});
+              std::function<void(const T&)> onComplete = {});
 
         void update(float deltaTime) override;
 
@@ -40,19 +40,21 @@ namespace engine::subsystems
         Easing easing;
 
         std::function<void(const T&)> onUpdate;
-        std::function<void()> onComplete;
-
+        std::function<void(const T&)> onComplete;
         bool finished{false};
     };
+} // namespace engine::subsystems
 
+namespace engine::subsystems
+{
     template <typename T>
     Tween<T>::Tween(T startValue,
                     T endValue,
-                    const engine::GameObject* target,
+                    engine::GameObject* target,
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
-                    std::function<void()> onComplete)
+                    std::function<void(const T&)> onComplete)
         : startValue(std::move(startValue))
         , endValue(std::move(endValue))
         , target(target)
