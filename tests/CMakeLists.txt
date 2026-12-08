@@ -92,6 +92,9 @@ add_executable(SubsystemTests
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        subsystems/animation/TweenHandleTest.cpp
+        subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE

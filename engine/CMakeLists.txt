@@ -120,6 +120,14 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
+        
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+        src/subsystems/animation/AnimationSubsystem.h
 
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
@@ -130,7 +138,6 @@ add_library(engine STATIC
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
-        src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
