@@ -24,6 +24,7 @@ namespace engine
         if (found == clips.end())
             return;
 
+        // Als het de huidige is, reset alle waarden
         if (found->second == currentClip)
         {
             currentName.clear();
@@ -56,6 +57,7 @@ namespace engine
             throw std::invalid_argument("Animation clip " + name + " not found");
 
         const AnimationClipHandle clip = found->second;
+        // Als het niet de huidige clip is, reset de tijd
         if (clip != currentClip || playbackState == PlaybackState::Stopped || playbackState == PlaybackState::Finished)
         {
             currentClip = clip;
