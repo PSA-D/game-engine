@@ -106,4 +106,9 @@ namespace engine
         if (activeScene_ != nullptr)
             activeScene_->applyRequestedLevelRestart();
     }
+
+    void SceneManager::dispatchPendingEvents()
+    {
+        events_.dispatchPending();
+    }
 } // namespace engine

@@ -89,6 +89,7 @@ namespace engine
             scene->updateBehaviours();
             ai.update(deltaTime, *scene);
             animation.update(deltaTime, *scene);
+            sceneManager.dispatchPendingEvents();
             audio.update(deltaTime, *scene);
         }
 

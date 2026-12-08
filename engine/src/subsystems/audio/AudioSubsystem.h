@@ -45,6 +45,7 @@ namespace engine::subsystems
         void setBackend(platform::IAudioBackend* newBackend);
         void setAssetManager(assets::AssetManager* newAssets);
         void bindEventBus(EventBus& eventBus);
+        void unbindEventBus() noexcept;
 
         void update(float deltaTime, Scene& scene);
 

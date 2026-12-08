@@ -4,6 +4,7 @@
 #include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "subsystems/audio/MusicContextConfig.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -34,6 +35,8 @@ namespace engine
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
         bindAudio(audio);
+        subsystems::configureDefaultMusicContexts(audio);
+        audio.bindEventBus(eventBus);
 
         const Size size = window->getSize();
 
@@ -43,6 +46,7 @@ namespace engine
 
     EngineImpl::~EngineImpl()
     {
+        audio.unbindEventBus();
         unbindAudio();
         unbindPersistenceFacade();
         unbindInputFacade();

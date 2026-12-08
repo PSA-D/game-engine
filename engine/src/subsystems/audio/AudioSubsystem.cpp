@@ -62,6 +62,11 @@ namespace engine::subsystems
             [this](const MusicContextChanged& event) { setMusicContext(event.context, event.transitionDuration); });
     }
 
+    void AudioSubsystem::unbindEventBus() noexcept
+    {
+        contextSubscription.unsubscribe();
+    }
+
     void AudioSubsystem::update(float deltaTime, Scene& scene)
     {
         syncSources(scene);

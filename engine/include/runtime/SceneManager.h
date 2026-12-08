@@ -51,6 +51,8 @@ namespace engine
         void processPendingDestruction() const;
         // Restart het actieve level als dat is aangevraagd
         void applyRequestedLevelRestart() const;
+        // Verstuurd events door
+        void dispatchPendingEvents();
 
     private:
         EventBus& events_;

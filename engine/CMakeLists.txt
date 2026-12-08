@@ -206,6 +206,8 @@ add_library(engine STATIC
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         src/subsystems/audio/MusicContext.h
+        src/subsystems/audio/MusicContextConfig.cpp
+        src/subsystems/audio/MusicContextConfig.h
 )
 
 target_include_directories(engine
