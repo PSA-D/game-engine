@@ -1,7 +1,5 @@
 #include "runtime/BehaviourScript.h"
 
-#include "runtime/Collision.h"
-
 namespace engine
 {
     BehaviourScript::BehaviourScript(GameObject& owner) noexcept
