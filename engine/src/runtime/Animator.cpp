@@ -6,9 +6,14 @@
 
 namespace engine
 {
-    Animator::Animator(GameObject& owner)
+    Animator::Animator(GameObject& owner, float speed)
         : Component(owner)
     {
+        if (!std::isfinite(speed) || speed <= 0.0f)
+        {
+            throw std::invalid_argument("Playback speed must be finite and positive");
+        }
+        playbackSpeed = speed;
     }
 
     void Animator::addClip(std::string name, AnimationClipHandle clip)
