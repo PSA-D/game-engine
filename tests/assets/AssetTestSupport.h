@@ -122,9 +122,9 @@ namespace engine::test
 
         [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
         {
+            ++loadedClips;
             return std::make_unique<TestAudioClip>();
         }
-
         platform::VoiceHandle play(const platform::IAudioClip&, float, float, bool) override
         {
             return platform::VoiceHandle{.id = ++nextVoiceId, .generation = 1};
