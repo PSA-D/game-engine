@@ -15,7 +15,7 @@ namespace engine
     class Animator : public Component
     {
     public:
-        explicit Animator(GameObject& owner);
+        explicit Animator(GameObject& owner, float speed = 1.0f);
 
         // Geen kopieën
         Animator(const Animator& animator) = delete;
