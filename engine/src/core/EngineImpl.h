@@ -57,7 +57,7 @@ namespace engine
         std::unique_ptr<platform::IPlatformPaths> paths;
 
         // 2. Subsystemen, in de volgorde van het KD
-        // assets komt hier
+        subsystems::assets::AssetManager assetManager;
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;

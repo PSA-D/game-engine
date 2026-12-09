@@ -120,7 +120,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-        
+
         # Subsystems: animation
         src/subsystems/animation/ITween.h
         src/subsystems/animation/Tween.h
@@ -160,6 +160,9 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
+        include/runtime/SpriteRenderer.h
+        src/runtime/SpriteRenderer.cpp
+        src/platform/headless/NullRenderer.h
 )
 
 target_include_directories(engine
