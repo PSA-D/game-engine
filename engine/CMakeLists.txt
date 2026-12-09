@@ -246,6 +246,14 @@ add_library(engine STATIC
         src/subsystems/assets/TextureProxy.cpp
         src/runtime/Animator.cpp
 
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+        src/subsystems/animation/AnimationSubsystem.h
+
 
         # Overige subsystems
 
@@ -279,11 +287,9 @@ add_library(engine STATIC
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
         include/runtime/LoadingScene.h
-        src/subsystems/animation/ITween.h
-        src/subsystems/animation/Tween.h
-        src/subsystems/animation/TweenHandle.h
-        src/subsystems/animation/TweenSlot.h
-        src/subsystems/animation/AnimationSubsystem.cpp
+        include/runtime/SpriteRenderer.h
+        src/runtime/SpriteRenderer.cpp
+        src/platform/headless/NullRenderer.h
 
 )
 

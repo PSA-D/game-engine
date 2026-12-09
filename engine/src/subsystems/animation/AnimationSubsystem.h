@@ -36,6 +36,7 @@ namespace engine::subsystems
     private:
         void updateAnimators(const Scene& scene, float deltaTime) const;
         void updateTweens(float deltaTime);
+        void applyFrame(GameObject& gameObject, const assets::AnimationClip& clip, float elapsed) const;
 
         [[nodiscard]]
         TweenSlot* resolve(TweenHandle handle);

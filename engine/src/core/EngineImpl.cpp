@@ -23,6 +23,7 @@ namespace engine
         , input(*inputSource)
         , render(*renderer, assets)
         , audio(*audioBackend, assets)
+        , animation(assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
                 input,

@@ -1,6 +1,7 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 
 #include "runtime/Animator.h"
+#include "runtime/SpriteRenderer.h"
 #include "subsystems/assets/AnimationClip.h"
 
 #include <cstdint>
@@ -28,7 +29,7 @@ namespace engine::subsystems
 
         for (std::size_t index = 0; index < tweens.size(); ++index)
         {
-            TweenSlot& slot = tweens[index];
+            TweenSlot& slot = tweens.at(index);
 
             if (!slot.tween)
             {
@@ -76,6 +77,19 @@ namespace engine::subsystems
         }
     }
 
+    void AnimationSubsystem::applyFrame(GameObject& gameObject, const assets::AnimationClip& clip, float elapsed) const
+    {
+        if (auto* sprite = gameObject.getComponent<SpriteRenderer>())
+        {
+            std::size_t frame = clip.getFrame(elapsed);
+            sprite->setSourceRect(clip.getFrameRect(frame));
+
+            TextureHandle texture = clip.getTexture();
+            if (texture != sprite->getTextureHandle())
+                sprite->setTextureHandle(texture);
+        }
+    }
+
     void AnimationSubsystem::updateAnimators(const Scene& scene, float deltaTime) const
     {
         for (GameObject* gameObject : scene.collectActiveGameObjects())
@@ -93,6 +107,8 @@ namespace engine::subsystems
             {
                 animator->finish();
             }
+
+            applyFrame(*gameObject, clip, animator->getElapsedTime());
         }
     }
 
@@ -122,7 +138,7 @@ namespace engine::subsystems
             return nullptr;
         }
 
-        TweenSlot& slot = tweens[handle.id - 1];
+        TweenSlot& slot = tweens.at(handle.id - 1);
 
         if (!slot.tween)
         {

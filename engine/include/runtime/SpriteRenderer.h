@@ -28,6 +28,8 @@ namespace engine
         SpriteRenderer(GameObject& owner, TextureHandle texture, SpriteDrawParams params = {}) noexcept;
 
         [[nodiscard]] TextureHandle getTextureHandle() const noexcept;
+        void setTextureHandle(TextureHandle textureHandle);
+        void setSourceRect(Rect rect);
         [[nodiscard]] const SpriteDrawParams& getDrawParams() const noexcept;
         void setDrawParams(const SpriteDrawParams& params) noexcept;
 
