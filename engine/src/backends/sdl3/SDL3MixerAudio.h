@@ -7,6 +7,7 @@
 #include "platform/VoiceHandle.h"
 
 #include <cstddef>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -38,6 +39,7 @@ namespace engine::backends
         // Verwacht 16-bit PCM, kanalen afwisselend (zie AudioData). SDL_mixer kopieert de data.
         // Geeft nullptr bij ongeldige data.
         [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData& data) override;
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> loadClip(const std::filesystem::path& path) override;
 
         // volume: 0 tot 1. pitch: frequentieverhouding tussen 0,01 en 100, waarbij 1 normaal is en 2 een octaaf hoger.
         // SDL_mixer past toonhoogte en snelheid samen aan, dus 2 is ook twee keer zo snel.

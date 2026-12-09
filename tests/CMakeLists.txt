@@ -13,6 +13,7 @@ add_executable(EngineTests
         core/GameLoopTest.cpp
         core/TimeTest.cpp
         platform/HeadlessPlatformTest.cpp
+        platform/VoiceHandleTest.cpp
         test_game_object.cpp
 )
 
@@ -71,6 +72,7 @@ add_executable(RuntimeTests
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
         runtime/EventBusTest.cpp
+        runtime/AudioSourceTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -90,8 +92,9 @@ add_executable(SubsystemTests
         persistence/JsonSaveStrategyTest.cpp
         persistence/PersistenceTestData.h
         persistence/PersistenceSubsystemTest.cpp
-        persistence/PersistenceFacadeTest.cpp
-        persistence/PersistenceFacadeIntegrationTest.cpp
+        subsystems/Audio/MusicInstanceTests.cpp
+        subsystems/Audio/ActiveSfxTests.cpp
+        subsystems/Audio/AudioSubsystemTest.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE
@@ -110,6 +113,9 @@ add_executable(IntegrationTests
         integration/input/InputFacadeTests.cpp
         integration/input/SDL3InputTests.cpp
         persistence/PersistenceSubsystemIntegrationTest.cpp
+        integration/audio/AudioFacadeTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(IntegrationTests PRIVATE

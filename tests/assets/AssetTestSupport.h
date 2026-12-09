@@ -1,6 +1,8 @@
 #pragma once
 
+#include "platform/AudioData.h"
 #include "platform/IAudioBackend.h"
+#include "platform/IAudioClip.h"
 #include "platform/IPlatformPaths.h"
 #include "platform/IRenderer.h"
 
@@ -112,12 +114,17 @@ namespace engine::test
     class TestAudioBackend final : public platform::IAudioBackend
     {
     public:
-        [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> loadClip(const std::filesystem::path&) override
         {
             ++loadedClips;
             return std::make_unique<TestAudioClip>();
         }
 
+        [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
+        {
+            ++loadedClips;
+            return std::make_unique<TestAudioClip>();
+        }
         platform::VoiceHandle play(const platform::IAudioClip&, float, float, bool) override
         {
             return platform::VoiceHandle{.id = ++nextVoiceId, .generation = 1};

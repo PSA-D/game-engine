@@ -1,6 +1,27 @@
 cmake_minimum_required(VERSION 3.25)
 
 find_package(SDL3 CONFIG REQUIRED)
+find_package(SDL3_mixer CONFIG REQUIRED)
+
+find_package(ZLIB REQUIRED)
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB UNKNOWN IMPORTED GLOBAL)
+    if(ZLIB_LIBRARY_RELEASE)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                IMPORTED_LOCATION "${ZLIB_LIBRARY_RELEASE}"
+        )
+    elseif(ZLIB_LIBRARY)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                IMPORTED_LOCATION "${ZLIB_LIBRARY}"
+        )
+    endif()
+    if(ZLIB_INCLUDE_DIR)
+        set_target_properties(ZLIB::ZLIB PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${ZLIB_INCLUDE_DIR}"
+        )
+    endif()
+endif()
+
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
@@ -11,6 +32,9 @@ add_library(engine STATIC
         include/core/EngineConfig.h
         include/facades/Time.h
         include/facades/InputFacade.h
+        include/facades/AudioFacade.h
+        include/facades/PersistenceFacade.h
+        include/runtime/AudioCategory.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -24,8 +48,10 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
-        include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
+        include/runtime/AudioSource.h
+        include/runtime/PlaybackState.h
+        include/runtime/AssetHandles.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -37,6 +63,7 @@ add_library(engine STATIC
         include/utils/Rect.h
         include/utils/Size.h
         include/utils/Vector2.h
+
 
         # Core
         src/core/CompositionRoot.cpp
@@ -54,6 +81,9 @@ add_library(engine STATIC
         src/core/facades/InputFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
         src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/AudioBinding.h
+        src/core/facades/AudioBinding.cpp
+        src/core/facades/AudioFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -66,18 +96,8 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
-        src/subsystems/assets/AssetCache.h
-        src/subsystems/assets/AssetManager.h
-        src/subsystems/assets/AnimationClip.h
-        src/subsystems/assets/AudioClipProxy.h
-        src/subsystems/assets/SpriteSheet.h
-        src/subsystems/assets/TextureProxy.h
-        src/subsystems/assets/AssetManager.cpp
-        src/subsystems/assets/AnimationClip.cpp
-        src/subsystems/assets/AudioClipProxy.cpp
-        src/subsystems/assets/SpriteSheet.cpp
-        src/subsystems/assets/TextureProxy.cpp
-       
+        src/runtime/AudioSource.cpp
+
 
         # Platform
         src/platform/Events.h
@@ -86,6 +106,8 @@ add_library(engine STATIC
         src/platform/IAudioClip.h
         src/platform/IInputSource.h
         src/platform/INativeEventListener.h
+        src/platform/AudioData.h
+        src/platform/VoiceHandle.h
         src/platform/IRenderer.h
         src/platform/ITexture.h
         src/platform/ImageData.h
@@ -107,6 +129,8 @@ add_library(engine STATIC
         src/backends/sdl3/VoiceSlot.h
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/sdl3/SDL3Renderer.cpp
 
         # Subsystems: input
         src/subsystems/input/Bindings.h
@@ -130,16 +154,40 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
 
+        # Subsystems: audio
+        src/subsystems/audio/AudioSubsystem.h
+        src/subsystems/audio/AudioSubsystem.cpp
+        src/subsystems/audio/MusicInstance.h
+        src/subsystems/audio/ActiveSfx.h
+        src/subsystems/audio/MusicController.cpp
+        src/subsystems/audio/MusicController.h
+        src/subsystems/audio/SfxPlayer.cpp
+        src/subsystems/audio/SfxPlayer.h
+
+        # Subsystems: Assets
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
-        src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
+
+
 
         # Platform
         src/platform/IPlatformFactory.h
@@ -152,6 +200,8 @@ add_library(engine STATIC
         src/platform/headless/HeadlessPlatformFactory.h
         src/platform/headless/HeadlessWindow.cpp
         src/platform/headless/HeadlessWindow.h
+        src/platform/headless/NullAudioBackend.h
+        src/platform/headless/NullRenderer.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
         src/platform/AudioData.h
@@ -175,13 +225,9 @@ target_link_libraries(engine
         PRIVATE
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer
+        ZLIB::ZLIB
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
-)
-
-target_include_directories(engine
-    PUBLIC include
-    PRIVATE src
 )
 
 target_compile_features(engine PUBLIC cxx_std_20)

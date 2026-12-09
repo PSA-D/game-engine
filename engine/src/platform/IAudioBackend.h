@@ -25,6 +25,9 @@ namespace engine::platform
         IAudioBackend(IAudioBackend&&) = delete;
         auto operator=(IAudioBackend&&) -> IAudioBackend& = delete;
 
+        // Laadt audio-assets; playback blijft de verantwoordelijkheid van het audio-subsystem.
+        [[nodiscard]] virtual std::unique_ptr<IAudioClip> loadClip(const std::filesystem::path& path) = 0;
+
         // De aanroeper bezit de clip. Hij moet vernietigd worden vóór deze backend.
         [[nodiscard]] virtual std::unique_ptr<IAudioClip> createClip(const AudioData& data) = 0;
 

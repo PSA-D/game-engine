@@ -49,9 +49,6 @@ namespace engine::backends
 
     SDL3MixerAudio::SDL3MixerAudio()
     {
-        // Eerst reserveren vóór SDL/mixer initialisatie, zodat een exception geen resources lekt.
-        voices.reserve(MAX_VOICES);
-
         // De fabriek start SDL zelf. Het audiodeel starten we hier ook, zodat dit werkt ongeacht welke onderdelen de
         // fabriek aanzet.
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
@@ -75,6 +72,8 @@ namespace engine::backends
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
             throw std::runtime_error("SDL3MixerAudio: geluidsapparaat openen mislukt: " + message);
         }
+
+        voices.reserve(MAX_VOICES);
     }
 
     SDL3MixerAudio::~SDL3MixerAudio()
@@ -114,6 +113,29 @@ namespace engine::backends
         return std::make_unique<SDL3AudioClip>(audio, duration);
     }
 
+    std::unique_ptr<platform::IAudioClip> SDL3MixerAudio::loadClip(const std::filesystem::path& path)
+    {
+        if (mixer == nullptr || path.empty())
+        {
+            return nullptr;
+        }
+
+        const auto utf8Path = path.u8string();
+        const char* rawPath = reinterpret_cast<const char*>(utf8Path.c_str());
+
+        constexpr bool predecode = true;
+        MIX_Audio* audio = MIX_LoadAudio(mixer, rawPath, predecode);
+        if (audio == nullptr)
+        {
+            logSdlError("geluid laden");
+            return nullptr;
+        }
+
+        // Pas dit aan als SDL3AudioClip een andere constructor of eenheidsconversie voor duration gebruikt.
+        const float duration = 0.0F;
+        return std::make_unique<SDL3AudioClip>(audio, duration);
+    }
+
     platform::VoiceHandle SDL3MixerAudio::play(const platform::IAudioClip& clip, float volume, float pitch, bool loop)
     {
         // Een clip van een andere backend kunnen we niet afspelen.
@@ -143,14 +165,9 @@ namespace engine::backends
             }
             else
             {
-                if (loop && !SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1))
-                {
-                    started = false;
-                }
-                else
-                {
-                    started = MIX_PlayTrack(slot.track, options);
-                }
+                if (loop)
+                    SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+                started = MIX_PlayTrack(slot.track, options);
             }
             SDL_DestroyProperties(options); // 0 mag
         }
