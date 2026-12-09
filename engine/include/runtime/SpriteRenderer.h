@@ -16,6 +16,9 @@ namespace engine
         bool flipY{false};
         Vector2 pivot{0.5F, 0.5F};
         Color tint{255, 255, 255, 255};
+        float pixelsPerUnit{100.0F};
+        int sortingLayer{0};
+        int orderInLayer{0};
     };
 
     class SpriteRenderer : public Component
