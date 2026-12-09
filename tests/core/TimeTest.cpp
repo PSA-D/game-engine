@@ -7,6 +7,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cstddef>
 
 namespace engine
 {
@@ -161,6 +162,32 @@ namespace engine
         TimeTestAccess::advance(frame);
 
         CHECK(Time::getDeltaTime(TimeChannel::Audio) == frame * 0.5F);
+    }
+
+    TEST_CASE("Time: elk kanaal begint met schaal 1 en volgt de globale schaal", "[unit][core]")
+    {
+        TimeTestAccess::reset();
+
+        for (std::size_t i = 0; i < Time::channelCount; ++i)
+        {
+            const auto channel = static_cast<TimeChannel>(i);
+            CHECK(Time::getTimeScale(channel) == 1.0F);
+            CHECK_FALSE(Time::isIgnoringTimeScale(channel));
+        }
+    }
+
+    TEST_CASE("Time: TimeChannel::Count is geen kanaal en wordt genegeerd", "[unit][core]")
+    {
+        TimeTestAccess::reset();
+
+        Time::setTimeScale(TimeChannel::Count, 0.5F);
+        Time::setIgnoreTimeScale(TimeChannel::Count, true);
+        TimeTestAccess::advance(frame);
+
+        CHECK(Time::getTimeScale(TimeChannel::Count) == 0.0F);
+        CHECK_FALSE(Time::isIgnoringTimeScale(TimeChannel::Count));
+        CHECK(Time::getDeltaTime(TimeChannel::Count) == 0.0F);
+        CHECK(Time::getDeltaTime() == frame); // de echte kanalen zijn niet geraakt
     }
 
     // ── Totalen ─────────────────────────────────────────────────────────────

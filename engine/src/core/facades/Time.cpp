@@ -6,7 +6,15 @@ namespace engine
 {
     namespace
     {
-        constexpr std::array defaultChannelScales{1.0F, 1.0F, 1.0F, 1.0F, 1.0F};
+        // Elk kanaal begint met schaal 1. Met fill() hoeft dit niet aangepast te worden als er een kanaal bijkomt.
+        constexpr std::array<float, Time::channelCount> makeDefaultChannelScales() noexcept
+        {
+            std::array<float, Time::channelCount> scales{};
+            scales.fill(1.0F);
+            return scales;
+        }
+
+        constexpr std::array<float, Time::channelCount> defaultChannelScales{makeDefaultChannelScales()};
 
         float clampScale(float scale) noexcept
         {
@@ -45,26 +53,41 @@ namespace engine
 
     float Time::getDeltaTime(TimeChannel channel) noexcept
     {
+        if (!isChannel(channel))
+            return 0.0F;
+
         return channelDeltaTimes.at(indexOf(channel));
     }
 
     float Time::getTimeScale(TimeChannel channel) noexcept
     {
+        if (!isChannel(channel))
+            return 0.0F;
+
         return channelScales.at(indexOf(channel));
     }
 
     void Time::setTimeScale(TimeChannel channel, float scale) noexcept
     {
+        if (!isChannel(channel))
+            return;
+
         channelScales.at(indexOf(channel)) = clampScale(scale);
     }
 
     bool Time::isIgnoringTimeScale(TimeChannel channel) noexcept
     {
+        if (!isChannel(channel))
+            return false;
+
         return channelIgnoresTimeScale.at(indexOf(channel));
     }
 
     void Time::setIgnoreTimeScale(TimeChannel channel, bool ignore) noexcept
     {
+        if (!isChannel(channel))
+            return;
+
         channelIgnoresTimeScale.at(indexOf(channel)) = ignore;
     }
 
@@ -106,6 +129,11 @@ namespace engine
         time = 0.0F;
         unscaledTime = 0.0F;
         frameCount = 0;
+    }
+
+    bool Time::isChannel(TimeChannel channel) noexcept
+    {
+        return indexOf(channel) < channelCount;
     }
 
     std::size_t Time::indexOf(TimeChannel channel) noexcept

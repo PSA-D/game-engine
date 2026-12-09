@@ -17,6 +17,8 @@ namespace engine
         Animation,
         Audio,
         AI,
+
+        Count, // geen kanaal, maar het aantal kanalen; houd dit als laatste waarde
     };
 
     // Facade voor de tijd van het huidige frame, zoals Time in Unity.
@@ -24,14 +26,14 @@ namespace engine
     // en de tijdschalen aanpassen.
     //
     // Geschaalde deltaTime van een kanaal = ongeschaalde deltaTime x globale schaal x kanaalschaal.
-    // Negeert een kanaal de globale schaal, dan telt alleen de kanaalschaal.
-    // UI en debug gebruiken altijd getUnscaledDeltaTime().
-    //
-    // Een gewijzigde schaal geldt vanaf het volgende frame: alle systemen zien binnen één frame dezelfde waarden.
+    // Een tijdschaal aanpassen werkt meteen: getTimeScale() geeft direct de nieuwe waarde.
+    // De deltaTimes worden alleen aan het begin van een frame berekend (advance()). Een nieuwe schaal
+    // werkt dus pas vanaf het volgende frame door in getDeltaTime(). Zo krijgen alle systemen binnen
+    // één frame dezelfde deltaTime, ook als een script halverwege het frame de schaal verandert.
     class Time
     {
     public:
-        static constexpr std::size_t channelCount{5};
+        static constexpr std::size_t channelCount{static_cast<std::size_t>(TimeChannel::Count)};
 
         Time() = delete;
 
@@ -48,6 +50,7 @@ namespace engine
         static void setTimeScale(float scale) noexcept;
 
         // Per kanaal
+        // TimeChannel::Count is geen kanaal: getters geven dan 0 of false, setters doen niets.
         [[nodiscard]] static float getDeltaTime(TimeChannel channel) noexcept;
 
         [[nodiscard]] static float getTimeScale(TimeChannel channel) noexcept;
@@ -80,6 +83,7 @@ namespace engine
         // Zet alles terug naar de beginwaarden.
         static void reset() noexcept;
 
+        [[nodiscard]] static bool isChannel(TimeChannel channel) noexcept;
         [[nodiscard]] static std::size_t indexOf(TimeChannel channel) noexcept;
         [[nodiscard]] static float effectiveScale(TimeChannel channel) noexcept;
 
