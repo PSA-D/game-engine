@@ -15,8 +15,7 @@ namespace engine
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
         , input(*inputSource)
-        , assetManager(factory->createRenderer)
-        , animation(assetManager)
+        , animation()
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
         , gameLoop(
