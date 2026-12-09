@@ -96,89 +96,89 @@ namespace
         {
             switch (key)
             {
-                case engine::KeyCode::Space:
-                    std::cout << "Jump started\n";
-                    sfxSlash_.play(false);
-                    break;
+            case engine::KeyCode::Space:
+                std::cout << "Jump started\n";
+                sfxSlash_.play(false);
+                break;
 
-                // SFX channels
-                case engine::KeyCode::Num1:
-                    std::cout << "[SFX] Channel 1 -> " << SFX_SLASH_ASSET << '\n';
-                    sfxSlash_.play(false);
-                    break;
-                case engine::KeyCode::Num2:
-                    std::cout << "[SFX] Channel 2 -> " << SFX_COIN_ASSET << '\n';
-                    sfxCoin_.play(false);
-                    break;
+            // SFX channels
+            case engine::KeyCode::Num1:
+                std::cout << "[SFX] Channel 1 -> " << SFX_SLASH_ASSET << '\n';
+                sfxSlash_.play(false);
+                break;
+            case engine::KeyCode::Num2:
+                std::cout << "[SFX] Channel 2 -> " << SFX_COIN_ASSET << '\n';
+                sfxCoin_.play(false);
+                break;
 
-                // Music channels
-                case engine::KeyCode::Num3:
-                    toggleMusicSource(extraMusic_, "ExtraMusic (sample3.ogg)");
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::Num4:
-                    toggleMusicSource(activeLevelIsOne_ ? level1Music_ : level2Music_, "ActiveLevelMusic");
-                    printAudioStatus();
-                    break;
+            // Music channels
+            case engine::KeyCode::Num3:
+                toggleMusicSource(extraMusic_, "ExtraMusic (sample3.ogg)");
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Num4:
+                toggleMusicSource(activeLevelIsOne_ ? level1Music_ : level2Music_, "ActiveLevelMusic");
+                printAudioStatus();
+                break;
 
-                // Level switching + soundtrack
-                case engine::KeyCode::F1:
-                    switchLevel(true);
-                    break;
-                case engine::KeyCode::F2:
-                    switchLevel(false);
-                    break;
+            // Level switching + soundtrack
+            case engine::KeyCode::F1:
+                switchLevel(true);
+                break;
+            case engine::KeyCode::F2:
+                switchLevel(false);
+                break;
 
-                // Music volume (Q / E) and mute (M)
-                case engine::KeyCode::Q:
-                    adjustCategoryVolume(engine::AudioCategory::Music, -VOLUME_STEP);
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::E:
-                    adjustCategoryVolume(engine::AudioCategory::Music, VOLUME_STEP);
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::M:
-                    toggleMute(engine::AudioCategory::Music, "Music");
-                    printAudioStatus();
-                    break;
+            // Music volume (Q / E) and mute (M)
+            case engine::KeyCode::Q:
+                adjustCategoryVolume(engine::AudioCategory::Music, -VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::E:
+                adjustCategoryVolume(engine::AudioCategory::Music, VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::M:
+                toggleMute(engine::AudioCategory::Music, "Music");
+                printAudioStatus();
+                break;
 
-                // SFX volume (Z / C) and mute (N)
-                case engine::KeyCode::Z:
-                    adjustCategoryVolume(engine::AudioCategory::Sfx, -VOLUME_STEP);
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::C:
-                    adjustCategoryVolume(engine::AudioCategory::Sfx, VOLUME_STEP);
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::N:
-                    toggleMute(engine::AudioCategory::Sfx, "Sfx");
-                    printAudioStatus();
-                    break;
+            // SFX volume (Z / C) and mute (N)
+            case engine::KeyCode::Z:
+                adjustCategoryVolume(engine::AudioCategory::Sfx, -VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::C:
+                adjustCategoryVolume(engine::AudioCategory::Sfx, VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::N:
+                toggleMute(engine::AudioCategory::Sfx, "Sfx");
+                printAudioStatus();
+                break;
 
-                // Reset volumes/mutes (R) or stop all audio (X)
-                case engine::KeyCode::R:
-                    engine::AudioFacade::setMuted(engine::AudioCategory::Music, false);
-                    engine::AudioFacade::setMuted(engine::AudioCategory::Sfx, false);
-                    engine::AudioFacade::setVolume(engine::AudioCategory::Music, DEFAULT_MUSIC_VOLUME);
-                    engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, DEFAULT_SFX_VOLUME);
-                    std::cout << "[Audio] Reset volumes and unmuted categories\n";
-                    printAudioStatus();
-                    break;
-                case engine::KeyCode::X:
-                    engine::AudioFacade::stopAll();
-                    level1Music_.stop();
-                    level2Music_.stop();
-                    extraMusic_.stop();
-                    sfxSlash_.stop();
-                    sfxCoin_.stop();
-                    std::cout << "[Audio] Stopped all audio\n";
-                    printAudioStatus();
-                    break;
+            // Reset volumes/mutes (R) or stop all audio (X)
+            case engine::KeyCode::R:
+                engine::AudioFacade::setMuted(engine::AudioCategory::Music, false);
+                engine::AudioFacade::setMuted(engine::AudioCategory::Sfx, false);
+                engine::AudioFacade::setVolume(engine::AudioCategory::Music, DEFAULT_MUSIC_VOLUME);
+                engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, DEFAULT_SFX_VOLUME);
+                std::cout << "[Audio] Reset volumes and unmuted categories\n";
+                printAudioStatus();
+                break;
+            case engine::KeyCode::X:
+                engine::AudioFacade::stopAll();
+                level1Music_.stop();
+                level2Music_.stop();
+                extraMusic_.stop();
+                sfxSlash_.stop();
+                sfxCoin_.stop();
+                std::cout << "[Audio] Stopped all audio\n";
+                printAudioStatus();
+                break;
 
-                default:
-                    break;
+            default:
+                break;
             }
         }
 
@@ -270,8 +270,7 @@ namespace
                       << (engine::AudioFacade::isMuted(engine::AudioCategory::Sfx) ? " (MUTED)" : "")
                       << " | L1Music=" << (level1Music_.isPlaying() ? "playing" : "stopped")
                       << " | L2Music=" << (level2Music_.isPlaying() ? "playing" : "stopped")
-                      << " | ExtraMusic=" << (extraMusic_.isPlaying() ? "playing" : "stopped")
-                      << '\n';
+                      << " | ExtraMusic=" << (extraMusic_.isPlaying() ? "playing" : "stopped") << '\n';
         }
 
         engine::Scene& scene_;
