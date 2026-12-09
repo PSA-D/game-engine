@@ -27,6 +27,7 @@ add_library(engine STATIC
         include/runtime/LoadingScene.h
         include/runtime/Animator.h
         include/runtime/PlaybackState.h
+        include/runtime/SpriteRenderer.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -68,6 +69,7 @@ add_library(engine STATIC
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
         src/runtime/Animator.cpp
+        src/runtime/SpriteRenderer.cpp
 
         # Platform
         src/platform/Events.h
@@ -160,9 +162,6 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        include/runtime/SpriteRenderer.h
-        src/runtime/SpriteRenderer.cpp
-        src/platform/headless/NullRenderer.h
 )
 
 target_include_directories(engine
