@@ -9,7 +9,7 @@
 
 namespace engine::subsystems
 {
-    AnimationSubsystem::AnimationSubsystem(assets::AssetManager& assetManager)
+    AnimationSubsystem::AnimationSubsystem(assets::AssetManager* assetManager)
         : assets(assetManager)
     {
     }
@@ -100,7 +100,7 @@ namespace engine::subsystems
                 continue;
             }
 
-            const assets::AnimationClip& clip = assets.getAnimationClip(animator->getCurrentClip());
+            const assets::AnimationClip& clip = assets->getAnimationClip(animator->getCurrentClip());
             animator->update(deltaTime);
 
             if (clip.isFinished(animator->getElapsedTime()))
