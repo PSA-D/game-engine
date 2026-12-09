@@ -51,6 +51,7 @@ namespace engine::subsystems
 
         void play(AudioSource& source);
         void pause(AudioSource& source);
+        void resume(AudioSource& source);
         void stop(AudioSource& source);
 
         void stopAll();

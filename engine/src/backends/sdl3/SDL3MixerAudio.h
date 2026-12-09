@@ -6,6 +6,7 @@
 #include "platform/IAudioClip.h"
 #include "platform/VoiceHandle.h"
 
+#include <cstddef>
 #include <filesystem>
 #include <memory>
 #include <optional>

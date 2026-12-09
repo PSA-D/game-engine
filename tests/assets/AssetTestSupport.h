@@ -122,13 +122,12 @@ namespace engine::test
 
         [[nodiscard]] std::unique_ptr<platform::IAudioClip> createClip(const platform::AudioData&) override
         {
-            ++createdClips;
+            ++loadedClips;
             return std::make_unique<TestAudioClip>();
         }
-
         platform::VoiceHandle play(const platform::IAudioClip&, float, float, bool) override
         {
-            return {};
+            return platform::VoiceHandle{.id = ++nextVoiceId, .generation = 1};
         }
 
         void stop(platform::VoiceHandle) override {}
@@ -138,7 +137,7 @@ namespace engine::test
         void setMasterVolume(float) override {}
 
         std::size_t loadedClips{0};
-        std::size_t createdClips{0};
+        std::uint32_t nextVoiceId{0};
     };
 
     inline void writeTestBmp(const std::filesystem::path& path)

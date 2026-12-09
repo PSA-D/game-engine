@@ -8,6 +8,7 @@ namespace engine
     {
         Stopped,
         Playing,
-        Paused
+        Paused,
+        Finished
     };
 } // namespace engine

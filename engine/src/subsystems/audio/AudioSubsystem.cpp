@@ -96,7 +96,7 @@ namespace engine::subsystems
             {
                 musicController->stop(existing->second, 0.0F);
             }
-            else
+            else if (source.getCategory() == AudioCategory::Sfx)
             {
                 sfxPlayer->stop(existing->second);
             }
@@ -112,7 +112,7 @@ namespace engine::subsystems
             musicController->setVolume(voice, source.getVolume());
             voiceBySource[key] = voice;
         }
-        else
+        else if (source.getCategory() == AudioCategory::Sfx)
         {
             const platform::VoiceHandle voice = sfxPlayer->play(clip, source.getVolume(), 1.0F);
             voiceBySource[key] = voice;
@@ -134,7 +134,7 @@ namespace engine::subsystems
                     musicController->pause(it->second);
                 }
             }
-            else
+            else if (source.getCategory() == AudioCategory::Sfx)
             {
                 if (sfxPlayer != nullptr)
                 {
@@ -160,7 +160,7 @@ namespace engine::subsystems
                     musicController->stop(it->second, 0.0F);
                 }
             }
-            else
+            else if (source.getCategory() == AudioCategory::Sfx)
             {
                 if (sfxPlayer != nullptr)
                 {
@@ -214,6 +214,14 @@ namespace engine::subsystems
     {
         if (scene.getActiveLevel() == nullptr)
         {
+            if (musicController != nullptr)
+            {
+                musicController->stopAll();
+            }
+            if (sfxPlayer != nullptr)
+            {
+                sfxPlayer->stopAll();
+            }
             voiceBySource.clear();
             awakeTriggeredSources.clear();
             return;
@@ -263,6 +271,14 @@ namespace engine::subsystems
         {
             if (!activeKeys.contains(it->first))
             {
+                if (musicController != nullptr)
+                {
+                    musicController->stop(it->second, 0.0F);
+                }
+                if (sfxPlayer != nullptr)
+                {
+                    sfxPlayer->stop(it->second);
+                }
                 it = voiceBySource.erase(it);
             }
             else
