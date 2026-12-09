@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.25)
 
 add_executable(Game
         src/main.cpp
+        src/DemoAudioConfig.h
+        src/AudioDemoController.cpp
+        src/AudioDemoController.h
 )
 
 add_custom_command(TARGET Game POST_BUILD
