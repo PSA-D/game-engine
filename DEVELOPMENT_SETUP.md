@@ -112,7 +112,7 @@ cd game-engine
 
 ## 5. vcpkg (manifest mode)
 
-De directe dependencies staan in `vcpkg.json` in de projectroot. Bij elke CMake-build leest vcpkg dit bestand en installeert wijzigingen automatisch. Een handmatige `vcpkg install` is in manifest mode niet nodig.
+De directe dependencies en de gebruikte vcpkg-baseline staan in `vcpkg.json` in de projectroot. Bij elke CMake-build leest vcpkg dit bestand en installeert wijzigingen automatisch. Een handmatige `vcpkg install` is in manifest mode niet nodig. De `builtin-baseline` moet overeenkomen met de vcpkg-commit `VCPKG_COMMIT` in `.github/workflows/ci.yml`; werk beide waarden samen bij als dependencies worden bijgewerkt.
 
 Configureer je het project met `cmake --preset debug` terwijl `VCPKG_ROOT` niet is ingesteld (zie paragraaf 3), dan faalt de configuratie direct met een duidelijke foutmelding.
 

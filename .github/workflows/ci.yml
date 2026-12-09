@@ -18,8 +18,9 @@ concurrency:
 env:
   # vcpkg is pinned to one commit so the binary cache stays valid between runs.
   # To update the libraries: set this to a newer commit of microsoft/vcpkg
-  # (`git ls-remote https://github.com/microsoft/vcpkg HEAD`). The first run
-  # after that rebuilds the dependencies once and caches them again.
+  # (`git ls-remote https://github.com/microsoft/vcpkg HEAD`) and update the
+  # matching builtin-baseline in vcpkg.json. The first run after that rebuilds
+  # the dependencies once and caches them again.
   VCPKG_COMMIT: 9fa95bf687fa6ae7f2da0673a8067e5fc1515c27
   VCPKG_ROOT: ${{ github.workspace }}/vcpkg
   CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
