@@ -68,7 +68,7 @@ namespace engine::subsystems
         }
     }
 
-   void AudioSubsystem::play(AudioSource& source)
+    void AudioSubsystem::play(AudioSource& source)
     {
         if (!source.getAudioClip().isValid() || assets == nullptr || musicController == nullptr || sfxPlayer == nullptr)
         {
@@ -198,7 +198,7 @@ namespace engine::subsystems
         return (it != mutedCategories.end()) ? it->second : false;
     }
 
-  void AudioSubsystem::syncSources(Scene& scene)
+    void AudioSubsystem::syncSources(Scene& scene)
     {
         if (scene.getActiveLevel() == nullptr)
         {
