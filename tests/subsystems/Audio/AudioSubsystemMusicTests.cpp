@@ -2,6 +2,7 @@
 #include "platform/IAudioClip.h"
 #include "platform/VoiceHandle.h"
 #include "runtime/EventBus.h"
+#include "runtime/Level.h"
 #include "runtime/Scene.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/audio/MusicContext.h"
@@ -139,6 +140,8 @@ TEST_CASE("Music layers can be started, paused, resumed, adjusted, and stopped i
     AudioSubsystem subsystem;
     subsystem.setBackend(&backend);
     Scene scene{1, "TestScene"};
+    auto& level = scene.createLevel("TestLevel");
+    scene.activateLevel(level);
 
     FakeAudioClip ambientClip;
     FakeAudioClip combatClip;
@@ -176,6 +179,8 @@ TEST_CASE("Fade-in, fade-out, and crossfade advance over deltaTime using fake ba
     AudioSubsystem subsystem;
     subsystem.setBackend(&backend);
     Scene scene{1, "TestScene"};
+    auto& level = scene.createLevel("TestLevel");
+    scene.activateLevel(level);
 
     FakeAudioClip trackA;
     FakeAudioClip trackB;
@@ -214,6 +219,8 @@ TEST_CASE("Context-dependent music updates layers via direct call and EventBus",
     EventBus eventBus;
     subsystem.bindEventBus(eventBus);
     Scene scene{1, "TestScene"};
+    auto& level = scene.createLevel("TestLevel");
+    scene.activateLevel(level);
 
     FakeAudioClip ambientClip;
     FakeAudioClip combatClip;
