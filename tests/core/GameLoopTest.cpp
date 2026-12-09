@@ -6,6 +6,7 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
+#include "subsystems/debug/NullDebugUi.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
@@ -13,6 +14,7 @@
 #include "subsystems/ui/UISubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <memory>
 
 namespace engine
 {
@@ -28,7 +30,7 @@ namespace engine
         subsystems::RenderSubsystem render;
         subsystems::AISubsystem ai;
         subsystems::UISubsystem ui;
-        subsystems::DebugSubsystem debug;
+        subsystems::DebugSubsystem debug{std::make_unique<subsystems::NullDebugUi>(), input};
         subsystems::LevelEditor editor;
 
         GameLoop loop{sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, 60};

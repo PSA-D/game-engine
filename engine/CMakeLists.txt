@@ -127,7 +127,14 @@ add_library(engine STATIC
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
+        src/subsystems/debug/DebugPanel.h
+        src/subsystems/debug/DebugSubsystem.cpp
         src/subsystems/debug/DebugSubsystem.h
+        src/subsystems/debug/FpsCounter.cpp
+        src/subsystems/debug/FpsCounter.h
+        src/subsystems/debug/IDebugUi.h
+        src/subsystems/debug/NullDebugUi.h
+        src/subsystems/debug/OverlayCorner.h
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h

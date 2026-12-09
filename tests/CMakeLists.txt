@@ -83,6 +83,24 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
+add_executable(DebugTests
+        debug/DebugSubsystemTest.cpp
+        debug/FpsCounterTest.cpp
+        debug/SpyDebugUi.h
+        support/FakeInputSource.h
+)
+
+target_link_libraries(DebugTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(DebugTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_test(NAME DebugTests COMMAND DebugTests)
+
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
         persistence/JsonSaveStrategyIntegrationTest.cpp
