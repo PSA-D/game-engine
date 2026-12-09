@@ -1,21 +1,31 @@
 #include "subsystems/render/RenderSubsystem.h"
 
-#include "components/Camera.h"
-#include "components/SpriteRenderer.h"
-#include "core/facades/AssetsFacadeBinding.h"
+#include "platform/IImageLoader.h"
 #include "platform/IPlatformPaths.h"
 #include "platform/ImageData.h"
+#include "runtime/Camera.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
 #include "runtime/Scene.h"
+#include "runtime/SpriteRenderer.h"
 #include "subsystems/assets/AssetManager.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 namespace
 {
+    class TestImageLoader final : public engine::platform::IImageLoader
+    {
+    public:
+        [[nodiscard]] engine::ImageData loadImage(const std::string&) const override
+        {
+            throw std::runtime_error("File image loading is not used by this test");
+        }
+    };
+
     class TestPaths final : public engine::platform::IPlatformPaths
     {
     public:
@@ -97,9 +107,10 @@ namespace
         int presentCount{0};
     };
 
-    auto makeItem(const engine::platform::ITexture& texture, const engine::Vector2& position) -> engine::RenderItem
+    auto makeItem(const engine::platform::ITexture& texture, const engine::Vector2& position)
+        -> engine::subsystems::RenderItem
     {
-        engine::RenderItem item;
+        engine::subsystems::RenderItem item;
         item.texture = &texture;
         item.position = position;
         item.size = {10.0F, 10.0F};
@@ -111,14 +122,17 @@ namespace
 TEST_CASE("RenderSubsystem transforms world coordinates through viewport and zoom", "[render][subsystem]")
 {
     FakeRenderer renderer;
-    engine::subsystems::RenderSubsystem subsystem(renderer);
+    TestPaths paths;
+    TestImageLoader imageLoader;
+    engine::subsystems::assets::AssetManager assets{renderer, imageLoader, paths};
+    engine::subsystems::RenderSubsystem subsystem(renderer, assets);
     TestTexture texture;
 
     const engine::Color clearColor{12, 34, 56, 255};
     subsystem.setClearColor(clearColor);
     subsystem.beginFrame();
 
-    engine::CameraView camera;
+    engine::subsystems::CameraView camera;
     camera.position = {10.0F, 20.0F};
     camera.zoom = 2.0F;
     camera.viewport = {{0.25F, 0.2F}, {0.5F, 0.5F}};
@@ -145,18 +159,21 @@ TEST_CASE("RenderSubsystem renders cameras in priority order", "[render][subsyst
 {
     FakeRenderer renderer;
     renderer.outputSize = {100.0F, 100.0F};
-    engine::subsystems::RenderSubsystem subsystem(renderer);
+    TestPaths paths;
+    TestImageLoader imageLoader;
+    engine::subsystems::assets::AssetManager assets{renderer, imageLoader, paths};
+    engine::subsystems::RenderSubsystem subsystem(renderer, assets);
     TestTexture texture;
 
     subsystem.beginFrame();
     subsystem.submit(makeItem(texture, {0.0F, 0.0F}));
 
-    engine::CameraView laterCamera;
+    engine::subsystems::CameraView laterCamera;
     laterCamera.position = {20.0F, 0.0F};
     laterCamera.priority = 10;
     subsystem.submitCamera(laterCamera);
 
-    engine::CameraView earlierCamera;
+    engine::subsystems::CameraView earlierCamera;
     earlierCamera.priority = 0;
     subsystem.submitCamera(earlierCamera);
 
@@ -172,13 +189,12 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
 {
     FakeRenderer renderer;
     renderer.outputSize = {100.0F, 100.0F};
-    engine::subsystems::RenderSubsystem subsystem(renderer);
     TestPaths paths;
-    engine::subsystems::assets::AssetManager assets{renderer, paths};
+    TestImageLoader imageLoader;
+    engine::subsystems::assets::AssetManager assets{renderer, imageLoader, paths};
+    engine::subsystems::RenderSubsystem subsystem(renderer, assets);
     const engine::TextureHandle texture =
         assets.createTexture(engine::TextureData{1, 1, std::vector<std::uint8_t>(4, 255)});
-    engine::bindAssetsFacade(assets);
-
     engine::Scene scene{1, "Main"};
     engine::Level& level = scene.createLevel("Level");
     engine::Region& region = level.createRegion("Region");
@@ -188,7 +204,7 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
     engine::GameObject& cameraObject = region.createGameObject("Camera");
     auto& camera = cameraObject.addComponent<engine::Camera>();
     camera.priority = 2;
-    camera.zoom = 1.0F;
+    camera.zoom = 100.0F;
 
     engine::GameObject& spriteObject = region.createGameObject("Sprite");
     engine::SpriteDrawParams params;
@@ -198,23 +214,34 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
     params.flipX = true;
     params.flipY = true;
     params.tint = {12, 34, 56, 78};
+    params.sortingLayer = 3;
+    params.orderInLayer = 7;
+    params.pixelsPerUnit = 100.0F;
     spriteObject.addComponent<engine::SpriteRenderer>(texture, params);
+    spriteObject.getTransform().setLocalScale({2.0F, 1.5F});
+    engine::GameObject& backSpriteObject = region.createGameObject("Back sprite");
+    engine::SpriteDrawParams backParams;
+    backParams.destRect.size = {20.0F, 20.0F};
+    backParams.pixelsPerUnit = 100.0F;
+    backParams.sortingLayer = 1;
+    backParams.tint = {1, 2, 3, 4};
+    backSpriteObject.addComponent<engine::SpriteRenderer>(texture, backParams);
 
     subsystem.beginFrame();
     subsystem.render(scene);
-    engine::unbindAssetsFacade();
 
-    REQUIRE(renderer.drawCalls.size() == 1);
-    CHECK(renderer.drawCalls[0].params.destRect.position.x == 50.0F);
-    CHECK(renderer.drawCalls[0].params.destRect.position.y == 50.0F);
-    CHECK(renderer.drawCalls[0].params.destRect.size == engine::Vector2{20.0F, 20.0F});
-    CHECK(renderer.drawCalls[0].params.sourceRect == params.sourceRect);
-    CHECK(renderer.drawCalls[0].params.flipX);
-    CHECK(renderer.drawCalls[0].params.flipY);
-    CHECK(renderer.drawCalls[0].params.tint.r == 12);
-    CHECK(renderer.drawCalls[0].params.tint.g == 34);
-    CHECK(renderer.drawCalls[0].params.tint.b == 56);
-    CHECK(renderer.drawCalls[0].params.tint.a == 78);
+    REQUIRE(renderer.drawCalls.size() == 2);
+    CHECK(renderer.drawCalls[0].params.tint.r == 1);
+    CHECK(renderer.drawCalls[1].params.destRect.position.x == 50.0F);
+    CHECK(renderer.drawCalls[1].params.destRect.position.y == 50.0F);
+    CHECK(renderer.drawCalls[1].params.destRect.size == engine::Vector2{40.0F, 30.0F});
+    CHECK(renderer.drawCalls[1].params.sourceRect == params.sourceRect);
+    CHECK(renderer.drawCalls[1].params.flipX);
+    CHECK(renderer.drawCalls[1].params.flipY);
+    CHECK(renderer.drawCalls[1].params.tint.r == 12);
+    CHECK(renderer.drawCalls[1].params.tint.g == 34);
+    CHECK(renderer.drawCalls[1].params.tint.b == 56);
+    CHECK(renderer.drawCalls[1].params.tint.a == 78);
     subsystem.endFrame();
 }
 
@@ -222,9 +249,12 @@ TEST_CASE("RenderSubsystem clears submitted items and cameras at endFrame", "[re
 {
     FakeRenderer renderer;
     renderer.outputSize = {100.0F, 100.0F};
-    engine::subsystems::RenderSubsystem subsystem(renderer);
+    TestPaths paths;
+    TestImageLoader imageLoader;
+    engine::subsystems::assets::AssetManager assets{renderer, imageLoader, paths};
+    engine::subsystems::RenderSubsystem subsystem(renderer, assets);
     TestTexture texture;
-    engine::CameraView camera;
+    engine::subsystems::CameraView camera;
 
     subsystem.beginFrame();
     subsystem.submit(makeItem(texture, {0.0F, 0.0F}));
@@ -241,4 +271,30 @@ TEST_CASE("RenderSubsystem clears submitted items and cameras at endFrame", "[re
 
     CHECK(renderer.drawCalls.size() == 1);
     CHECK(renderer.presentCount == 2);
+}
+
+TEST_CASE("RenderSubsystem keeps the current queue unchanged if scene collection throws", "[render][subsystem]")
+{
+    FakeRenderer renderer;
+    TestPaths paths;
+    TestImageLoader imageLoader;
+    engine::subsystems::assets::AssetManager assets{renderer, imageLoader, paths};
+    engine::subsystems::RenderSubsystem subsystem(renderer, assets);
+    TestTexture texture;
+
+    engine::Scene scene{1, "Invalid texture"};
+    engine::Level& level = scene.createLevel("Level");
+    engine::Region& region = level.createRegion("Region");
+    level.activateRegion(region);
+    scene.activateLevel(level);
+    region.createGameObject("Camera").addComponent<engine::Camera>();
+    region.createGameObject("Sprite").addComponent<engine::SpriteRenderer>(engine::TextureHandle{});
+
+    subsystem.beginFrame();
+    subsystem.submit(makeItem(texture, {}));
+    subsystem.submitCamera({});
+    CHECK_THROWS_AS(subsystem.render(scene), std::out_of_range);
+
+    subsystem.render();
+    REQUIRE(renderer.drawCalls.size() == 1);
 }

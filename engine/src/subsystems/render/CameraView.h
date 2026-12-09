@@ -3,7 +3,7 @@
 #include "utils/Rect.h"
 #include "utils/Vector2.h"
 
-namespace engine
+namespace engine::subsystems
 {
     struct CameraView
     {
@@ -13,4 +13,4 @@ namespace engine
         Rect viewport{{0.0F, 0.0F}, {1.0F, 1.0F}};
         int priority{0};
     };
-} // namespace engine
+} // namespace engine::subsystems

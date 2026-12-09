@@ -1,5 +1,6 @@
 #include "backends/sdl3/SDL3PlatformFactory.h"
 
+#include "backends/sdl3/SDL3ImageLoader.h"
 #include "backends/sdl3/SDL3InputSource.h"
 #include "backends/sdl3/SDL3PlatformPaths.h"
 #include "backends/sdl3/SDL3Renderer.h"
@@ -45,5 +46,10 @@ namespace engine::backends
             throw std::invalid_argument("SDL3PlatformFactory requires an SDL3Window");
         }
         return std::make_unique<SDL3Renderer>(sdlWindow->getNativeHandle(), sdlWindow->getConfig().vsync);
+    }
+
+    std::unique_ptr<platform::IImageLoader> SDL3PlatformFactory::createImageLoader()
+    {
+        return std::make_unique<SDL3ImageLoader>();
     }
 } // namespace engine::backends

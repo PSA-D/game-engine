@@ -1,5 +1,6 @@
 #include "subsystems/assets/AssetManager.h"
 
+#include "platform/IImageLoader.h"
 #include "platform/IPlatformPaths.h"
 #include "platform/ImageData.h"
 #include "subsystems/assets/AnimationClip.h"
@@ -48,16 +49,21 @@ namespace engine::subsystems::assets
     } // namespace
 
     AssetManager::AssetManager(platform::IRenderer& assetRenderer,
+                               platform::IImageLoader& assetImageLoader,
                                platform::IAudioBackend& assetAudioBackend,
                                const platform::IPlatformPaths& assetPaths)
         : renderer(assetRenderer)
+        , imageLoader(assetImageLoader)
         , audioBackend(&assetAudioBackend)
         , paths(assetPaths)
     {
     }
 
-    AssetManager::AssetManager(platform::IRenderer& assetRenderer, const platform::IPlatformPaths& assetPaths)
+    AssetManager::AssetManager(platform::IRenderer& assetRenderer,
+                               platform::IImageLoader& assetImageLoader,
+                               const platform::IPlatformPaths& assetPaths)
         : renderer(assetRenderer)
+        , imageLoader(assetImageLoader)
         , audioBackend(nullptr)
         , paths(assetPaths)
     {
@@ -74,7 +80,7 @@ namespace engine::subsystems::assets
             return *existing;
         }
 
-        auto proxy = std::make_unique<TextureProxy>(toUtf8Path(resolvedPath), renderer);
+        auto proxy = std::make_unique<TextureProxy>(toUtf8Path(resolvedPath), renderer, imageLoader);
         return textures.add(cacheKey, std::move(proxy));
     }
 
@@ -101,7 +107,7 @@ namespace engine::subsystems::assets
             }
 
             ImageData image{data.width, data.height, std::move(data.pixels)};
-            auto proxy = std::make_unique<TextureProxy>(std::move(image), renderer);
+            auto proxy = std::make_unique<TextureProxy>(std::move(image), renderer, imageLoader);
             return textures.add(cacheKey, std::move(proxy));
         }
 

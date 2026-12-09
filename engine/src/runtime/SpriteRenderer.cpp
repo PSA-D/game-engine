@@ -1,4 +1,4 @@
-#include "components/SpriteRenderer.h"
+#include "runtime/SpriteRenderer.h"
 
 namespace engine
 {

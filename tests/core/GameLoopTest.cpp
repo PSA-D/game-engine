@@ -1,9 +1,15 @@
 #include "core/GameLoop.h"
 
+#include "platform/IImageLoader.h"
+#include "platform/IPlatformPaths.h"
+#include "platform/IRenderer.h"
+#include "platform/IWindow.h"
 #include "platform/headless/HeadlessInputSource.h"
+#include "platform/headless/HeadlessPlatformFactory.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
 #include "subsystems/animation/AnimationSubsystem.h"
+#include "subsystems/assets/AssetManager.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
 #include "subsystems/editor/LevelEditor.h"
@@ -20,12 +26,18 @@ namespace engine
     {
         EventBus eventBus;
         SceneManager sceneManager{eventBus};
+        platform::HeadlessPlatformFactory factory;
+        auto window = factory.createWindow(platform::WindowConfig{});
+        auto renderer = factory.createRenderer(*window);
+        auto imageLoader = factory.createImageLoader();
+        auto paths = factory.createPlatformPaths();
+        subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
         platform::HeadlessInputSource inputSource;
         subsystems::InputSubsystem input{inputSource};
         subsystems::PhysicsSubsystem physics;
         subsystems::AnimationSubsystem animation;
         subsystems::AudioSubsystem audio;
-        subsystems::RenderSubsystem render;
+        subsystems::RenderSubsystem render{*renderer, assets};
         subsystems::AISubsystem ai;
         subsystems::UISubsystem ui;
         subsystems::DebugSubsystem debug;

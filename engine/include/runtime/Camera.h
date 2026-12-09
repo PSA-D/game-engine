@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runtime/Component.h"
+#include "Component.h"
 #include "utils/Rect.h"
 
 namespace engine

@@ -1,16 +1,16 @@
-#include "components/Camera.h"
-#include "components/SpriteRenderer.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/AssetsFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
 #include "runtime/BehaviourScript.h"
+#include "runtime/Camera.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
 #include "runtime/Scene.h"
 #include "runtime/SceneManager.h"
+#include "runtime/SpriteRenderer.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -153,13 +153,14 @@ namespace
         }
 
         engine::GameObject& cameraObject = scene.createGameObject("Demo camera");
-        cameraObject.addComponent<engine::Camera>();
+        auto& camera = cameraObject.addComponent<engine::Camera>();
+        camera.zoom = 100.0F;
 
         engine::GameObject& player =
             addSprite(scene, "Player GameObject", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
         player.addComponent<SpinBehaviour>();
-        addSprite(scene, "Left GameObject", texture, {-250.0F, 48.0F}, {128.0F, 128.0F}, {255, 125, 90, 255});
-        addSprite(scene, "Right GameObject", texture, {250.0F, -48.0F}, {128.0F, 128.0F}, {255, 210, 80, 255});
+        addSprite(scene, "Left GameObject", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
+        addSprite(scene, "Right GameObject", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
         return scene;
     }
 } // namespace

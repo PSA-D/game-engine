@@ -1,16 +1,17 @@
 #include "subsystems/render/RenderSubsystem.h"
 
-#include "components/Camera.h"
-#include "components/SpriteRenderer.h"
-#include "core/facades/AssetsFacadeBinding.h"
 #include "platform/DrawParams.h"
+#include "runtime/Camera.h"
 #include "runtime/Scene.h"
+#include "runtime/SpriteRenderer.h"
 #include "runtime/Transform.h"
+#include "subsystems/assets/AssetManager.h"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace engine::subsystems
 {
@@ -48,8 +49,10 @@ namespace engine::subsystems
         }
     } // namespace
 
-    RenderSubsystem::RenderSubsystem(platform::IRenderer& rendererInterface) noexcept
-        : renderer(&rendererInterface)
+    RenderSubsystem::RenderSubsystem(platform::IRenderer& rendererInterface,
+                                     assets::AssetManager& assetManagerInterface) noexcept
+        : renderer(rendererInterface)
+        , assetManager(assetManagerInterface)
     {
     }
 
@@ -57,10 +60,7 @@ namespace engine::subsystems
     {
         queue.clear();
         cameras.clear();
-        if (renderer != nullptr)
-        {
-            renderer->clear(clearColor);
-        }
+        renderer.clear(clearColor);
     }
 
     void RenderSubsystem::submit(const RenderItem& item)
@@ -75,16 +75,7 @@ namespace engine::subsystems
 
     void RenderSubsystem::render()
     {
-        if (renderer == nullptr)
-        {
-            if (!queue.getItems().empty() || !cameras.empty())
-            {
-                throw std::logic_error("RenderSubsystem requires an IRenderer to draw submitted items");
-            }
-            return;
-        }
-
-        const Vector2 outputSize = renderer->getOutputSize();
+        const Vector2 outputSize = renderer.getOutputSize();
         if (!std::isfinite(outputSize.x) || !std::isfinite(outputSize.y) || outputSize.x < 1.0F ||
             outputSize.y < 1.0F || static_cast<double>(outputSize.x) > std::numeric_limits<int>::max() ||
             static_cast<double>(outputSize.y) > std::numeric_limits<int>::max())
@@ -112,13 +103,19 @@ namespace engine::subsystems
             visibleQueue.sort();
             for (const RenderItem& item : visibleQueue.getItems())
             {
-                renderer->drawTexture(*item.texture, toDrawParams(item, camera, outputSize));
+                if (item.texture == nullptr)
+                {
+                    throw std::logic_error("RenderQueue contains an item without a texture");
+                }
+                renderer.drawTexture(*item.texture, toDrawParams(item, camera, outputSize));
             }
         }
     }
 
     void RenderSubsystem::render(Scene& scene)
     {
+        std::vector<CameraView> sceneCameras;
+        std::vector<RenderItem> sceneItems;
         for (Camera* camera : scene.findComponents<Camera>())
         {
             if (!camera->isEnabled())
@@ -133,7 +130,7 @@ namespace engine::subsystems
             view.zoom = camera->zoom;
             view.viewport = camera->viewport;
             view.priority = camera->priority;
-            submitCamera(view);
+            sceneCameras.push_back(view);
         }
 
         for (SpriteRenderer* sprite : scene.findComponents<SpriteRenderer>())
@@ -145,21 +142,43 @@ namespace engine::subsystems
 
             const SpriteDrawParams& params = sprite->getDrawParams();
             Transform& transform = sprite->getOwner().getTransform();
+            if (!std::isfinite(params.pixelsPerUnit) || params.pixelsPerUnit <= 0.0F)
+            {
+                throw std::invalid_argument("Sprite pixelsPerUnit must be finite and greater than zero");
+            }
+
             RenderItem item;
-            item.texture = &getTextureForRendering(sprite->getTextureHandle());
+            item.texture = &assetManager.getTexture(sprite->getTextureHandle()).getReal();
             item.sourceRect = params.sourceRect;
-            item.position = transform.getWorldPosition();
-            item.position.x += params.destRect.position.x;
-            item.position.y += params.destRect.position.y;
+            const Vector2 worldScale = transform.getWorldScale();
+            const float cosine = std::cos(transform.getWorldRotation());
+            const float sine = std::sin(transform.getWorldRotation());
+            const float offsetX = params.destRect.position.x / params.pixelsPerUnit * worldScale.x;
+            const float offsetY = params.destRect.position.y / params.pixelsPerUnit * worldScale.y;
+            const Vector2 worldPosition = transform.getWorldPosition();
+            item.position = {worldPosition.x + (cosine * offsetX) - (sine * offsetY),
+                             worldPosition.y + (sine * offsetX) + (cosine * offsetY)};
             item.rotation = transform.getWorldRotation() + params.rotation;
             item.pivot = params.pivot;
-            item.size = params.destRect.size;
+            item.size = {params.destRect.size.x / params.pixelsPerUnit * std::abs(worldScale.x),
+                         params.destRect.size.y / params.pixelsPerUnit * std::abs(worldScale.y)};
             item.flipX = params.flipX;
-            item.flipY = params.flipY;
+            item.flipY = params.flipY != (worldScale.y < 0.0F);
             item.tint = params.tint;
-            submit(item);
+            item.sortingLayer = params.sortingLayer;
+            item.orderInLayer = params.orderInLayer;
+            sceneItems.push_back(item);
         }
 
+        auto nextCameras = cameras;
+        auto nextQueue = queue;
+        nextCameras.insert(nextCameras.end(), sceneCameras.begin(), sceneCameras.end());
+        for (const RenderItem& item : sceneItems)
+        {
+            nextQueue.add(item);
+        }
+        cameras = std::move(nextCameras);
+        queue = std::move(nextQueue);
         render();
     }
 
@@ -167,10 +186,7 @@ namespace engine::subsystems
     {
         queue.clear();
         cameras.clear();
-        if (renderer != nullptr)
-        {
-            renderer->present();
-        }
+        renderer.present();
     }
 
     void RenderSubsystem::setClearColor(const Color& color) noexcept

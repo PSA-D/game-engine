@@ -9,8 +9,9 @@ subsystems, the asset manager, and proxy implementations stay private under `eng
 `TextureHandle` values from `AssetsFacade` and passes those handles to `SpriteRenderer`, without depending on renderer
 or platform types.
 
-Game code loads file textures or creates an in-memory RGBA texture through `AssetsFacade`. `TextureData` contains
-row-major RGBA8 pixels. `SpriteRenderer` stores a `TextureHandle`, so game code does not need renderer interfaces.
+Game code loads file textures or creates an in-memory RGBA texture through `AssetsFacade`. `runtime/TextureData.h`
+defines the row-major RGBA8 payload accepted by that facade. `SpriteRenderer` stores a `TextureHandle`, so game code
+does not need renderer interfaces.
 `EngineImpl` constructs the asset manager with its selected renderer and platform paths, so the same asset API works
 with SDL3 and the headless renderer.
 
@@ -19,8 +20,10 @@ used. `unload(handle)` releases that resource but keeps its handle and path in t
 `unloadAll()` clears the caches and invalidates their handles. `preloadAll()` forces all cached texture and audio proxies
 to load and optionally reports `(loaded, total)` after each resource.
 
-Textures are decoded through SDL3_image with PNG and JPEG support enabled in the vcpkg manifest. The engine converts
-decoded pixels to its private renderer upload contract.
+Textures are decoded to RGBA8 by the platform image loader (SDL3_image in the SDL3 backend) with PNG and JPEG support
+enabled in the vcpkg manifest. `SpriteRenderer` is a runtime component; `RenderSubsystem` collects enabled sprites and
+cameras, culls them per camera, sorts visible items by sorting layer and order, and translates world-space positions,
+zoom, viewport, pivot, rotation, pixel density, transform scale, flip, and tint into platform draw parameters.
 
 Animation clip metadata is JSON. For example, `assets/animations/walk.json` can contain:
 

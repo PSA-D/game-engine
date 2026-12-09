@@ -1,10 +1,10 @@
 #pragma once
 
-#include "systems/render/RenderItem.h"
+#include "subsystems/render/RenderItem.h"
 
 #include <vector>
 
-namespace engine
+namespace engine::subsystems
 {
     class RenderQueue
     {
@@ -17,4 +17,4 @@ namespace engine
     private:
         std::vector<RenderItem> items;
     };
-} // namespace engine
+} // namespace engine::subsystems

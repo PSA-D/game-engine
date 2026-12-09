@@ -1,5 +1,6 @@
 #pragma once
 
+#include "backends/sdl3/SDL3ImageLoader.h"
 #include "platform/IAudioBackend.h"
 #include "platform/IPlatformPaths.h"
 #include "platform/IRenderer.h"
@@ -20,6 +21,8 @@
 
 namespace engine::test
 {
+    using TestImageLoader = backends::SDL3ImageLoader;
+
     class TemporaryAssetRoot final : public platform::IPlatformPaths
     {
     public:

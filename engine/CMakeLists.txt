@@ -8,7 +8,7 @@ add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
         include/core/EngineConfig.h
-        include/assets/TextureData.h
+        include/runtime/TextureData.h
         include/facades/Time.h
         include/facades/AssetsFacade.h
         include/facades/InputFacade.h
@@ -28,8 +28,8 @@ add_library(engine STATIC
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
-        include/components/SpriteRenderer.h
-        include/components/Camera.h
+        include/runtime/SpriteRenderer.h
+        include/runtime/Camera.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -82,7 +82,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-        src/components/SpriteRenderer.cpp
+        src/runtime/SpriteRenderer.cpp
 
         # Platform
         src/platform/DrawParams.h
@@ -91,6 +91,7 @@ add_library(engine STATIC
         src/platform/IAudioClip.h
         src/platform/ImageData.h
         src/platform/IInputSource.h
+        src/platform/IImageLoader.h
         src/platform/INativeEventListener.h
         src/platform/IPlatformFactory.h
         src/platform/IPlatformPaths.h
@@ -105,6 +106,8 @@ add_library(engine STATIC
         src/backends/null/NullRenderer.h
         src/backends/sdl3/SDL3InputSource.cpp
         src/backends/sdl3/SDL3InputSource.h
+        src/backends/sdl3/SDL3ImageLoader.cpp
+        src/backends/sdl3/SDL3ImageLoader.h
         src/backends/sdl3/SDL3KeyMap.cpp
         src/backends/sdl3/SDL3KeyMap.h
         src/backends/sdl3/SDL3Renderer.cpp
@@ -138,14 +141,12 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
         src/subsystems/render/RenderSubsystem.cpp
-        src/systems/render/Culler.cpp
-        src/systems/render/RenderQueue.cpp
-        src/systems/RenderSystem.cpp
-        src/systems/RenderSystem.h
-        src/systems/render/CameraView.h
-        src/systems/render/Culler.h
-        src/systems/render/RenderItem.h
-        src/systems/render/RenderQueue.h
+        src/subsystems/render/Culler.cpp
+        src/subsystems/render/RenderQueue.cpp
+        src/subsystems/render/CameraView.h
+        src/subsystems/render/Culler.h
+        src/subsystems/render/RenderItem.h
+        src/subsystems/render/RenderQueue.h
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h

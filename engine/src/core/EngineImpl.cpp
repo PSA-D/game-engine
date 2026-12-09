@@ -16,8 +16,10 @@ namespace engine
         , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
+        , imageLoader(factory->createImageLoader())
+        , assets(*renderer, *imageLoader, *paths)
         , input(*inputSource)
-        , render(*renderer)
+        , render(*renderer, assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
         , gameLoop(
@@ -25,8 +27,7 @@ namespace engine
     {
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
-        assetManager = std::make_unique<subsystems::assets::AssetManager>(*renderer, *paths);
-        bindAssetsFacade(*assetManager);
+        bindAssetsFacade(assets);
 
         const Size size = window->getSize();
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height

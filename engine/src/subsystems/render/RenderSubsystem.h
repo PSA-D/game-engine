@@ -1,9 +1,10 @@
 #pragma once
 
 #include "platform/IRenderer.h"
-#include "systems/render/CameraView.h"
-#include "systems/render/Culler.h"
-#include "systems/render/RenderQueue.h"
+#include "subsystems/assets/AssetManager.h"
+#include "subsystems/render/CameraView.h"
+#include "subsystems/render/Culler.h"
+#include "subsystems/render/RenderQueue.h"
 #include "utils/Color.h"
 
 #include <vector>
@@ -18,8 +19,7 @@ namespace engine::subsystems
     class RenderSubsystem
     {
     public:
-        RenderSubsystem() noexcept = default;
-        explicit RenderSubsystem(platform::IRenderer& renderer) noexcept;
+        RenderSubsystem(platform::IRenderer& renderer, assets::AssetManager& assetManager) noexcept;
 
         void beginFrame();
         void submit(const RenderItem& item);
@@ -30,7 +30,8 @@ namespace engine::subsystems
         void setClearColor(const Color& color) noexcept;
 
     private:
-        platform::IRenderer* renderer{nullptr};
+        platform::IRenderer& renderer;
+        assets::AssetManager& assetManager;
         Color clearColor{};
         RenderQueue queue;
         std::vector<CameraView> cameras;

@@ -1,11 +1,12 @@
 #pragma once
 
 #include "platform/ITexture.h"
+#include "runtime/AssetHandles.h"
 #include "utils/Color.h"
 #include "utils/Rect.h"
 #include "utils/Vector2.h"
 
-namespace engine
+namespace engine::subsystems
 {
     struct RenderItem
     {
@@ -21,4 +22,4 @@ namespace engine
         int sortingLayer{0};
         int orderInLayer{0};
     };
-} // namespace engine
+} // namespace engine::subsystems

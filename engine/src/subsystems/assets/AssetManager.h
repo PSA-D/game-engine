@@ -1,7 +1,7 @@
 #pragma once
 
-#include "assets/TextureData.h"
 #include "runtime/AssetHandles.h"
+#include "runtime/TextureData.h"
 #include "subsystems/assets/AssetCache.h"
 
 #include <cstddef>
@@ -13,6 +13,7 @@
 namespace engine::platform
 {
     class IAudioBackend;
+    class IImageLoader;
     class IPlatformPaths;
     class IRenderer;
 } // namespace engine::platform
@@ -29,9 +30,12 @@ namespace engine::subsystems::assets
         using PreloadProgress = std::function<void(std::size_t loaded, std::size_t total)>;
 
         AssetManager(platform::IRenderer& renderer,
+                     platform::IImageLoader& imageLoader,
                      platform::IAudioBackend& audioBackend,
                      const platform::IPlatformPaths& paths);
-        AssetManager(platform::IRenderer& renderer, const platform::IPlatformPaths& paths);
+        AssetManager(platform::IRenderer& renderer,
+                     platform::IImageLoader& imageLoader,
+                     const platform::IPlatformPaths& paths);
         ~AssetManager();
         AssetManager(const AssetManager&) = delete;
         auto operator=(const AssetManager&) -> AssetManager& = delete;
@@ -64,6 +68,7 @@ namespace engine::subsystems::assets
         [[nodiscard]] std::filesystem::path resolvePath(const std::string& path, std::string& cacheKey) const;
 
         platform::IRenderer& renderer;
+        platform::IImageLoader& imageLoader;
         platform::IAudioBackend* audioBackend;
         const platform::IPlatformPaths& paths;
         AssetCache<TextureProxy> textures;

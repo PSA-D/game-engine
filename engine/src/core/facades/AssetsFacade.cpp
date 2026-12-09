@@ -4,7 +4,6 @@
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AssetManager.h"
 #include "subsystems/assets/AudioClipProxy.h"
-#include "subsystems/assets/TextureProxy.h"
 
 #include <stdexcept>
 #include <utility>
@@ -43,11 +42,6 @@ namespace engine
     TextureHandle AssetsFacade::createTexture(TextureData data)
     {
         return assets().createTexture(std::move(data));
-    }
-
-    platform::ITexture& getTextureForRendering(TextureHandle handle)
-    {
-        return assets().getTexture(handle).getReal();
     }
 
     AudioClipHandle AssetsFacade::loadAudioClip(const std::string& path)

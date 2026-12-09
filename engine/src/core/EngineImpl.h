@@ -4,6 +4,7 @@
 #include "core/EngineConfig.h"
 #include "core/GameLoop.h"
 #include "facades/PersistenceFacade.h"
+#include "platform/IImageLoader.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
 #include "platform/IRenderer.h"
@@ -56,7 +57,8 @@ namespace engine
         std::unique_ptr<platform::IInputSource> inputSource;
 
         std::unique_ptr<platform::IPlatformPaths> paths;
-        std::unique_ptr<subsystems::assets::AssetManager> assetManager;
+        std::unique_ptr<platform::IImageLoader> imageLoader;
+        subsystems::assets::AssetManager assets;
 
         // 2. Subsystemen, in de volgorde van het KD
         subsystems::InputSubsystem input;

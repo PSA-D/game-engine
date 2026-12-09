@@ -1,21 +1,23 @@
-#include "systems/render/RenderQueue.h"
+#include "subsystems/render/RenderQueue.h"
 
 #include <algorithm>
-#include <functional>
-
-namespace engine
+#include <stdexcept>
+namespace engine::subsystems
 {
     void RenderQueue::add(RenderItem item)
     {
+        if (item.texture == nullptr)
+        {
+            throw std::invalid_argument("RenderItem must reference a texture");
+        }
         items.push_back(item);
     }
 
     void RenderQueue::sort()
     {
-        const std::less<const platform::ITexture*> textureLess;
         std::stable_sort(items.begin(),
                          items.end(),
-                         [&textureLess](const RenderItem& left, const RenderItem& right)
+                         [](const RenderItem& left, const RenderItem& right)
                          {
                              if (left.sortingLayer != right.sortingLayer)
                              {
@@ -25,7 +27,7 @@ namespace engine
                              {
                                  return left.orderInLayer < right.orderInLayer;
                              }
-                             return textureLess(left.texture, right.texture);
+                             return false;
                          });
     }
 
@@ -38,4 +40,4 @@ namespace engine
     {
         items.clear();
     }
-} // namespace engine
+} // namespace engine::subsystems

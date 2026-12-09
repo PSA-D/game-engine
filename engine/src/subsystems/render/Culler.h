@@ -1,10 +1,10 @@
 #pragma once
 
-#include "systems/render/CameraView.h"
-#include "systems/render/RenderItem.h"
+#include "subsystems/render/CameraView.h"
+#include "subsystems/render/RenderItem.h"
 #include "utils/Size.h"
 
-namespace engine
+namespace engine::subsystems
 {
     class Culler
     {
@@ -13,4 +13,4 @@ namespace engine
                                      const CameraView& view,
                                      const Size& outputSize) const noexcept;
     };
-} // namespace engine
+} // namespace engine::subsystems
