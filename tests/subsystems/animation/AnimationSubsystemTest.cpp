@@ -1,21 +1,38 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 
-#include "runtime/GameObject.h"
+#include "runtime/Animator.h"
+#include "runtime/Level.h"
+#include "runtime/Region.h"
 #include "runtime/Scene.h"
+#include "runtime/SpriteRenderer.h"
 #include "subsystems/animation/ITween.h"
 #include "subsystems/animation/TweenHandle.h"
+#include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AssetManager.h"
+#include "subsystems/assets/SpriteSheet.h"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cstddef>
 #include <memory>
 
+using Catch::Approx;
+using engine::AnimationClipHandle;
+using engine::Animator;
 using engine::GameObject;
+using engine::Level;
+using engine::PlaybackState;
+using engine::Rect;
+using engine::Region;
 using engine::Scene;
+using engine::SpriteRenderer;
+using engine::TextureHandle;
 using engine::subsystems::AnimationSubsystem;
 using engine::subsystems::ITween;
 using engine::subsystems::TweenHandle;
+using engine::subsystems::assets::AnimationClip;
 using engine::subsystems::assets::AssetManager;
+using engine::subsystems::assets::SpriteSheet;
 
 namespace
 {
@@ -120,4 +137,37 @@ TEST_CASE("AnimationSubsystem removeTweensOf removes only matching target tweens
 
     CHECK(updatesA == 0);
     CHECK(updatesB == 1);
+}
+
+TEST_CASE("AnimationSubsystem ignores null tweens and stale or invalid handles", "[animation][subsystem]")
+{
+    SubsystemFixture fx;
+
+    // 1. Null tween returns invalid handle
+    const TweenHandle invalidHandle = fx.subsystem.addTween(nullptr);
+    CHECK(invalidHandle.id == 0);
+    CHECK(invalidHandle.generation == 0);
+
+    // 2. Removing invalid / out-of-range handles is a safe no-op
+    fx.subsystem.removeTween(TweenHandle{.id = 0, .generation = 1});
+    fx.subsystem.removeTween(TweenHandle{.id = 999, .generation = 1});
+
+    // 3. Stale handle from a finished tween must NOT remove a new tween reusing the same slot
+    int updatesFirst = 0;
+    int updatesSecond = 0;
+
+    const TweenHandle staleHandle = fx.subsystem.addTween(std::make_unique<StubTween>(nullptr, 1, &updatesFirst));
+    fx.subsystem.update(0.1F, fx.scene); // finishes first tween and frees slot 1
+    CHECK(updatesFirst == 1);
+
+    const TweenHandle activeHandle = fx.subsystem.addTween(std::make_unique<StubTween>(nullptr, 5, &updatesSecond));
+    REQUIRE(activeHandle.id == staleHandle.id);
+    REQUIRE(activeHandle.generation != staleHandle.generation);
+
+    // Attempt to remove using the old staleHandle
+    fx.subsystem.removeTween(staleHandle);
+
+    // The new tween in slot 1 must still be alive and receive updates
+    fx.subsystem.update(0.1F, fx.scene);
+    CHECK(updatesSecond == 1);
 }

@@ -62,6 +62,7 @@ add_library(engine STATIC
         include/runtime/Camera.h
         include/runtime/Animator.h
 
+
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -133,6 +134,8 @@ add_library(engine STATIC
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
         src/runtime/AudioSource.cpp
+        src/runtime/Animator.cpp
+
         src/runtime/SpriteRenderer.cpp
 
         # Platform
@@ -290,6 +293,7 @@ add_library(engine STATIC
         include/runtime/SpriteRenderer.h
         src/runtime/SpriteRenderer.cpp
         src/platform/headless/NullRenderer.h
+
 
 )
 
