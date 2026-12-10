@@ -6,7 +6,6 @@
 #include "runtime/SpriteRenderer.h"
 #include "runtime/Transform.h"
 #include "subsystems/assets/AssetManager.h"
-#include "subsystems/assets/TextureProxy.h"
 
 #include <algorithm>
 #include <cmath>
