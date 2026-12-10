@@ -5,12 +5,17 @@
 #include "GameLoop.h"
 #include "SteadyClock.h"
 #include "core/EngineConfig.h"
+#include "core/GameLoop.h"
+#include "facades/PersistenceFacade.h"
+#include "platform/IImageLoader.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
+#include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
 #include "subsystems/animation/AnimationSubsystem.h"
+#include "subsystems/assets/AssetManager.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
 #include "subsystems/editor/LevelEditor.h"
@@ -51,14 +56,14 @@ namespace engine
         // 1. Platform
         std::unique_ptr<platform::IPlatformFactory> factory;
         std::unique_ptr<platform::IWindow> window;
-        // renderer komt HIER (na window, voor inputSource)
+        std::unique_ptr<platform::IRenderer> renderer;
         std::unique_ptr<platform::IInputSource> inputSource;
 
-        // audioBackend, paths komen hier
         std::unique_ptr<platform::IPlatformPaths> paths;
+        std::unique_ptr<platform::IImageLoader> imageLoader;
+        subsystems::assets::AssetManager assets;
 
         // 2. Subsystemen, in de volgorde van het KD
-        // assets komt hier
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;

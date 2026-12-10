@@ -6,6 +6,8 @@
 #include "FakeClock.h"
 #include "SpyLoopPhases.h"
 #include "TimeTestAccess.h"
+#include "core/FrameTimer.h"
+#include "facades/Time.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>

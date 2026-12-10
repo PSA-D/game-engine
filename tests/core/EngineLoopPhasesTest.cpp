@@ -9,7 +9,11 @@
 #include "TimeTestAccess.h"
 #include "core/GameLoop.h"
 #include "facades/Time.h"
+#include "platform/IImageLoader.h"
+#include "platform/IPlatformPaths.h"
+#include "platform/IRenderer.h"
 #include "platform/headless/HeadlessInputSource.h"
+#include "platform/headless/HeadlessPlatformFactory.h"
 #include "runtime/BehaviourScript.h"
 #include "runtime/EventBus.h"
 #include "runtime/GameObject.h"
@@ -29,6 +33,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
+#include <memory>
 #include <vector>
 
 namespace engine
@@ -72,12 +77,18 @@ namespace engine
 
             EventBus eventBus;
             SceneManager sceneManager{eventBus};
+            platform::HeadlessPlatformFactory factory;
+            std::unique_ptr<platform::IWindow> window{factory.createWindow(platform::WindowConfig{})};
+            std::unique_ptr<platform::IRenderer> renderer{factory.createRenderer(*window)};
+            std::unique_ptr<platform::IImageLoader> imageLoader{factory.createImageLoader()};
+            std::unique_ptr<platform::IPlatformPaths> paths{factory.createPlatformPaths()};
+            subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
             platform::HeadlessInputSource inputSource;
             subsystems::InputSubsystem input{inputSource};
             subsystems::PhysicsSubsystem physics;
             subsystems::AnimationSubsystem animation;
             subsystems::AudioSubsystem audio;
-            subsystems::RenderSubsystem render;
+            subsystems::RenderSubsystem render{*renderer, assets};
             subsystems::AISubsystem ai;
             subsystems::UISubsystem ui;
             subsystems::DebugSubsystem debug;

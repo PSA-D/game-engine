@@ -20,6 +20,14 @@ add_executable(EngineTests
         core/TimeTestAccess.h
         platform/HeadlessPlatformTest.cpp
         test_game_object.cpp
+        render/RenderQueueTest.cpp
+        render/RenderSubsystemTest.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE

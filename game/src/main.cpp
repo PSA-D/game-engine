@@ -1,21 +1,31 @@
-#include "../../engine/src/core/GameLoop.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
+#include "facades/AssetsFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
+#include "runtime/BehaviourScript.h"
+#include "runtime/Camera.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
+#include "runtime/Scene.h"
 #include "runtime/SceneManager.h"
+#include "runtime/SpriteRenderer.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
+#include <stdexcept>
+#include <string_view>
+#include <vector>
 
 namespace
 {
     constexpr engine::Size windowSize{1280, 720};
     constexpr const char* SAVE_SLOT = "demo";
+    constexpr int textureSize{64};
 
     class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
     {
@@ -48,6 +58,111 @@ namespace
                 std::cout << "Jump ended" << "\n";
         }
     };
+
+    class SpinBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        explicit SpinBehaviour(engine::GameObject& owner) noexcept
+            : BehaviourScript(owner)
+        {
+        }
+
+        void onUpdate() override
+        {
+            rotation += 0.01F;
+            getOwner().getTransform().setLocalRotation(rotation);
+        }
+
+    private:
+        float rotation{0.0F};
+    };
+
+    auto makeDemoTexture() -> engine::TextureData
+    {
+        engine::TextureData image;
+        image.width = textureSize;
+        image.height = textureSize;
+        const std::size_t imageWidth = static_cast<std::size_t>(textureSize);
+        image.pixels.resize(imageWidth * imageWidth * 4U);
+
+        constexpr int radius = 29;
+        constexpr int outlineRadius = 23;
+        const int center = textureSize / 2;
+        for (int y = 0; y < textureSize; ++y)
+        {
+            for (int x = 0; x < textureSize; ++x)
+            {
+                const int dx = x - center;
+                const int dy = y - center;
+                const int distanceSquared = (dx * dx) + (dy * dy);
+                engine::Color color{0, 0, 0, 0};
+                if (distanceSquared <= radius * radius)
+                {
+                    if (distanceSquared >= outlineRadius * outlineRadius)
+                    {
+                        color = {20, 28, 54, 255};
+                    }
+                    else if (((x / 8) + (y / 8)) % 2 == 0)
+                    {
+                        color = {255, 255, 255, 255};
+                    }
+                    else
+                    {
+                        color = {205, 230, 255, 255};
+                    }
+                }
+
+                const std::size_t pixel = (static_cast<std::size_t>(y) * imageWidth + static_cast<std::size_t>(x)) * 4U;
+                image.pixels[pixel] = color.r;
+                image.pixels[pixel + 1] = color.g;
+                image.pixels[pixel + 2] = color.b;
+                image.pixels[pixel + 3] = color.a;
+            }
+        }
+        return image;
+    }
+
+    auto addSprite(engine::Scene& scene,
+                   std::string_view name,
+                   engine::TextureHandle texture,
+                   engine::Vector2 position,
+                   engine::Vector2 size,
+                   engine::Color tint) -> engine::GameObject&
+    {
+        engine::GameObject& object = scene.createGameObject(name);
+        object.getTransform().setLocalPosition(position);
+
+        engine::SpriteDrawParams params;
+        params.destRect.size = size;
+        params.tint = tint;
+        object.addComponent<engine::SpriteRenderer>(texture, params);
+        return object;
+    }
+
+    auto createDemoScene(engine::Engine& game, engine::TextureHandle texture) -> engine::Scene&
+    {
+        engine::SceneManager& sceneManager = game.getSceneManager();
+        engine::Scene& scene = sceneManager.createScene("Rendering demo");
+        engine::Level& level = scene.createLevel("Demo level");
+        scene.activateLevel(level);
+        engine::Region& region = level.createRegion("Demo region");
+        level.activateRegion(region);
+        if (!sceneManager.activateScene(scene))
+        {
+            throw std::logic_error("Could not activate rendering demo scene");
+        }
+
+        engine::GameObject& cameraObject = scene.createGameObject("Demo camera");
+        auto& camera = cameraObject.addComponent<engine::Camera>();
+        camera.zoom = 100.0F;
+
+        engine::GameObject& player =
+            addSprite(scene, "Player GameObject", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
+        player.addComponent<SpinBehaviour>();
+        addSprite(scene, "Left GameObject", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
+        addSprite(scene, "Right GameObject", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
+        return scene;
+    }
 } // namespace
 
 auto main() -> int
@@ -69,22 +184,20 @@ auto main() -> int
         engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
-        engine::Scene& scene = game.getSceneManager().createScene("MainScene");
-        engine::Level& level = scene.createLevel("Level1");
-        engine::Region& region = level.createRegion("Main");
+        {
+            const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
+            engine::Scene& scene = createDemoScene(game, texture);
+            engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
+            inputPlayer.addComponent<PlayerController>();
+            const auto listener = std::make_unique<PlayerController>(inputPlayer);
+            engine::InputFacade::addKeyListener(listener.get());
 
-        level.activateRegion(region);
-        scene.activateLevel(level);
-
-        engine::GameObject& player = region.createGameObject("Player");
-        player.addComponent<PlayerController>();
-
-        game.getSceneManager().activateScene(scene);
-
-        const auto listener = std::make_unique<PlayerController>(player);
-        engine::InputFacade::addKeyListener(listener.get());
-
-        game.run();
+            game.run();
+            if (!game.getSceneManager().unloadScene(scene))
+            {
+                throw std::logic_error("Could not unload rendering demo scene");
+            }
+        }
     }
     catch (const std::exception& e)
     {
