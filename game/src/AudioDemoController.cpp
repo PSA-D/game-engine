@@ -452,17 +452,18 @@ namespace demo
     void AudioDemoController::activateLevelSoundtrack(bool toLevelOne)
     {
         activeLevelIsOne_ = toLevelOne;
+        level1Music_.stop();
+        level2Music_.stop();
+
         if (activeLevelIsOne_)
         {
             scene_.activateLevel(level1_);
-            level2Music_.stop();
             level1Music_.setVolume(1.0F);
             level1Music_.play(true);
         }
         else
         {
             scene_.activateLevel(level2_);
-            level1Music_.stop();
             level2Music_.setVolume(1.0F);
             level2Music_.play(true);
         }

@@ -144,10 +144,10 @@ namespace
     }
 
     auto configureAudioSource(engine::GameObject& object,
-                              std::string_view assetId,
-                              engine::AudioCategory category,
-                              bool looping,
-                              float volume) -> engine::AudioSource&
+                                  const char* assetId,
+                                  engine::AudioCategory category,
+                                  bool looping,
+                                  float volume) -> engine::AudioSource&
     {
         auto& source = object.addComponent<engine::AudioSource>();
         source.setAudioClip(demo::resolveClipHandle(assetId));

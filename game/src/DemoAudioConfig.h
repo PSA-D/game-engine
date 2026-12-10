@@ -2,6 +2,7 @@
 
 #include "runtime/AssetHandles.h"
 #include "runtime/AudioSource.h"
+#include "facades/AssetsFacade.h"
 #include "utils/Size.h"
 
 #include <algorithm>
@@ -71,10 +72,8 @@ namespace demo
         return "Exploration";
     }
 
-    // TODO: Vervang dit door de publieke Assets-facade (bijv. Assets::LoadAudioClip(assetPath))
-    // zodra deze beschikbaar is via include/ en voeg de bijbehorende header toe.
-    [[nodiscard]] inline auto resolveClipHandle(const char* /*assetPath*/) -> engine::AudioClipHandle
+    [[nodiscard]] inline auto resolveClipHandle(const char* assetPath) -> engine::AudioClipHandle
     {
-        return engine::AudioClipHandle{};
+        return engine::AssetsFacade::loadAudioClip(assetPath);
     }
 } // namespace demo

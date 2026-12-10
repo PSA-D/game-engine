@@ -35,6 +35,9 @@ namespace engine
         [[nodiscard]] AudioCategory getCategory() const;
         void setCategory(AudioCategory category);
 
+        [[nodiscard]] std::uint64_t getPlayVersion() const noexcept { return playVersion; }
+
+
         [[nodiscard]] bool isPlaying() const;
         [[nodiscard]] bool isPaused() const;
         [[nodiscard]] bool isStopped() const;
@@ -51,6 +54,7 @@ namespace engine
         bool loop{false};
         bool spatial{false};
         bool playOnAwake{false};
+        std::uint64_t playVersion{0};
 
         PlaybackState playbackState{PlaybackState::Stopped};
         AudioCategory category{AudioCategory::Sfx};

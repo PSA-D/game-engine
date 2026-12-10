@@ -71,5 +71,6 @@ namespace engine::subsystems
         std::unordered_set<std::uint64_t> awakeTriggeredSources;
         std::unordered_map<AudioCategory, float> categoryVolumes;
         std::unordered_map<AudioCategory, bool> mutedCategories;
+        std::unordered_map<std::uint64_t, std::uint64_t> lastPlayedVersion;
     };
 } // namespace engine::subsystems
