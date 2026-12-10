@@ -1,11 +1,17 @@
 #pragma once
 
-#include "core/ComponentRegistry.h"
+#include "ComponentRegistry.h"
+#include "EngineLoopPhases.h"
+#include "GameLoop.h"
+#include "SteadyClock.h"
 #include "core/EngineConfig.h"
 #include "core/GameLoop.h"
 #include "facades/PersistenceFacade.h"
+#include "platform/IAudioBackend.h"
+#include "platform/IImageLoader.h"
 #include "platform/IInputSource.h"
 #include "platform/IPlatformFactory.h"
+#include "platform/IPlatformPaths.h"
 #include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "runtime/SceneManager.h"
@@ -54,13 +60,12 @@ namespace engine
         std::unique_ptr<platform::IWindow> window;
         std::unique_ptr<platform::IRenderer> renderer;
         std::unique_ptr<platform::IInputSource> inputSource;
-
         std::unique_ptr<platform::IAudioBackend> audioBackend;
         std::unique_ptr<platform::IPlatformPaths> paths;
+        std::unique_ptr<platform::IImageLoader> imageLoader;
 
         // 2. Subsystemen, in de volgorde van het KD
         subsystems::assets::AssetManager assets;
-
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;
@@ -68,7 +73,6 @@ namespace engine
         subsystems::AnimationSubsystem animation;
         subsystems::UISubsystem ui;
         subsystems::AISubsystem ai;
-
         ComponentRegistry componentRegistry;
         subsystems::PersistenceSubsystem persistence;
         subsystems::LevelEditor editor;
@@ -77,6 +81,8 @@ namespace engine
         // 3. SceneManager + GameLoop
         EventBus eventBus;
         SceneManager sceneManager;
+        SteadyClock clock;
+        EngineLoopPhases phases; // koppelt de vier fasen van de GameLoop aan de subsystemen hierboven
         GameLoop gameLoop;
     };
 } // namespace engine
