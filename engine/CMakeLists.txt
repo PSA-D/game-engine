@@ -43,13 +43,24 @@ add_library(engine STATIC
         src/core/Engine.cpp
         src/core/EngineImpl.cpp
         src/core/EngineImpl.h
+        src/core/EngineLoopPhases.cpp
+        src/core/EngineLoopPhases.h
+        src/core/FrameLimiter.cpp
+        src/core/FrameLimiter.h
+        src/core/FrameTimer.cpp
+        src/core/FrameTimer.h
         src/core/GameLoop.cpp
         src/core/GameLoop.h
+        src/core/IClock.h
+        src/core/IGameLoopPhases.h
+        src/core/SteadyClock.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
         src/core/facades/PersistenceFacade.cpp
 
         # Facades
+        src/core/facades/Time.cpp
+        src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
         src/core/facades/InputFacade.cpp
         src/core/facades/PersistenceFacadeBinding.h
