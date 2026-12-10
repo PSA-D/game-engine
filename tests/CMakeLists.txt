@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 find_package(Catch2 3 CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED) # BackendTests gebruiken SDL rechtstreeks
 find_package(SDL3_image CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED) # de Box2D-tests gebruiken Box2D-headers rechtstreeks
 
 # Tests mogen de interne headers van de engine gebruiken (engine/src).
 set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
@@ -135,6 +136,9 @@ add_executable(PhysicsTests
         physics/SpyPhysicsWorldTest.cpp
         physics/PhysicsSyncTest.cpp
         physics/ContactDispatchTest.cpp
+        physics/Box2DConvertTest.cpp
+        physics/Box2DPhysicsWorldTest.cpp
+        physics/Box2DIntegrationTest.cpp
 )
 
 target_link_libraries(PhysicsTests PRIVATE
@@ -142,6 +146,7 @@ target_link_libraries(PhysicsTests PRIVATE
         project_sanitizers
         project_warnings
         Catch2::Catch2WithMain
+        box2d::box2d # alleen voor de Box2D-headers in de Box2D-tests
 )
 
 target_include_directories(PhysicsTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})

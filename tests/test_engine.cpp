@@ -21,12 +21,24 @@ namespace engine
         CHECK(config.targetFrameRate == 60);
     }
 
-    TEST_CASE("EngineConfig heeft standaard geen physics-backend en een physics-tijdstap van 1/60 s", "[unit][engine]")
+    TEST_CASE("EngineConfig gebruikt standaard Box2D met een physics-tijdstap van 1/60 s", "[unit][engine]")
     {
         const EngineConfig config;
 
-        CHECK(config.physicsBackend == PhysicsBackend::None);
+        CHECK(config.physicsBackend == PhysicsBackend::Box2D);
         CHECK(config.physicsTimeStep == 1.0F / 60.0F);
+        CHECK(config.physicsGravity == Vector2{0.0F, 9.81F});
+        CHECK(config.physicsSubsteps == 4);
+    }
+
+    TEST_CASE("Engine start met de Box2D-backend", "[unit][engine][physics]")
+    {
+        EngineConfig config;
+        config.appName = "Test";
+        config.platformBackend = PlatformBackend::Headless;
+        config.physicsBackend = PhysicsBackend::Box2D;
+
+        CHECK_NOTHROW(Engine{config});
     }
 
     TEST_CASE("Engine start zonder physics-backend", "[unit][engine][physics]")

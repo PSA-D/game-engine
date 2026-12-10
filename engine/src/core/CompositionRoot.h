@@ -15,7 +15,8 @@ namespace engine::core
     // Kiest de platform-factory voor de gevraagde backend.
     [[nodiscard]] std::unique_ptr<platform::IPlatformFactory> createPlatformFactory(PlatformBackend backend);
 
-    // Kiest de physicswereld voor de gevraagde backend.
-    // None geeft een NullPhysicsWorld. Box2D gooit std::runtime_error zolang die backend er nog niet is.
-    [[nodiscard]] std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(PhysicsBackend backend);
+    // Kiest de physicswereld voor config.physicsBackend: Box2D rekent echt, None geeft een NullPhysicsWorld.
+    // De zwaartekracht uit de config wordt in beide gevallen ingesteld.
+    // Gooit std::invalid_argument bij ongeldige Box2D-instellingen (substeps < 1, zwaartekracht niet eindig).
+    [[nodiscard]] std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(const EngineConfig& config);
 } // namespace engine::core
