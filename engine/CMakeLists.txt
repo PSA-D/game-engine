@@ -30,7 +30,9 @@ add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
         include/core/EngineConfig.h
+        include/assets/TextureData.h
         include/facades/Time.h
+        include/facades/AssetsFacade.h
         include/facades/InputFacade.h
         include/facades/AudioFacade.h
         include/facades/PersistenceFacade.h
@@ -52,6 +54,8 @@ add_library(engine STATIC
         include/runtime/AudioSource.h
         include/runtime/PlaybackState.h
         include/runtime/AssetHandles.h
+        include/runtime/SpriteRenderer.h
+        include/runtime/Camera.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -71,12 +75,22 @@ add_library(engine STATIC
         src/core/Engine.cpp
         src/core/EngineImpl.cpp
         src/core/EngineImpl.h
+        src/core/EngineLoopPhases.cpp
+        src/core/EngineLoopPhases.h
+        src/core/FrameLimiter.cpp
+        src/core/FrameLimiter.h
+        src/core/FrameTimer.cpp
+        src/core/FrameTimer.h
         src/core/GameLoop.cpp
         src/core/GameLoop.h
+        src/core/IClock.h
+        src/core/IGameLoopPhases.h
+        src/core/SteadyClock.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
 
         # Facades
+        src/core/facades/Time.cpp
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
@@ -84,6 +98,8 @@ add_library(engine STATIC
         src/core/facades/AudioBinding.h
         src/core/facades/AudioBinding.cpp
         src/core/facades/AudioFacade.cpp
+        src/core/facades/AssetsFacade.cpp
+        src/core/facades/AssetsFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -97,30 +113,49 @@ add_library(engine STATIC
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
         src/runtime/AudioSource.cpp
-
+        src/runtime/SpriteRenderer.cpp
 
         # Platform
-        src/platform/Events.h
         src/platform/DrawParams.h
+        src/platform/Events.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
+        src/platform/ImageData.h
         src/platform/IInputSource.h
+        src/platform/IImageLoader.h
         src/platform/INativeEventListener.h
         src/platform/AudioData.h
         src/platform/VoiceHandle.h
+        src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IRenderer.h
         src/platform/ITexture.h
-        src/platform/ImageData.h
+        src/platform/IWindow.h
         src/platform/NativeHandles.h
+        src/platform/WindowConfig.h
+        src/platform/headless/HeadlessInputSource.cpp
+        src/platform/headless/HeadlessInputSource.h
+        src/platform/headless/HeadlessPlatformFactory.cpp
+        src/platform/headless/HeadlessPlatformFactory.h
+        src/platform/headless/HeadlessWindow.cpp
+        src/platform/headless/HeadlessWindow.h
+        src/platform/headless/NullAudioBackend.h
+        src/platform/headless/NullRenderer.h
 
         # Backends
+        src/backends/null/NullRenderer.cpp
+        src/backends/null/NullRenderer.h
         src/backends/sdl3/SDL3InputSource.cpp
         src/backends/sdl3/SDL3InputSource.h
+        src/backends/sdl3/SDL3ImageLoader.cpp
+        src/backends/sdl3/SDL3ImageLoader.h
         src/backends/sdl3/SDL3KeyMap.cpp
         src/backends/sdl3/SDL3KeyMap.h
-        src/backends/sdl3/SDL3Window.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
+        src/backends/sdl3/SDL3Window.h
         src/backends/sdl3/SDL3Window.cpp
         src/backends/sdl3/SDL3AudioClip.cpp
         src/backends/sdl3/SDL3AudioClip.h
@@ -153,6 +188,13 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
+        src/subsystems/render/RenderSubsystem.cpp
+        src/subsystems/render/Culler.cpp
+        src/subsystems/render/RenderQueue.cpp
+        src/subsystems/render/CameraView.h
+        src/subsystems/render/Culler.h
+        src/subsystems/render/RenderItem.h
+        src/subsystems/render/RenderQueue.h
 
         # Subsystems: audio
         src/subsystems/audio/AudioSubsystem.h
@@ -182,30 +224,9 @@ add_library(engine STATIC
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/debug/DebugSubsystem.h
         src/subsystems/editor/LevelEditor.h
-        src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
-
-
-
-        # Platform
-        src/platform/IPlatformFactory.h
-        src/platform/IPlatformPaths.h
-        src/platform/IWindow.h
-        src/platform/WindowConfig.h
-        src/platform/headless/HeadlessInputSource.cpp
-        src/platform/headless/HeadlessInputSource.h
-        src/platform/headless/HeadlessPlatformFactory.cpp
-        src/platform/headless/HeadlessPlatformFactory.h
-        src/platform/headless/HeadlessWindow.cpp
-        src/platform/headless/HeadlessWindow.h
-        src/platform/headless/NullAudioBackend.h
-        src/platform/headless/NullRenderer.h
-        src/platform/IAudioBackend.h
-        src/platform/IAudioClip.h
-        src/platform/AudioData.h
-        src/platform/VoiceHandle.h
 
         # Utils
         src/utils/Interpolator.cpp
@@ -221,7 +242,6 @@ target_link_libraries(engine
         PUBLIC
         project_sanitizers
         project_warnings
-        # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer

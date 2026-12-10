@@ -1,6 +1,7 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
+#include "core/facades/AssetsFacadeBinding.h"
 #include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
@@ -17,22 +18,19 @@ namespace engine
         , inputSource(factory->createInputSource(*window))
         , audioBackend(factory->createAudioBackend())
         , paths(factory->createPlatformPaths())
-
-        , assets(*renderer, *audioBackend, *paths)
-
+        , imageLoader(factory->createImageLoader())
+        , assets(*renderer, *imageLoader, *audioBackend, *paths)
         , input(*inputSource)
-
+        , render(*renderer, assets)
         , audio(*audioBackend, assets)
-
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
-
         , sceneManager(eventBus)
-
-        , gameLoop(
-              sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
+        , phases(sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor)
+        , gameLoop(phases, clock, config.targetFrameRate)
     {
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
+        bindAssetsFacade(assets);
         bindAudio(audio);
 
         const Size size = window->getSize();
@@ -44,6 +42,7 @@ namespace engine
     EngineImpl::~EngineImpl()
     {
         unbindAudio();
+        unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();
         std::cout << "[Engine] Afsluiten\n";

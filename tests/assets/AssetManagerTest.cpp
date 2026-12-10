@@ -1,11 +1,22 @@
 #include "subsystems/assets/AssetManager.h"
 
 #include "AssetTestSupport.h"
+#include "core/Engine.h"
+#include "core/EngineConfig.h"
+#include "core/facades/AssetsFacadeBinding.h"
+#include "facades/AssetsFacade.h"
+#include "runtime/Camera.h"
+#include "runtime/Level.h"
+#include "runtime/Region.h"
+#include "runtime/Scene.h"
+#include "runtime/SpriteRenderer.h"
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AudioClipProxy.h"
 #include "subsystems/assets/TextureProxy.h"
+#include "subsystems/render/RenderSubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -19,8 +30,9 @@ namespace engine::subsystems::assets
         test::TemporaryAssetRoot paths;
         test::writeTestBmp(paths.getAssetRoot() / "textures" / "player.bmp");
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
 
         const auto handle = manager.loadTexture("textures/player.bmp");
         const auto sameHandle = manager.loadTexture("textures/./player.bmp");
@@ -45,8 +57,9 @@ namespace engine::subsystems::assets
     {
         test::TemporaryAssetRoot paths;
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
         const auto handle = manager.loadTexture("textures/missing.png");
         auto& proxy = manager.getTexture(handle);
 
@@ -61,8 +74,9 @@ namespace engine::subsystems::assets
         test::writeTestImage(paths.getAssetRoot() / "textures" / "sample.png");
         test::writeTestImage(paths.getAssetRoot() / "textures" / "sample.jpg");
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
 
         const auto png = manager.loadTexture("textures/sample.png");
         const auto jpeg = manager.loadTexture("textures/sample.jpg");
@@ -78,8 +92,9 @@ namespace engine::subsystems::assets
     {
         test::TemporaryAssetRoot paths;
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
 
         CHECK_THROWS_AS(manager.loadTexture("../outside.png"), std::invalid_argument);
         CHECK_THROWS_AS(manager.loadTexture(paths.getAssetRoot().string()), std::invalid_argument);
@@ -89,8 +104,9 @@ namespace engine::subsystems::assets
     {
         test::TemporaryAssetRoot paths;
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
 
         const auto handle = manager.loadAudioClip("audio/theme.ogg");
         auto& proxy = manager.getAudioClip(handle);
@@ -103,6 +119,98 @@ namespace engine::subsystems::assets
         manager.unload(handle);
         CHECK_FALSE(proxy.isLoaded());
         CHECK(manager.isAlive(handle));
+    }
+
+    TEST_CASE("AssetManager creates in-memory textures lazily and validates their pixels", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
+
+        const auto first = manager.createTexture(TextureData{1, 1, {255, 0, 0, 255}});
+        const auto second = manager.createTexture(TextureData{1, 1, {0, 255, 0, 255}});
+
+        CHECK(first != second);
+        CHECK_FALSE(manager.getTexture(first).isLoaded());
+        CHECK(manager.getTexture(first).getWidth() == 1);
+        CHECK(manager.getTexture(first).isLoaded());
+        CHECK(renderer.createdTextures == 1);
+        manager.unload(first);
+        CHECK_FALSE(manager.getTexture(first).isLoaded());
+        CHECK(manager.getTexture(first).getWidth() == 1);
+        CHECK(renderer.createdTextures == 2);
+        CHECK_THROWS_AS(manager.createTexture(TextureData{1, 1, {255, 255, 255}}), std::invalid_argument);
+        CHECK_THROWS_AS(manager.loadTexture("<memory>/0"), std::invalid_argument);
+    }
+
+    TEST_CASE("AssetManager reports unavailable audio backend clearly", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
+        AssetManager manager{renderer, imageLoader, paths};
+
+        CHECK_THROWS_WITH(manager.loadAudioClip("audio/theme.ogg"),
+                          "Cannot load audio assets because no audio backend is configured");
+    }
+
+    TEST_CASE("AssetsFacade exposes loaded textures without exposing the proxy", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::writeTestBmp(paths.getAssetRoot() / "textures" / "facade.bmp");
+        test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
+        bindAssetsFacade(manager);
+
+        const auto handle = AssetsFacade::loadTexture("textures/facade.bmp");
+        CHECK(AssetsFacade::isAlive(handle));
+        CHECK(AssetsFacade::getPath(handle) == "textures/facade.bmp");
+
+        Scene scene{1, "Asset render"};
+        Level& level = scene.createLevel("Level");
+        Region& region = level.createRegion("Region");
+        level.activateRegion(region);
+        scene.activateLevel(level);
+        region.createGameObject("Camera").addComponent<Camera>();
+
+        GameObject& sprite = region.createGameObject("Sprite");
+        SpriteDrawParams params;
+        params.destRect.size = {1.0F, 1.0F};
+        sprite.addComponent<SpriteRenderer>(handle, params);
+
+        subsystems::RenderSubsystem renderSubsystem{renderer, manager};
+        renderSubsystem.beginFrame();
+        renderSubsystem.render(scene);
+        REQUIRE(renderer.drawCalls.size() == 1);
+        CHECK(renderer.drawCalls.front().texture != nullptr);
+        CHECK(renderer.createdTextures == 1);
+        renderSubsystem.endFrame();
+
+        AssetsFacade::unloadAll();
+        CHECK_FALSE(manager.isAlive(handle));
+        unbindAssetsFacade();
+    }
+
+    TEST_CASE("EngineImpl binds and unbinds the assets facade", "[integration][assets]")
+    {
+        EngineConfig config;
+        config.platformBackend = PlatformBackend::Headless;
+        TextureHandle handle;
+
+        {
+            Engine game{config};
+            handle = AssetsFacade::loadTexture("missing.png");
+            CHECK(AssetsFacade::isAlive(handle));
+            CHECK(AssetsFacade::getPath(handle) == "missing.png");
+            const auto audioHandle = AssetsFacade::loadAudioClip("unavailable.ogg");
+            CHECK(AssetsFacade::isAlive(audioHandle));
+        }
+
+        CHECK_THROWS_AS(AssetsFacade::isAlive(handle), std::logic_error);
     }
 
     TEST_CASE("AssetManager loads animation metadata and creates sprite-sheet frame rectangles", "[unit][assets]")
@@ -125,8 +233,9 @@ namespace engine::subsystems::assets
         REQUIRE(metadata);
 
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
         const auto handle = manager.loadAnimationClip("animations/walk.json");
         const auto& clip = manager.getAnimationClip(handle);
 
@@ -148,8 +257,9 @@ namespace engine::subsystems::assets
         test::TemporaryAssetRoot paths;
         test::writeTestBmp(paths.getAssetRoot() / "sprites" / "sheet.bmp");
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
         const auto texture = manager.loadTexture("sprites/sheet.bmp");
         const auto audio = manager.loadAudioClip("audio/music.ogg");
         std::size_t callbacks = 0;
@@ -176,8 +286,9 @@ namespace engine::subsystems::assets
         test::TemporaryAssetRoot paths;
         test::writeTestBmp(paths.getAssetRoot() / "sprites" / "sheet.bmp");
         test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
         test::TestAudioBackend audioBackend;
-        AssetManager manager{renderer, audioBackend, paths};
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
         const auto texture = manager.loadTexture("sprites/sheet.bmp");
         const auto audio = manager.loadAudioClip("audio/music.ogg");
         CHECK(manager.getTexture(texture).getWidth() == 1);

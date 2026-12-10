@@ -2,21 +2,161 @@
 #include "DemoAudioConfig.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
+#include "facades/AssetsFacade.h"
 #include "facades/AudioFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
 #include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
+#include "runtime/BehaviourScript.h"
+#include "runtime/Camera.h"
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
+#include "runtime/Scene.h"
 #include "runtime/SceneManager.h"
+#include "runtime/SpriteRenderer.h"
 
-// TODO: Voeg hier de header van de publieke Assets-facade toe zodra deze klaar is.
-
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
+#include <stdexcept>
+#include <string_view>
+#include <vector>
+
+namespace
+{
+    constexpr int textureSize{64};
+
+    class PlayerController final : public engine::IKeyListener, public engine::BehaviourScript
+    {
+    public:
+        explicit PlayerController(engine::GameObject& gameObject)
+            : BehaviourScript(gameObject)
+        {
+        }
+
+        void onUpdate() override
+        {
+            if (engine::InputFacade::getKey(engine::KeyCode::Left))
+                std::cout << "Moving to the left\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Right))
+                std::cout << "Moving to the right\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Up))
+                std::cout << "Moving up\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Down))
+                std::cout << "Moving down\n";
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Space)
+                std::cout << "Jump started\n";
+        }
+
+        void onKeyUp(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Space)
+                std::cout << "Jump ended\n";
+        }
+    };
+
+    class SpinBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        explicit SpinBehaviour(engine::GameObject& owner) noexcept
+            : BehaviourScript(owner)
+        {
+        }
+
+        void onUpdate() override
+        {
+            rotation += 0.01F;
+            getOwner().getTransform().setLocalRotation(rotation);
+        }
+
+    private:
+        float rotation{0.0F};
+    };
+
+    auto makeDemoTexture() -> engine::TextureData
+    {
+        engine::TextureData image;
+        image.width = textureSize;
+        image.height = textureSize;
+        const std::size_t imageWidth = static_cast<std::size_t>(textureSize);
+        image.pixels.resize(imageWidth * imageWidth * 4U);
+
+        constexpr int radius = 29;
+        constexpr int outlineRadius = 23;
+        const int center = textureSize / 2;
+        for (int y = 0; y < textureSize; ++y)
+        {
+            for (int x = 0; x < textureSize; ++x)
+            {
+                const int dx = x - center;
+                const int dy = y - center;
+                const int distanceSquared = (dx * dx) + (dy * dy);
+                engine::Color color{0, 0, 0, 0};
+                if (distanceSquared <= radius * radius)
+                {
+                    if (distanceSquared >= outlineRadius * outlineRadius)
+                    {
+                        color = {20, 28, 54, 255};
+                    }
+                    else if (((x / 8) + (y / 8)) % 2 == 0)
+                    {
+                        color = {255, 255, 255, 255};
+                    }
+                    else
+                    {
+                        color = {205, 230, 255, 255};
+                    }
+                }
+
+                const std::size_t pixel = (static_cast<std::size_t>(y) * imageWidth + static_cast<std::size_t>(x)) * 4U;
+                image.pixels[pixel] = color.r;
+                image.pixels[pixel + 1] = color.g;
+                image.pixels[pixel + 2] = color.b;
+                image.pixels[pixel + 3] = color.a;
+            }
+        }
+        return image;
+    }
+
+    auto addSprite(engine::Scene& scene,
+                   std::string_view name,
+                   engine::TextureHandle texture,
+                   engine::Vector2 position,
+                   engine::Vector2 size,
+                   engine::Color tint) -> engine::GameObject&
+    {
+        engine::GameObject& object = scene.createGameObject(name);
+        object.getTransform().setLocalPosition(position);
+
+        engine::SpriteDrawParams params;
+        params.destRect.size = size;
+        params.tint = tint;
+        object.addComponent<engine::SpriteRenderer>(texture, params);
+        return object;
+    }
+
+    auto configureAudioSource(engine::GameObject& object,
+                              std::string_view assetId,
+                              engine::AudioCategory category,
+                              bool looping,
+                              float volume) -> engine::AudioSource&
+    {
+        auto& source = object.addComponent<engine::AudioSource>();
+        source.setAudioClip(demo::resolveClipHandle(assetId));
+        source.setCategory(category);
+        source.setLooping(looping);
+        source.setVolume(volume);
+        return source;
+    }
+} // namespace
 
 auto main() -> int
 {
@@ -35,7 +175,8 @@ auto main() -> int
         engine::PersistenceFacade::saveGame(demo::SAVE_SLOT, save);
         std::cout << "Player has " << gold + 100 << " gold.\n";
 
-        engine::Scene& scene = game.getSceneManager().createScene("MainScene");
+        engine::SceneManager& sceneManager = game.getSceneManager();
+        engine::Scene& scene = sceneManager.createScene("MainScene");
         engine::Level& level1 = scene.createLevel("Level1");
         engine::Level& level2 = scene.createLevel("Level2");
 
@@ -45,77 +186,62 @@ auto main() -> int
         level2.activateRegion(region2);
         scene.activateLevel(level1);
 
-        // TODO: Vervang alle demo::resolveClipHandle(...)-aanroepen hieronder door de
-        // LoadAudioClip-methode van de Assets-facade zodra deze beschikbaar is.
-        auto& l1MusicObj = region1.createGameObject("Level1Soundtrack");
-        auto& l1Music = l1MusicObj.addComponent<engine::AudioSource>();
-        l1Music.setAudioClip(demo::resolveClipHandle(demo::LEVEL1_MUSIC_ASSET));
-        l1Music.setCategory(engine::AudioCategory::Music);
-        l1Music.setLooping(true);
-        l1Music.setVolume(1.0F);
+        if (!sceneManager.activateScene(scene))
+        {
+            throw std::logic_error("Could not activate demo scene");
+        }
 
-        auto& l2MusicObj = region2.createGameObject("Level2Soundtrack");
-        auto& l2Music = l2MusicObj.addComponent<engine::AudioSource>();
-        l2Music.setAudioClip(demo::resolveClipHandle(demo::LEVEL2_MUSIC_ASSET));
-        l2Music.setCategory(engine::AudioCategory::Music);
-        l2Music.setLooping(true);
-        l2Music.setVolume(1.0F);
+        // Camera + sprites
+        const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
+        engine::GameObject& cameraObject = region1.createGameObject("Demo camera");
+        auto& camera = cameraObject.addComponent<engine::Camera>();
+        camera.zoom = 100.0F;
 
-        auto& extraMusicObj = region1.createGameObject("ExtraMusicChannel");
-        auto& extraMusic = extraMusicObj.addComponent<engine::AudioSource>();
-        extraMusic.setAudioClip(demo::resolveClipHandle(demo::EXTRA_MUSIC_ASSET));
-        extraMusic.setCategory(engine::AudioCategory::Music);
-        extraMusic.setLooping(true);
-        extraMusic.setVolume(0.8F);
+        engine::GameObject& spinningSprite =
+            addSprite(scene, "Spinning Sprite", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
+        spinningSprite.addComponent<SpinBehaviour>();
+        addSprite(scene, "Left Sprite", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
+        addSprite(scene, "Right Sprite", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
 
-        auto& layerBaseObj = region1.createGameObject("MusicLayerBase");
-        auto& layerBase = layerBaseObj.addComponent<engine::AudioSource>();
-        layerBase.setAudioClip(demo::resolveClipHandle(demo::LAYER_BASE_ASSET));
-        layerBase.setCategory(engine::AudioCategory::Music);
-        layerBase.setLooping(true);
-        layerBase.setVolume(0.8F);
-
-        auto& layerPercObj = region1.createGameObject("MusicLayerPerc");
-        auto& layerPerc = layerPercObj.addComponent<engine::AudioSource>();
-        layerPerc.setAudioClip(demo::resolveClipHandle(demo::LAYER_PERC_ASSET));
-        layerPerc.setCategory(engine::AudioCategory::Music);
-        layerPerc.setLooping(true);
-        layerPerc.setVolume(0.7F);
-
-        auto& layerSynthObj = region1.createGameObject("MusicLayerSynth");
-        auto& layerSynth = layerSynthObj.addComponent<engine::AudioSource>();
-        layerSynth.setAudioClip(demo::resolveClipHandle(demo::LAYER_SYNTH_ASSET));
-        layerSynth.setCategory(engine::AudioCategory::Music);
-        layerSynth.setLooping(true);
-        layerSynth.setVolume(0.7F);
-
-        auto& sfxSlashObj = region1.createGameObject("SfxSlashChannel");
-        auto& sfxSlash = sfxSlashObj.addComponent<engine::AudioSource>();
-        sfxSlash.setAudioClip(demo::resolveClipHandle(demo::SFX_SLASH_ASSET));
-        sfxSlash.setCategory(engine::AudioCategory::Sfx);
-        sfxSlash.setLooping(false);
-        sfxSlash.setVolume(1.0F);
-
-        auto& sfxCoinObj = region1.createGameObject("SfxCoinChannel");
-        auto& sfxCoin = sfxCoinObj.addComponent<engine::AudioSource>();
-        sfxCoin.setAudioClip(demo::resolveClipHandle(demo::SFX_COIN_ASSET));
-        sfxCoin.setCategory(engine::AudioCategory::Sfx);
-        sfxCoin.setLooping(false);
-        sfxCoin.setVolume(1.0F);
+        // Audio sources across levels, layers, and SFX
+        auto& l1Music = configureAudioSource(
+            region1.createGameObject("Level1Soundtrack"), demo::LEVEL1_MUSIC_ASSET, engine::AudioCategory::Music, true, 1.0F);
+        auto& l2Music = configureAudioSource(
+            region2.createGameObject("Level2Soundtrack"), demo::LEVEL2_MUSIC_ASSET, engine::AudioCategory::Music, true, 1.0F);
+        auto& extraMusic = configureAudioSource(
+            region1.createGameObject("ExtraMusicChannel"), demo::EXTRA_MUSIC_ASSET, engine::AudioCategory::Music, true, 0.8F);
+        auto& layerBase = configureAudioSource(
+            region1.createGameObject("MusicLayerBase"), demo::LAYER_BASE_ASSET, engine::AudioCategory::Music, true, 0.8F);
+        auto& layerPerc = configureAudioSource(
+            region1.createGameObject("MusicLayerPerc"), demo::LAYER_PERC_ASSET, engine::AudioCategory::Music, true, 0.7F);
+        auto& layerSynth = configureAudioSource(
+            region1.createGameObject("MusicLayerSynth"), demo::LAYER_SYNTH_ASSET, engine::AudioCategory::Music, true, 0.7F);
+        auto& sfxSlash = configureAudioSource(
+            region1.createGameObject("SfxSlashChannel"), demo::SFX_SLASH_ASSET, engine::AudioCategory::Sfx, false, 1.0F);
+        auto& sfxCoin = configureAudioSource(
+            region1.createGameObject("SfxCoinChannel"), demo::SFX_COIN_ASSET, engine::AudioCategory::Sfx, false, 1.0F);
 
         engine::AudioFacade::setVolume(engine::AudioCategory::Music, demo::DEFAULT_MUSIC_VOLUME);
         engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, demo::DEFAULT_SFX_VOLUME);
 
+        // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
-        auto& controller = player.addComponent<demo::AudioDemoController>(
+        auto& playerController = player.addComponent<PlayerController>();
+        auto& audioController = player.addComponent<demo::AudioDemoController>(
             scene, level1, level2, l1Music, l2Music, extraMusic, layerBase, layerPerc, layerSynth, sfxSlash, sfxCoin);
 
-        game.getSceneManager().activateScene(scene);
-        engine::InputFacade::addKeyListener(&controller);
+        engine::InputFacade::addKeyListener(&playerController);
+        engine::InputFacade::addKeyListener(&audioController);
 
         game.run();
 
-        engine::InputFacade::removeKeyListener(&controller);
+        engine::InputFacade::removeKeyListener(&audioController);
+        engine::InputFacade::removeKeyListener(&playerController);
+
+        if (!sceneManager.unloadScene(scene))
+        {
+            throw std::logic_error("Could not unload demo scene");
+        }
     }
     catch (const std::exception& e)
     {

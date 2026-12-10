@@ -1,5 +1,6 @@
 #include "backends/sdl3/SDL3PlatformFactory.h"
 
+#include "backends/sdl3/SDL3ImageLoader.h"
 #include "backends/sdl3/SDL3InputSource.h"
 #include "backends/sdl3/SDL3MixerAudio.h"
 #include "backends/sdl3/SDL3PlatformPaths.h"
@@ -41,15 +42,21 @@ namespace engine::backends
     std::unique_ptr<platform::IRenderer> SDL3PlatformFactory::createRenderer(platform::IWindow& window)
     {
         auto* sdlWindow = dynamic_cast<SDL3Window*>(&window);
-
         if (sdlWindow == nullptr)
-            throw std::invalid_argument("SDL3PlatformFactory::createRenderer: window hoort niet bij SDL3.");
+        {
+            throw std::invalid_argument("SDL3PlatformFactory requires an SDL3Window");
+        }
 
-        return std::make_unique<SDL3Renderer>(*sdlWindow);
+        return std::make_unique<SDL3Renderer>(sdlWindow->getNativeHandle(), sdlWindow->getConfig().vsync);
     }
 
     std::unique_ptr<platform::IAudioBackend> SDL3PlatformFactory::createAudioBackend()
     {
         return std::make_unique<SDL3MixerAudio>();
+    }
+
+    std::unique_ptr<platform::IImageLoader> SDL3PlatformFactory::createImageLoader()
+    {
+        return std::make_unique<SDL3ImageLoader>();
     }
 } // namespace engine::backends
