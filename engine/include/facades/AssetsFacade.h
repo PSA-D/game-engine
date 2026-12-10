@@ -1,7 +1,7 @@
 #pragma once
 
-#include "runtime/AssetHandles.h"
 #include "assets/TextureData.h"
+#include "runtime/AssetHandles.h"
 #include "utils/Rect.h"
 
 #include <cstddef>
