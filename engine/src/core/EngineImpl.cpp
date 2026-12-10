@@ -4,6 +4,7 @@
 #include "core/facades/AssetsFacadeBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "facades/PersistenceFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -22,8 +23,8 @@ namespace engine
         , render(*renderer, assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , sceneManager(eventBus)
-        , gameLoop(
-              sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
+        , phases(sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor)
+        , gameLoop(phases, clock, config.targetFrameRate)
     {
         bindInputFacade(input);
         bindPersistenceFacade(persistence);

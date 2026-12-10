@@ -1,6 +1,9 @@
 #pragma once
 
-#include "core/ComponentRegistry.h"
+#include "ComponentRegistry.h"
+#include "EngineLoopPhases.h"
+#include "GameLoop.h"
+#include "SteadyClock.h"
 #include "core/EngineConfig.h"
 #include "core/GameLoop.h"
 #include "facades/PersistenceFacade.h"
@@ -68,7 +71,6 @@ namespace engine
         subsystems::AnimationSubsystem animation;
         subsystems::UISubsystem ui;
         subsystems::AISubsystem ai;
-        // persistence komt hier
         ComponentRegistry componentRegistry;
         subsystems::PersistenceSubsystem persistence;
         subsystems::LevelEditor editor;
@@ -77,6 +79,8 @@ namespace engine
         // 3. SceneManager + GameLoop
         EventBus eventBus;
         SceneManager sceneManager;
+        SteadyClock clock;
+        EngineLoopPhases phases; // koppelt de vier fasen van de GameLoop aan de subsystemen hierboven
         GameLoop gameLoop;
     };
 } // namespace engine
