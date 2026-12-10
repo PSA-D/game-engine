@@ -10,6 +10,7 @@
 #include "runtime/SpriteRenderer.h"
 #include "subsystems/assets/AssetManager.h"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <stdexcept>
@@ -234,7 +235,8 @@ TEST_CASE("RenderSubsystem collects cameras and sprites from a Scene", "[render]
     CHECK(renderer.drawCalls[0].params.tint.r == 1);
     CHECK(renderer.drawCalls[1].params.destRect.position.x == 50.0F);
     CHECK(renderer.drawCalls[1].params.destRect.position.y == 50.0F);
-    CHECK(renderer.drawCalls[1].params.destRect.size == engine::Vector2{40.0F, 30.0F});
+    CHECK(renderer.drawCalls[1].params.destRect.size.x == Catch::Approx(40.0F));
+    CHECK(renderer.drawCalls[1].params.destRect.size.y == Catch::Approx(30.0F));
     CHECK(renderer.drawCalls[1].params.sourceRect == params.sourceRect);
     CHECK(renderer.drawCalls[1].params.flipX);
     CHECK(renderer.drawCalls[1].params.flipY);

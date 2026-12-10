@@ -1,9 +1,12 @@
 #pragma once
 
-namespace engine::subsystems::assets
+namespace engine::subsystems
 {
-    class AssetManager;
-} // namespace engine::subsystems::assets
+    namespace assets
+    {
+        class AssetManager;
+    } // namespace assets
+} // namespace engine::subsystems
 
 namespace engine
 {

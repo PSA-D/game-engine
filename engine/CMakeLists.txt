@@ -8,7 +8,7 @@ add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
         include/core/EngineConfig.h
-        include/runtime/TextureData.h
+        include/assets/TextureData.h
         include/facades/Time.h
         include/facades/AssetsFacade.h
         include/facades/InputFacade.h
