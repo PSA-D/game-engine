@@ -47,7 +47,7 @@ namespace engine::backends
             throw std::invalid_argument("SDL3PlatformFactory requires an SDL3Window");
         }
 
-        return std::make_unique<SDL3Renderer>(*sdlWindow);
+        return std::make_unique<SDL3Renderer>(sdlWindow->getNativeHandle(), sdlWindow->getConfig().vsync);
     }
 
     std::unique_ptr<platform::IAudioBackend> SDL3PlatformFactory::createAudioBackend()

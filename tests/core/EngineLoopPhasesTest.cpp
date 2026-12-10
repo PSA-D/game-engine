@@ -7,11 +7,11 @@
 
 #include "FakeClock.h"
 #include "TimeTestAccess.h"
+#include "backends/null/NullRenderer.h"
 #include "core/GameLoop.h"
 #include "facades/Time.h"
 #include "platform/IImageLoader.h"
 #include "platform/IPlatformPaths.h"
-#include "platform/IRenderer.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "platform/headless/HeadlessPlatformFactory.h"
 #include "runtime/BehaviourScript.h"
@@ -79,16 +79,16 @@ namespace engine
             SceneManager sceneManager{eventBus};
             platform::HeadlessPlatformFactory factory;
             std::unique_ptr<platform::IWindow> window{factory.createWindow(platform::WindowConfig{})};
-            std::unique_ptr<platform::IRenderer> renderer{factory.createRenderer(*window)};
+            backends::NullRenderer renderer;
             std::unique_ptr<platform::IImageLoader> imageLoader{factory.createImageLoader()};
             std::unique_ptr<platform::IPlatformPaths> paths{factory.createPlatformPaths()};
-            subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
+            subsystems::assets::AssetManager assets{renderer, *imageLoader, *paths};
             platform::HeadlessInputSource inputSource;
             subsystems::InputSubsystem input{inputSource};
             subsystems::PhysicsSubsystem physics;
             subsystems::AnimationSubsystem animation;
             subsystems::AudioSubsystem audio;
-            subsystems::RenderSubsystem render{*renderer, assets};
+            subsystems::RenderSubsystem render{renderer, assets};
             subsystems::AISubsystem ai;
             subsystems::UISubsystem ui;
             subsystems::DebugSubsystem debug;
