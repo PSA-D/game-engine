@@ -25,6 +25,8 @@ namespace demo
                             engine::AudioSource& level2MusicRef,
                             engine::AudioSource& l1ExtraMusicRef,
                             engine::AudioSource& l2ExtraMusicRef,
+                            engine::AudioSource& l1ContextMusicRef,
+                            engine::AudioSource& l2ContextMusicRef,
                             engine::AudioSource& l1LayerBaseRef,
                             engine::AudioSource& l1LayerPercRef,
                             engine::AudioSource& l1LayerSynthRef,
@@ -44,6 +46,7 @@ namespace demo
         struct LevelAudioSet
         {
             engine::AudioSource* extraMusic{nullptr};
+            engine::AudioSource* contextMusic{nullptr};
             std::array<engine::AudioSource*, 3> layerSources{{nullptr, nullptr, nullptr}};
             engine::AudioSource* sfxSlash{nullptr};
             engine::AudioSource* sfxCoin{nullptr};

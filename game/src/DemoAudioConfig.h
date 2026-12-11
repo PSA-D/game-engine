@@ -20,6 +20,9 @@ namespace demo
     inline constexpr const char* LEVEL1_MUSIC_ASSET = "audio/sample1.ogg";
     inline constexpr const char* LEVEL2_MUSIC_ASSET = "audio/sample2.ogg";
     inline constexpr const char* EXTRA_MUSIC_ASSET = "audio/sample3.ogg";
+    inline constexpr const char* CONTEXT_EXPLORATION_MUSIC_ASSET = "audio/exploration.ogg";
+    inline constexpr const char* CONTEXT_COMBAT_MUSIC_ASSET = "audio/combat.ogg";
+    inline constexpr const char* CONTEXT_SAFEZONE_MUSIC_ASSET = "audio/safezone.ogg";
     inline constexpr const char* LAYER_BASE_ASSET = "audio/sample1.ogg";
     inline constexpr const char* LAYER_PERC_ASSET = "audio/sample2.ogg";
     inline constexpr const char* LAYER_SYNTH_ASSET = "audio/sample3.ogg";

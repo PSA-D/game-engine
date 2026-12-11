@@ -11,23 +11,25 @@
 namespace demo
 {
     AudioDemoController::AudioDemoController(engine::GameObject& owner,
-                                             engine::Scene& sceneRef,
-                                             engine::Level& level1Ref,
-                                             engine::Level& level2Ref,
-                                             engine::AudioSource& level1MusicRef,
-                                             engine::AudioSource& level2MusicRef,
-                                             engine::AudioSource& l1ExtraMusicRef,
-                                             engine::AudioSource& l2ExtraMusicRef,
-                                             engine::AudioSource& l1LayerBaseRef,
-                                             engine::AudioSource& l1LayerPercRef,
-                                             engine::AudioSource& l1LayerSynthRef,
-                                             engine::AudioSource& l2LayerBaseRef,
-                                             engine::AudioSource& l2LayerPercRef,
-                                             engine::AudioSource& l2LayerSynthRef,
-                                             engine::AudioSource& l1SfxSlashRef,
-                                             engine::AudioSource& l1SfxCoinRef,
-                                             engine::AudioSource& l2SfxSlashRef,
-                                             engine::AudioSource& l2SfxCoinRef)
+                                           engine::Scene& sceneRef,
+                                           engine::Level& level1Ref,
+                                           engine::Level& level2Ref,
+                                           engine::AudioSource& level1MusicRef,
+                                           engine::AudioSource& level2MusicRef,
+                                           engine::AudioSource& l1ExtraMusicRef,
+                                           engine::AudioSource& l2ExtraMusicRef,
+                                           engine::AudioSource& l1ContextMusicRef,
+                                           engine::AudioSource& l2ContextMusicRef,
+                                           engine::AudioSource& l1LayerBaseRef,
+                                           engine::AudioSource& l1LayerPercRef,
+                                           engine::AudioSource& l1LayerSynthRef,
+                                           engine::AudioSource& l2LayerBaseRef,
+                                           engine::AudioSource& l2LayerPercRef,
+                                           engine::AudioSource& l2LayerSynthRef,
+                                           engine::AudioSource& l1SfxSlashRef,
+                                           engine::AudioSource& l1SfxCoinRef,
+                                           engine::AudioSource& l2SfxSlashRef,
+                                           engine::AudioSource& l2SfxCoinRef)
         : BehaviourScript(owner)
         , scene_(sceneRef)
         , level1_(level1Ref)
@@ -42,18 +44,19 @@ namespace demo
         , lastFrameTime_(std::chrono::steady_clock::now())
     {
         level1Audio_.extraMusic = &l1ExtraMusicRef;
+        level1Audio_.contextMusic = &l1ContextMusicRef;
         level1Audio_.layerSources = {&l1LayerBaseRef, &l1LayerPercRef, &l1LayerSynthRef};
         level1Audio_.sfxSlash = &l1SfxSlashRef;
         level1Audio_.sfxCoin = &l1SfxCoinRef;
 
         level2Audio_.extraMusic = &l2ExtraMusicRef;
+        level2Audio_.contextMusic = &l2ContextMusicRef;
         level2Audio_.layerSources = {&l2LayerBaseRef, &l2LayerPercRef, &l2LayerSynthRef};
         level2Audio_.sfxSlash = &l2SfxSlashRef;
         level2Audio_.sfxCoin = &l2SfxCoinRef;
 
         printControls();
         activateLevelSoundtrack(true);
-        applyContextMusic(GameContext::Exploration, false);
         printAudioStatus();
     }
 
@@ -111,143 +114,147 @@ namespace demo
 
         switch (key)
         {
-        case engine::KeyCode::Space:
-            std::cout << "Jump started\n";
-            if (audioSet.sfxSlash != nullptr)
-            {
-                audioSet.sfxSlash->play(false);
-            }
-            break;
+            case engine::KeyCode::Space:
+                std::cout << "Jump started\n";
+                if (audioSet.sfxSlash != nullptr)
+                {
+                    audioSet.sfxSlash->play(false);
+                }
+                break;
 
-        // Task 1: SFX & music channels
-        case engine::KeyCode::Num1:
-            std::cout << "[SFX] Channel 1 -> " << SFX_SLASH_ASSET << '\n';
-            if (audioSet.sfxSlash != nullptr)
-            {
-                audioSet.sfxSlash->play(false);
-            }
-            break;
-        case engine::KeyCode::Num2:
-            std::cout << "[SFX] Channel 2 -> " << SFX_COIN_ASSET << '\n';
-            if (audioSet.sfxCoin != nullptr)
-            {
-                audioSet.sfxCoin->play(false);
-            }
-            break;
-        case engine::KeyCode::Num3:
-            if (audioSet.extraMusic != nullptr)
-            {
-                toggleMusicSource(*audioSet.extraMusic, "ExtraMusic (sample3.ogg)");
-            }
-            printAudioStatus();
-            break;
-        case engine::KeyCode::Num4:
-            toggleMusicSource(activeLevelIsOne_ ? level1Music_ : level2Music_, "ActiveLevelMusic");
-            printAudioStatus();
-            break;
+            // Task 1: SFX & music channels
+            case engine::KeyCode::Num1:
+                std::cout << "[SFX] Channel 1 -> " << SFX_SLASH_ASSET << '\n';
+                if (audioSet.sfxSlash != nullptr)
+                {
+                    audioSet.sfxSlash->play(false);
+                }
+                break;
+            case engine::KeyCode::Num2:
+                std::cout << "[SFX] Channel 2 -> " << SFX_COIN_ASSET << '\n';
+                if (audioSet.sfxCoin != nullptr)
+                {
+                    audioSet.sfxCoin->play(false);
+                }
+                break;
+            case engine::KeyCode::Num3:
+                if (audioSet.extraMusic != nullptr)
+                {
+                    toggleMusicSource(*audioSet.extraMusic, "ExtraMusic (sample3.ogg)");
+                }
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Num4:
+                if (audioSet.contextMusic != nullptr)
+                {
+                    audioSet.contextMusic->stop();
+                }
+                toggleMusicSource(activeLevelIsOne_ ? level1Music_ : level2Music_, "ActiveLevelMusic");
+                printAudioStatus();
+                break;
 
-        // Task 1: Level switching + level soundtrack
-        case engine::KeyCode::F1:
-            switchLevel(true);
-            break;
-        case engine::KeyCode::F2:
-            switchLevel(false);
-            break;
+            // Task 1: Level switching + level soundtrack
+            case engine::KeyCode::F1:
+                switchLevel(true);
+                break;
+            case engine::KeyCode::F2:
+                switchLevel(false);
+                break;
 
-        // Task 1: Category volume & mute
-        case engine::KeyCode::Q:
-            adjustCategoryVolume(engine::AudioCategory::Music, -VOLUME_STEP);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::E:
-            adjustCategoryVolume(engine::AudioCategory::Music, VOLUME_STEP);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::M:
-            toggleMute(engine::AudioCategory::Music, "Music");
-            printAudioStatus();
-            break;
-        case engine::KeyCode::Z:
-            adjustCategoryVolume(engine::AudioCategory::Sfx, -VOLUME_STEP);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::C:
-            adjustCategoryVolume(engine::AudioCategory::Sfx, VOLUME_STEP);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::N:
-            toggleMute(engine::AudioCategory::Sfx, "Sfx");
-            printAudioStatus();
-            break;
+            // Task 1: Category volume & mute
+            case engine::KeyCode::Q:
+                adjustCategoryVolume(engine::AudioCategory::Music, -VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::E:
+                adjustCategoryVolume(engine::AudioCategory::Music, VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::M:
+                toggleMute(engine::AudioCategory::Music, "Music");
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Z:
+                adjustCategoryVolume(engine::AudioCategory::Sfx, -VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::C:
+                adjustCategoryVolume(engine::AudioCategory::Sfx, VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::N:
+                toggleMute(engine::AudioCategory::Sfx, "Sfx");
+                printAudioStatus();
+                break;
 
-        // Task 2: Independent music layers
-        case engine::KeyCode::Num5:
-            toggleLayer(0);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::Num6:
-            toggleLayer(1);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::Num7:
-            toggleLayer(2);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::Num8:
-            selectedLayerIndex_ = (selectedLayerIndex_ + 1) % layers_.size();
-            std::cout << "[Layers] Selected " << layers_[selectedLayerIndex_].name << '\n';
-            printAudioStatus();
-            break;
-        case engine::KeyCode::B:
-            adjustSelectedLayerVolume(-VOLUME_STEP);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::G:
-            adjustSelectedLayerVolume(VOLUME_STEP);
-            printAudioStatus();
-            break;
+            // Task 2: Independent music layers
+            case engine::KeyCode::Num5:
+                toggleLayer(0);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Num6:
+                toggleLayer(1);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Num7:
+                toggleLayer(2);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::Num8:
+                selectedLayerIndex_ = (selectedLayerIndex_ + 1) % layers_.size();
+                std::cout << "[Layers] Selected " << layers_[selectedLayerIndex_].name << '\n';
+                printAudioStatus();
+                break;
+            case engine::KeyCode::B:
+                adjustSelectedLayerVolume(-VOLUME_STEP);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::G:
+                adjustSelectedLayerVolume(VOLUME_STEP);
+                printAudioStatus();
+                break;
 
-        // Task 2: Code-driven fade & crossfade
-        case engine::KeyCode::F:
-            triggerActiveTrackFade();
-            printAudioStatus();
-            break;
-        case engine::KeyCode::K:
-            triggerLevelCrossfade();
-            printAudioStatus();
-            break;
+            // Task 2: Code-driven fade & crossfade
+            case engine::KeyCode::F:
+                triggerActiveTrackFade();
+                printAudioStatus();
+                break;
+            case engine::KeyCode::K:
+                triggerLevelCrossfade();
+                printAudioStatus();
+                break;
 
-        // Task 2: Game context switching
-        case engine::KeyCode::F3:
-            applyContextMusic(GameContext::Exploration, true);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::F4:
-            applyContextMusic(GameContext::Combat, true);
-            printAudioStatus();
-            break;
-        case engine::KeyCode::F5:
-            applyContextMusic(GameContext::SafeZone, true);
-            printAudioStatus();
-            break;
+            // Task 2: Game context switching (F3 reserved for debug)
+            case engine::KeyCode::F4:
+                applyContextMusic(GameContext::Exploration, true);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::F5:
+                applyContextMusic(GameContext::Combat, true);
+                printAudioStatus();
+                break;
+            case engine::KeyCode::F6:
+                applyContextMusic(GameContext::SafeZone, true);
+                printAudioStatus();
+                break;
 
-        // Reset & stop all
-        case engine::KeyCode::R:
-            engine::AudioFacade::setMuted(engine::AudioCategory::Music, false);
-            engine::AudioFacade::setMuted(engine::AudioCategory::Sfx, false);
-            engine::AudioFacade::setVolume(engine::AudioCategory::Music, DEFAULT_MUSIC_VOLUME);
-            engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, DEFAULT_SFX_VOLUME);
-            std::cout << "[Audio] Reset category volumes and unmuted\n";
-            printAudioStatus();
-            break;
-        case engine::KeyCode::X:
-            stopAllDemoAudio();
-            std::cout << "[Audio] Stopped all audio\n";
-            printAudioStatus();
-            break;
+            // Reset & stop all
+            case engine::KeyCode::R:
+                engine::AudioFacade::setMuted(engine::AudioCategory::Music, false);
+                engine::AudioFacade::setMuted(engine::AudioCategory::Sfx, false);
+                engine::AudioFacade::setVolume(engine::AudioCategory::Music, DEFAULT_MUSIC_VOLUME);
+                engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, DEFAULT_SFX_VOLUME);
+                std::cout << "[Audio] Reset category volumes and unmuted\n";
+                printAudioStatus();
+                break;
+            case engine::KeyCode::X:
+                stopAllDemoAudio();
+                std::cout << "[Audio] Stopped all audio\n";
+                printAudioStatus();
+                break;
 
-        default:
-            break;
+            default:
+                break;
         }
     }
 
@@ -272,7 +279,7 @@ namespace demo
                   << "  B / G         : Selected layer vol - / +\n"
                   << "  F             : Start code-driven fade on active soundtrack\n"
                   << "  K             : Start code-driven crossfade between Level1 & Level2\n"
-                  << "  F3 / F4 / F5  : Context -> Exploration / Combat / SafeZone\n"
+                  << "  F4 / F5 / F6  : Context -> Exploration / Combat / SafeZone\n"
                   << "  R / X         : Reset volumes & unmute / Stop all audio\n"
                   << "==============================================\n\n";
     }
@@ -305,11 +312,11 @@ namespace demo
     }
 
     void AudioDemoController::startFade(engine::AudioSource& source,
-                                        float startVol,
-                                        float endVol,
-                                        float durationSec,
-                                        bool stopAtEnd,
-                                        bool startPlaybackIfNeeded)
+                                          float startVol,
+                                          float endVol,
+                                          float durationSec,
+                                          bool stopAtEnd,
+                                          bool startPlaybackIfNeeded)
     {
         const float clampedStart = clampVolume(startVol);
         const float clampedEnd = clampVolume(endVol);
@@ -394,6 +401,15 @@ namespace demo
         const bool targetIsLevelOne = !activeLevelIsOne_;
         engine::AudioSource& outgoing = activeLevelIsOne_ ? level1Music_ : level2Music_;
         engine::AudioSource& incoming = targetIsLevelOne ? level1Music_ : level2Music_;
+
+        if (level1Audio_.contextMusic != nullptr)
+        {
+            level1Audio_.contextMusic->stop();
+        }
+        if (level2Audio_.contextMusic != nullptr)
+        {
+            level2Audio_.contextMusic->stop();
+        }
 
         activeLevelIsOne_ = targetIsLevelOne;
         scene_.activateLevel(activeLevelIsOne_ ? level1_ : level2_);
@@ -490,23 +506,44 @@ namespace demo
             std::cout << "[Context] Switched to " << contextToString(context_) << '\n';
         }
 
+        // Stop level soundtracks and any active fades on them when entering a context
+        for (auto& job : fades_)
+        {
+            if (job.source == &level1Music_ || job.source == &level2Music_)
+            {
+                job.active = false;
+            }
+        }
+        level1Music_.stop();
+        level2Music_.stop();
+
+        // Keep manual layers off so only the context track plays
+        for (std::size_t i = 0; i < layers_.size(); ++i)
+        {
+            setLayerState(i, false, 0.0F, false);
+        }
+
+        const char* contextAsset = CONTEXT_EXPLORATION_MUSIC_ASSET;
         switch (context_)
         {
-        case GameContext::Exploration:
-            setLayerState(0, true, 0.8F, logChange);
-            setLayerState(1, false, 0.0F, logChange);
-            setLayerState(2, false, 0.0F, logChange);
-            break;
-        case GameContext::Combat:
-            setLayerState(0, true, 1.0F, logChange);
-            setLayerState(1, true, 0.9F, logChange);
-            setLayerState(2, true, 0.75F, logChange);
-            break;
-        case GameContext::SafeZone:
-            setLayerState(0, false, 0.0F, logChange);
-            setLayerState(1, false, 0.0F, logChange);
-            setLayerState(2, true, 0.5F, logChange);
-            break;
+            case GameContext::Exploration:
+                contextAsset = CONTEXT_EXPLORATION_MUSIC_ASSET;
+                break;
+            case GameContext::Combat:
+                contextAsset = CONTEXT_COMBAT_MUSIC_ASSET;
+                break;
+            case GameContext::SafeZone:
+                contextAsset = CONTEXT_SAFEZONE_MUSIC_ASSET;
+                break;
+        }
+
+        auto& audioSet = activeLevelAudio();
+        if (audioSet.contextMusic != nullptr)
+        {
+            audioSet.contextMusic->stop();
+            audioSet.contextMusic->setAudioClip(resolveClipHandle(contextAsset));
+            audioSet.contextMusic->setVolume(0.85F);
+            audioSet.contextMusic->play(true);
         }
     }
 
@@ -522,6 +559,14 @@ namespace demo
 
         level1Music_.stop();
         level2Music_.stop();
+        if (level1Audio_.contextMusic != nullptr)
+        {
+            level1Audio_.contextMusic->stop();
+        }
+        if (level2Audio_.contextMusic != nullptr)
+        {
+            level2Audio_.contextMusic->stop();
+        }
         if (level1Audio_.sfxSlash != nullptr)
         {
             level1Audio_.sfxSlash->stop();
@@ -587,6 +632,14 @@ namespace demo
         {
             level2Audio_.extraMusic->stop();
         }
+        if (level1Audio_.contextMusic != nullptr)
+        {
+            level1Audio_.contextMusic->stop();
+        }
+        if (level2Audio_.contextMusic != nullptr)
+        {
+            level2Audio_.contextMusic->stop();
+        }
         if (level1Audio_.sfxSlash != nullptr)
         {
             level1Audio_.sfxSlash->stop();
@@ -610,7 +663,10 @@ namespace demo
     {
         const auto& audioSet = activeLevelAudio();
         const bool extraPlaying = (audioSet.extraMusic != nullptr) && audioSet.extraMusic->isPlaying();
-        std::cout << std::fixed << std::setprecision(2) << "[Status] Context=" << contextToString(context_)
+        const bool contextPlaying = (audioSet.contextMusic != nullptr) && audioSet.contextMusic->isPlaying();
+        std::cout << std::fixed << std::setprecision(2)
+                  << "[Status] Context=" << contextToString(context_)
+                  << (contextPlaying ? " (playing)" : "")
                   << " | Level=" << (activeLevelIsOne_ ? "Level1" : "Level2")
                   << " | MusicVol=" << engine::AudioFacade::getVolume(engine::AudioCategory::Music)
                   << (engine::AudioFacade::isMuted(engine::AudioCategory::Music) ? " (M)" : "")
@@ -618,7 +674,8 @@ namespace demo
                   << (engine::AudioFacade::isMuted(engine::AudioCategory::Sfx) ? " (M)" : "")
                   << " | L1=" << (level1Music_.isPlaying() ? level1Music_.getVolume() : 0.0F)
                   << " | L2=" << (level2Music_.isPlaying() ? level2Music_.getVolume() : 0.0F)
-                  << " | Extra=" << (extraPlaying ? "on" : "off") << " | SelLayer=" << layers_[selectedLayerIndex_].name
+                  << " | Extra=" << (extraPlaying ? "on" : "off")
+                  << " | SelLayer=" << layers_[selectedLayerIndex_].name
                   << " | Layers=[";
         for (std::size_t i = 0; i < layers_.size(); ++i)
         {
@@ -626,8 +683,8 @@ namespace demo
             {
                 std::cout << ", ";
             }
-            std::cout << layers_[i].name << ":" << (layers_[i].enabled ? "ON" : "OFF") << "(" << layers_[i].targetVolume
-                      << ")";
+            std::cout << layers_[i].name << ":" << (layers_[i].enabled ? "ON" : "OFF")
+                      << "(" << layers_[i].targetVolume << ")";
         }
         std::cout << "]\n";
     }
