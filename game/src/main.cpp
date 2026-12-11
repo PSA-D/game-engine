@@ -23,12 +23,20 @@
 #include <exception>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace
 {
     constexpr int textureSize{64};
+
+    struct PlatformBox
+    {
+        engine::Vector2 center;
+        engine::Vector2 size;
+    };
 
     class PlayerController final : public engine::IKeyListener, public engine::BehaviourScript
     {
@@ -61,6 +69,91 @@ namespace
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended\n";
         }
+    };
+
+    class Level2PlatformerController final : public engine::IKeyListener, public engine::BehaviourScript
+    {
+    public:
+        Level2PlatformerController(engine::GameObject& owner,
+                                   engine::Vector2 playerSize,
+                                   std::vector<PlatformBox> platforms)
+            : BehaviourScript(owner)
+            , playerSize_(playerSize)
+            , platforms_(std::move(platforms))
+        {
+        }
+
+        void onUpdate() override
+        {
+            auto& transform = getOwner().getTransform();
+            engine::Vector2 pos = transform.getLocalPosition();
+            const engine::Vector2 prevPos = pos;
+
+            constexpr float moveSpeed = 0.04F;
+            if (engine::InputFacade::getKey(engine::KeyCode::Left))
+            {
+                pos.x -= moveSpeed;
+            }
+            if (engine::InputFacade::getKey(engine::KeyCode::Right))
+            {
+                pos.x += moveSpeed;
+            }
+            if (engine::InputFacade::getKey(engine::KeyCode::Up))
+            {
+                pos.y += moveSpeed;
+            }
+            if (engine::InputFacade::getKey(engine::KeyCode::Down))
+            {
+                pos.y -= moveSpeed;
+            }
+
+            constexpr float pixelsPerUnit = 100.0F;
+            const float playerHalfW = (playerSize_.x / pixelsPerUnit) * 0.5F;
+            const float playerHalfH = (playerSize_.y / pixelsPerUnit) * 0.5F;
+            const float prevBottom = prevPos.y - playerHalfH;
+            const float nextBottom = pos.y - playerHalfH;
+
+            if (pos.y < prevPos.y)
+            {
+                for (const auto& plat : platforms_)
+                {
+                    const float platHalfW = (plat.size.x / pixelsPerUnit) * 0.5F;
+                    const float platHalfH = (plat.size.y / pixelsPerUnit) * 0.5F;
+                    const float platTop = plat.center.y + platHalfH;
+
+                    const bool overlapsX = (pos.x + playerHalfW) > (plat.center.x - platHalfW) &&
+                                           (pos.x - playerHalfW) < (plat.center.x + platHalfW);
+                    const bool crossedTop = prevBottom >= (platTop - 0.02F) && nextBottom <= platTop;
+
+                    if (overlapsX && crossedTop)
+                    {
+                        pos.y = platTop + playerHalfH;
+                        break;
+                    }
+                }
+            }
+
+            transform.setLocalPosition(pos);
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Space)
+            {
+                auto& transform = getOwner().getTransform();
+                engine::Vector2 pos = transform.getLocalPosition();
+                pos.y += 0.65F;
+                transform.setLocalPosition(pos);
+            }
+        }
+
+        void onKeyUp(engine::KeyCode /*key*/) override
+        {
+        }
+
+    private:
+        engine::Vector2 playerSize_;
+        std::vector<PlatformBox> platforms_;
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -126,14 +219,27 @@ namespace
         return image;
     }
 
-    auto addSprite(engine::Scene& scene,
-                   std::string_view name,
-                   engine::TextureHandle texture,
-                   engine::Vector2 position,
-                   engine::Vector2 size,
-                   engine::Color tint) -> engine::GameObject&
+    auto loadPlayerTexture(engine::TextureHandle fallback) -> engine::TextureHandle
     {
-        engine::GameObject& object = scene.createGameObject(name);
+        const std::string stevePath{"textures/steve.png"};
+        const engine::TextureHandle loaded = engine::AssetsFacade::loadTexture(stevePath);
+        if (engine::AssetsFacade::isAlive(loaded))
+        {
+            return loaded;
+        }
+
+        std::cout << "[Demo] Could not load '" << stevePath << "', falling back to demo texture.\n";
+        return fallback;
+    }
+
+    auto addSpriteToRegion(engine::Region& region,
+                           std::string_view name,
+                           engine::TextureHandle texture,
+                           engine::Vector2 position,
+                           engine::Vector2 size,
+                           engine::Color tint) -> engine::GameObject&
+    {
+        engine::GameObject& object = region.createGameObject(name);
         object.getTransform().setLocalPosition(position);
 
         engine::SpriteDrawParams params;
@@ -191,17 +297,46 @@ auto main() -> int
             throw std::logic_error("Could not activate demo scene");
         }
 
-        // Camera + sprites
+        // Camera + sprites in region1 (Level 1)
         const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
         engine::GameObject& cameraObject = region1.createGameObject("Demo camera");
         auto& camera = cameraObject.addComponent<engine::Camera>();
         camera.zoom = 100.0F;
 
         engine::GameObject& spinningSprite =
-            addSprite(scene, "Spinning Sprite", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
+            addSpriteToRegion(region1, "Spinning Sprite", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
         spinningSprite.addComponent<SpinBehaviour>();
-        addSprite(scene, "Left Sprite", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
-        addSprite(scene, "Right Sprite", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
+        addSpriteToRegion(region1, "Left Sprite", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
+        addSpriteToRegion(region1, "Right Sprite", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
+
+        // Camera + platforms + player in region2 (Level 2)
+        engine::GameObject& level2CameraObject = region2.createGameObject("Level2 camera");
+        auto& level2Camera = level2CameraObject.addComponent<engine::Camera>();
+        level2Camera.zoom = 100.0F;
+
+        const std::vector<PlatformBox> platforms{
+            PlatformBox{{0.0F, -1.2F}, {420.0F, 28.0F}},
+            PlatformBox{{-1.8F, -0.4F}, {200.0F, 24.0F}},
+            PlatformBox{{1.8F, 0.4F}, {200.0F, 24.0F}},
+        };
+
+        addSpriteToRegion(
+            region2, "Platform Floor", texture, platforms[0].center, platforms[0].size, {110, 130, 165, 255});
+        addSpriteToRegion(
+            region2, "Platform Left", texture, platforms[1].center, platforms[1].size, {135, 195, 145, 255});
+        addSpriteToRegion(
+            region2, "Platform Right", texture, platforms[2].center, platforms[2].size, {215, 175, 110, 255});
+
+        constexpr float pixelsPerUnit = 100.0F;
+        const engine::TextureHandle playerTexture = loadPlayerTexture(texture);
+        constexpr engine::Vector2 l2PlayerSize{80.0F, 80.0F};
+        const float startPlatTop = platforms[1].center.y + ((platforms[1].size.y / pixelsPerUnit) * 0.5F);
+        const engine::Vector2 l2PlayerStart{
+            platforms[1].center.x,
+            startPlatTop + ((l2PlayerSize.y / pixelsPerUnit) * 0.5F)};
+        engine::GameObject& l2Player = addSpriteToRegion(
+            region2, "Level2 Player", playerTexture, l2PlayerStart, l2PlayerSize, {255, 255, 255, 255});
+        auto& l2PlayerController = l2Player.addComponent<Level2PlatformerController>(l2PlayerSize, platforms);
 
         // Audio sources across levels, layers, and SFX
         auto& l1Music = configureAudioSource(region1.createGameObject("Level1Soundtrack"),
@@ -220,6 +355,11 @@ auto main() -> int
                                                   engine::AudioCategory::Music,
                                                   true,
                                                   0.8F);
+        auto& l1ContextMusic = configureAudioSource(region1.createGameObject("L1ContextMusicChannel"),
+                                                    demo::CONTEXT_EXPLORATION_MUSIC_ASSET,
+                                                    engine::AudioCategory::Music,
+                                                    true,
+                                                    0.85F);
         auto& l1LayerBase = configureAudioSource(region1.createGameObject("L1MusicLayerBase"),
                                                  demo::LAYER_BASE_ASSET,
                                                  engine::AudioCategory::Music,
@@ -251,6 +391,11 @@ auto main() -> int
                                                   engine::AudioCategory::Music,
                                                   true,
                                                   0.8F);
+        auto& l2ContextMusic = configureAudioSource(region2.createGameObject("L2ContextMusicChannel"),
+                                                    demo::CONTEXT_EXPLORATION_MUSIC_ASSET,
+                                                    engine::AudioCategory::Music,
+                                                    true,
+                                                    0.85F);
         auto& l2LayerBase = configureAudioSource(region2.createGameObject("L2MusicLayerBase"),
                                                  demo::LAYER_BASE_ASSET,
                                                  engine::AudioCategory::Music,
@@ -290,6 +435,8 @@ auto main() -> int
                                                                                l2Music,
                                                                                l1ExtraMusic,
                                                                                l2ExtraMusic,
+                                                                               l1ContextMusic,
+                                                                               l2ContextMusic,
                                                                                l1LayerBase,
                                                                                l1LayerPerc,
                                                                                l1LayerSynth,
@@ -302,11 +449,13 @@ auto main() -> int
                                                                                l2SfxCoin);
 
         engine::InputFacade::addKeyListener(&playerController);
+        engine::InputFacade::addKeyListener(&l2PlayerController);
         engine::InputFacade::addKeyListener(&audioController);
 
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
+        engine::InputFacade::removeKeyListener(&l2PlayerController);
         engine::InputFacade::removeKeyListener(&playerController);
 
         if (!sceneManager.unloadScene(scene))
