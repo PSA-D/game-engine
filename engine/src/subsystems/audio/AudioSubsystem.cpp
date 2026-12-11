@@ -199,7 +199,7 @@ namespace engine::subsystems
         return (it != mutedCategories.end()) ? it->second : false;
     }
 
-   void AudioSubsystem::syncSources(Scene& scene)
+    void AudioSubsystem::syncSources(Scene& scene)
     {
         if (scene.getActiveLevel() == nullptr)
         {

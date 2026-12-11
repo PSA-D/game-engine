@@ -23,18 +23,37 @@ namespace demo
                             engine::Level& level2Ref,
                             engine::AudioSource& level1MusicRef,
                             engine::AudioSource& level2MusicRef,
-                            engine::AudioSource& extraMusicRef,
-                            engine::AudioSource& layerBaseRef,
-                            engine::AudioSource& layerPercRef,
-                            engine::AudioSource& layerSynthRef,
-                            engine::AudioSource& sfxSlashRef,
-                            engine::AudioSource& sfxCoinRef);
+                            engine::AudioSource& l1ExtraMusicRef,
+                            engine::AudioSource& l2ExtraMusicRef,
+                            engine::AudioSource& l1LayerBaseRef,
+                            engine::AudioSource& l1LayerPercRef,
+                            engine::AudioSource& l1LayerSynthRef,
+                            engine::AudioSource& l2LayerBaseRef,
+                            engine::AudioSource& l2LayerPercRef,
+                            engine::AudioSource& l2LayerSynthRef,
+                            engine::AudioSource& l1SfxSlashRef,
+                            engine::AudioSource& l1SfxCoinRef,
+                            engine::AudioSource& l2SfxSlashRef,
+                            engine::AudioSource& l2SfxCoinRef);
 
         void onUpdate() override;
         void onKeyDown(engine::KeyCode key) override;
         void onKeyUp(engine::KeyCode key) override;
 
     private:
+        struct LevelAudioSet
+        {
+            engine::AudioSource* extraMusic{nullptr};
+            std::array<engine::AudioSource*, 3> layerSources{{nullptr, nullptr, nullptr}};
+            engine::AudioSource* sfxSlash{nullptr};
+            engine::AudioSource* sfxCoin{nullptr};
+        };
+
+        [[nodiscard]] LevelAudioSet& activeLevelAudio();
+        [[nodiscard]] const LevelAudioSet& activeLevelAudio() const;
+        [[nodiscard]] engine::AudioSource& layerSource(std::size_t index);
+        [[nodiscard]] const engine::AudioSource& layerSource(std::size_t index) const;
+
         static void printControls();
         static void adjustCategoryVolume(engine::AudioCategory category, float delta);
         static void toggleMute(engine::AudioCategory category, const char* label);
@@ -65,10 +84,10 @@ namespace demo
         engine::Level& level2_;
         engine::AudioSource& level1Music_;
         engine::AudioSource& level2Music_;
-        engine::AudioSource& extraMusic_;
+
+        LevelAudioSet level1Audio_{};
+        LevelAudioSet level2Audio_{};
         std::array<MusicLayerState, 3> layers_;
-        engine::AudioSource& sfxSlash_;
-        engine::AudioSource& sfxCoin_;
 
         GameContext context_{GameContext::Exploration};
         bool activeLevelIsOne_{true};

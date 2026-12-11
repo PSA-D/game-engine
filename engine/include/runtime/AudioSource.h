@@ -35,8 +35,10 @@ namespace engine
         [[nodiscard]] AudioCategory getCategory() const;
         void setCategory(AudioCategory category);
 
-        [[nodiscard]] std::uint64_t getPlayVersion() const noexcept { return playVersion; }
-
+        [[nodiscard]] std::uint64_t getPlayVersion() const noexcept
+        {
+            return playVersion;
+        }
 
         [[nodiscard]] bool isPlaying() const;
         [[nodiscard]] bool isPaused() const;

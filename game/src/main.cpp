@@ -144,10 +144,10 @@ namespace
     }
 
     auto configureAudioSource(engine::GameObject& object,
-                                  const char* assetId,
-                                  engine::AudioCategory category,
-                                  bool looping,
-                                  float volume) -> engine::AudioSource&
+                              const char* assetId,
+                              engine::AudioCategory category,
+                              bool looping,
+                              float volume) -> engine::AudioSource&
     {
         auto& source = object.addComponent<engine::AudioSource>();
         source.setAudioClip(demo::resolveClipHandle(assetId));
@@ -204,22 +204,78 @@ auto main() -> int
         addSprite(scene, "Right Sprite", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
 
         // Audio sources across levels, layers, and SFX
-        auto& l1Music = configureAudioSource(
-            region1.createGameObject("Level1Soundtrack"), demo::LEVEL1_MUSIC_ASSET, engine::AudioCategory::Music, true, 1.0F);
-        auto& l2Music = configureAudioSource(
-            region2.createGameObject("Level2Soundtrack"), demo::LEVEL2_MUSIC_ASSET, engine::AudioCategory::Music, true, 1.0F);
-        auto& extraMusic = configureAudioSource(
-            region1.createGameObject("ExtraMusicChannel"), demo::EXTRA_MUSIC_ASSET, engine::AudioCategory::Music, true, 0.8F);
-        auto& layerBase = configureAudioSource(
-            region1.createGameObject("MusicLayerBase"), demo::LAYER_BASE_ASSET, engine::AudioCategory::Music, true, 0.8F);
-        auto& layerPerc = configureAudioSource(
-            region1.createGameObject("MusicLayerPerc"), demo::LAYER_PERC_ASSET, engine::AudioCategory::Music, true, 0.7F);
-        auto& layerSynth = configureAudioSource(
-            region1.createGameObject("MusicLayerSynth"), demo::LAYER_SYNTH_ASSET, engine::AudioCategory::Music, true, 0.7F);
-        auto& sfxSlash = configureAudioSource(
-            region1.createGameObject("SfxSlashChannel"), demo::SFX_SLASH_ASSET, engine::AudioCategory::Sfx, false, 1.0F);
-        auto& sfxCoin = configureAudioSource(
-            region1.createGameObject("SfxCoinChannel"), demo::SFX_COIN_ASSET, engine::AudioCategory::Sfx, false, 1.0F);
+        auto& l1Music = configureAudioSource(region1.createGameObject("Level1Soundtrack"),
+                                             demo::LEVEL1_MUSIC_ASSET,
+                                             engine::AudioCategory::Music,
+                                             true,
+                                             1.0F);
+        auto& l2Music = configureAudioSource(region2.createGameObject("Level2Soundtrack"),
+                                             demo::LEVEL2_MUSIC_ASSET,
+                                             engine::AudioCategory::Music,
+                                             true,
+                                             1.0F);
+
+        auto& l1ExtraMusic = configureAudioSource(region1.createGameObject("L1ExtraMusicChannel"),
+                                                  demo::EXTRA_MUSIC_ASSET,
+                                                  engine::AudioCategory::Music,
+                                                  true,
+                                                  0.8F);
+        auto& l1LayerBase = configureAudioSource(region1.createGameObject("L1MusicLayerBase"),
+                                                 demo::LAYER_BASE_ASSET,
+                                                 engine::AudioCategory::Music,
+                                                 true,
+                                                 0.8F);
+        auto& l1LayerPerc = configureAudioSource(region1.createGameObject("L1MusicLayerPerc"),
+                                                 demo::LAYER_PERC_ASSET,
+                                                 engine::AudioCategory::Music,
+                                                 true,
+                                                 0.7F);
+        auto& l1LayerSynth = configureAudioSource(region1.createGameObject("L1MusicLayerSynth"),
+                                                  demo::LAYER_SYNTH_ASSET,
+                                                  engine::AudioCategory::Music,
+                                                  true,
+                                                  0.7F);
+        auto& l1SfxSlash = configureAudioSource(region1.createGameObject("L1SfxSlashChannel"),
+                                                demo::SFX_SLASH_ASSET,
+                                                engine::AudioCategory::Sfx,
+                                                false,
+                                                1.0F);
+        auto& l1SfxCoin = configureAudioSource(region1.createGameObject("L1SfxCoinChannel"),
+                                               demo::SFX_COIN_ASSET,
+                                               engine::AudioCategory::Sfx,
+                                               false,
+                                               1.0F);
+
+        auto& l2ExtraMusic = configureAudioSource(region2.createGameObject("L2ExtraMusicChannel"),
+                                                  demo::EXTRA_MUSIC_ASSET,
+                                                  engine::AudioCategory::Music,
+                                                  true,
+                                                  0.8F);
+        auto& l2LayerBase = configureAudioSource(region2.createGameObject("L2MusicLayerBase"),
+                                                 demo::LAYER_BASE_ASSET,
+                                                 engine::AudioCategory::Music,
+                                                 true,
+                                                 0.8F);
+        auto& l2LayerPerc = configureAudioSource(region2.createGameObject("L2MusicLayerPerc"),
+                                                 demo::LAYER_PERC_ASSET,
+                                                 engine::AudioCategory::Music,
+                                                 true,
+                                                 0.7F);
+        auto& l2LayerSynth = configureAudioSource(region2.createGameObject("L2MusicLayerSynth"),
+                                                  demo::LAYER_SYNTH_ASSET,
+                                                  engine::AudioCategory::Music,
+                                                  true,
+                                                  0.7F);
+        auto& l2SfxSlash = configureAudioSource(region2.createGameObject("L2SfxSlashChannel"),
+                                                demo::SFX_SLASH_ASSET,
+                                                engine::AudioCategory::Sfx,
+                                                false,
+                                                1.0F);
+        auto& l2SfxCoin = configureAudioSource(region2.createGameObject("L2SfxCoinChannel"),
+                                               demo::SFX_COIN_ASSET,
+                                               engine::AudioCategory::Sfx,
+                                               false,
+                                               1.0F);
 
         engine::AudioFacade::setVolume(engine::AudioCategory::Music, demo::DEFAULT_MUSIC_VOLUME);
         engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, demo::DEFAULT_SFX_VOLUME);
@@ -227,8 +283,23 @@ auto main() -> int
         // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
         auto& playerController = player.addComponent<PlayerController>();
-        auto& audioController = player.addComponent<demo::AudioDemoController>(
-            scene, level1, level2, l1Music, l2Music, extraMusic, layerBase, layerPerc, layerSynth, sfxSlash, sfxCoin);
+        auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
+                                                                               level1,
+                                                                               level2,
+                                                                               l1Music,
+                                                                               l2Music,
+                                                                               l1ExtraMusic,
+                                                                               l2ExtraMusic,
+                                                                               l1LayerBase,
+                                                                               l1LayerPerc,
+                                                                               l1LayerSynth,
+                                                                               l2LayerBase,
+                                                                               l2LayerPerc,
+                                                                               l2LayerSynth,
+                                                                               l1SfxSlash,
+                                                                               l1SfxCoin,
+                                                                               l2SfxSlash,
+                                                                               l2SfxCoin);
 
         engine::InputFacade::addKeyListener(&playerController);
         engine::InputFacade::addKeyListener(&audioController);

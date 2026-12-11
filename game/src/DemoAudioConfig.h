@@ -1,8 +1,8 @@
 #pragma once
 
+#include "facades/AssetsFacade.h"
 #include "runtime/AssetHandles.h"
 #include "runtime/AudioSource.h"
-#include "facades/AssetsFacade.h"
 #include "utils/Size.h"
 
 #include <algorithm>
@@ -62,12 +62,12 @@ namespace demo
     {
         switch (context)
         {
-            case GameContext::Exploration:
-                return "Exploration";
-            case GameContext::Combat:
-                return "Combat";
-            case GameContext::SafeZone:
-                return "SafeZone";
+        case GameContext::Exploration:
+            return "Exploration";
+        case GameContext::Combat:
+            return "Combat";
+        case GameContext::SafeZone:
+            return "SafeZone";
         }
         return "Exploration";
     }
