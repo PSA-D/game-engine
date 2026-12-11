@@ -41,6 +41,7 @@ add_library(engine STATIC
         include/facades/AudioFacade.h
         include/facades/PersistenceFacade.h
         include/runtime/AudioCategory.h
+
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -61,6 +62,7 @@ add_library(engine STATIC
         include/runtime/SpriteRenderer.h
         include/runtime/Camera.h
         include/runtime/Animator.h
+
 
 
         include/utils/AssetHandle.h
@@ -120,6 +122,7 @@ add_library(engine STATIC
         src/core/facades/AudioFacade.cpp
         src/core/facades/AssetsFacade.cpp
         src/core/facades/AssetsFacadeBinding.h
+
 
 
         # Runtime
@@ -248,6 +251,57 @@ add_library(engine STATIC
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
         src/runtime/Animator.cpp
+        src/runtime/SpriteRenderer.cpp
+
+        # Platform
+        src/platform/DrawParams.h
+        src/platform/Events.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/ImageData.h
+        src/platform/IInputSource.h
+        src/platform/IImageLoader.h
+        src/platform/INativeEventListener.h
+        src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
+        src/platform/IRenderer.h
+        src/platform/ITexture.h
+        src/platform/IWindow.h
+        src/platform/NativeHandles.h
+        src/platform/WindowConfig.h
+
+        # Backends
+        src/backends/null/NullRenderer.cpp
+        src/backends/null/NullRenderer.h
+        src/backends/sdl3/SDL3InputSource.cpp
+        src/backends/sdl3/SDL3InputSource.h
+        src/backends/sdl3/SDL3ImageLoader.cpp
+        src/backends/sdl3/SDL3ImageLoader.h
+        src/backends/sdl3/SDL3KeyMap.cpp
+        src/backends/sdl3/SDL3KeyMap.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/sdl3/SDL3PlatformFactory.cpp
+        src/backends/sdl3/SDL3PlatformFactory.h
+        src/backends/sdl3/SDL3Window.h
+        src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
+
+        # Subsystems: input
+        src/subsystems/input/Bindings.h
+        src/subsystems/input/InputHandler.cpp
+        src/subsystems/input/InputHandler.h
+        src/subsystems/input/InputState.h
+        src/subsystems/input/InputSubsystem.cpp
+        src/subsystems/input/InputSubsystem.h
+        src/subsystems/input/InputTrigger.h
+        src/subsystems/input/ListenersList.h
+        src/subsystems/input/commands/FunctionCommand.h
+        src/subsystems/input/commands/ICommand.h
+        src/subsystems/persistence/PersistenceError.h
+        src/subsystems/persistence/PersistenceSubsystem.cpp
+        src/subsystems/persistence/PersistenceSubsystem.h
 
         # Subsystems: animation
         src/subsystems/animation/ITween.h
@@ -256,6 +310,20 @@ add_library(engine STATIC
         src/subsystems/animation/TweenSlot.h
         src/subsystems/animation/AnimationSubsystem.cpp
         src/subsystems/animation/AnimationSubsystem.h
+
+        # Subsystems: persistence
+        src/subsystems/persistence/GameData.h
+        src/subsystems/persistence/ISaveStrategy.h
+        src/subsystems/persistence/JsonSaveStrategy.cpp
+        src/subsystems/persistence/JsonSaveStrategy.h
+        src/subsystems/persistence/LevelSerializer.cpp
+        src/subsystems/render/RenderSubsystem.cpp
+        src/subsystems/render/Culler.cpp
+        src/subsystems/render/RenderQueue.cpp
+        src/subsystems/render/CameraView.h
+        src/subsystems/render/Culler.h
+        src/subsystems/render/RenderItem.h
+        src/subsystems/render/RenderQueue.h
 
 
         # Overige subsystems
@@ -284,15 +352,20 @@ add_library(engine STATIC
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
 
+        src/platform/headless/HeadlessInputSource.cpp
+        src/platform/headless/HeadlessInputSource.h
+        src/platform/headless/HeadlessPlatformFactory.cpp
+        src/platform/headless/HeadlessPlatformFactory.h
+        src/platform/headless/HeadlessWindow.cpp
+        src/platform/headless/HeadlessWindow.h
+
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
-        include/runtime/LoadingScene.h
-        include/runtime/SpriteRenderer.h
-        src/runtime/SpriteRenderer.cpp
         src/platform/headless/NullRenderer.h
+
 
 
 )
@@ -325,6 +398,7 @@ else()
     message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
     target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
 endif()
+
 
 
 target_compile_features(engine PUBLIC cxx_std_20)
