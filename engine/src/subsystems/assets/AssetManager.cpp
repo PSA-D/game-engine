@@ -10,7 +10,6 @@
 
 #include <cmath>
 #include <fstream>
-#include <iostream>
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -33,7 +32,6 @@ namespace engine::subsystems::assets
 
         auto readAnimationMetadata(const std::filesystem::path& path) -> Json
         {
-            std::cout << path << std::endl;
             std::ifstream input(path, std::ios::binary);
             if (!input.is_open())
             {
