@@ -38,14 +38,14 @@ namespace
 
         void onUpdate() override
         {
-            // if (engine::InputFacade::getKey(engine::KeyCode::Left))
-            //     std::cout << "Moving to the left" << "\n";
-            // if (engine::InputFacade::getKey(engine::KeyCode::Right))
-            //     std::cout << "Moving to the right" << "\n";
-            // if (engine::InputFacade::getKey(engine::KeyCode::Up))
-            //     std::cout << "Moving up" << "\n";
-            // if (engine::InputFacade::getKey(engine::KeyCode::Down))
-            //     std::cout << "Moving down" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Left))
+                std::cout << "Moving to the left" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Right))
+                std::cout << "Moving to the right" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Up))
+                std::cout << "Moving up" << "\n";
+            if (engine::InputFacade::getKey(engine::KeyCode::Down))
+                std::cout << "Moving down" << "\n";
         }
 
         void onKeyDown(engine::KeyCode key) override
