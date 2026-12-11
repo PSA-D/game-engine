@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "IAudioBackend.h"
 #include "IPlatformPaths.h"
 #include "IRenderer.h"

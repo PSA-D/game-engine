@@ -106,6 +106,7 @@ namespace engine::subsystems
             voiceBySource[key] = voice;
         }
 
+        lastPlayedVersion[key] = source.getPlayVersion();
         source.setPlaybackState(PlaybackState::Playing);
     }
 
@@ -212,6 +213,7 @@ namespace engine::subsystems
             }
             voiceBySource.clear();
             awakeTriggeredSources.clear();
+            lastPlayedVersion.clear();
             return;
         }
 
@@ -231,6 +233,7 @@ namespace engine::subsystems
             activeKeys.insert(key);
 
             const bool hasVoice = voiceBySource.contains(key);
+            const bool versionChanged = lastPlayedVersion[key] != source->getPlayVersion();
 
             if (source->isPlayOnAwake() && !awakeTriggeredSources.contains(key) && source->getAudioClip().isValid())
             {
@@ -238,7 +241,7 @@ namespace engine::subsystems
                 source->play(source->isLooping());
                 play(*source);
             }
-            else if (source->isPlaying() && !hasVoice)
+            else if (source->isPlaying() && (!hasVoice || versionChanged))
             {
                 play(*source);
             }
@@ -280,6 +283,18 @@ namespace engine::subsystems
             if (!activeKeys.contains(*it))
             {
                 it = awakeTriggeredSources.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
+
+        for (auto it = lastPlayedVersion.begin(); it != lastPlayedVersion.end();)
+        {
+            if (!activeKeys.contains(it->first))
+            {
+                it = lastPlayedVersion.erase(it);
             }
             else
             {

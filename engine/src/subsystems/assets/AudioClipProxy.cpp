@@ -5,12 +5,9 @@
 #include "platform/IAudioClip.h"
 
 #include <cstdint>
-#include <cstring>
 #include <filesystem>
-#include <fstream>
 #include <stdexcept>
 #include <utility>
-#include <vector>
 
 namespace engine::subsystems::assets
 {
@@ -27,35 +24,13 @@ namespace engine::subsystems::assets
             return std::filesystem::path{encodedPath};
         }
 
-        auto loadAudioDataFromFile(const std::filesystem::path& filePath) -> platform::AudioData
+        auto makeFallbackSilenceData() -> platform::AudioData
         {
             platform::AudioData data{};
             data.sampleRate = 44100;
             data.channels = 1;
-
-            std::ifstream stream(filePath, std::ios::binary | std::ios::ate);
-            if (!stream.is_open())
-            {
-                // Fallback for unit tests using virtual/non-existent asset paths with fake backends.
-                data.samples.resize(static_cast<std::size_t>(data.sampleRate * data.channels), 0);
-                return data;
-            }
-
-            const auto byteCount = static_cast<std::size_t>(stream.tellg());
-            stream.seekg(0, std::ios::beg);
-
-            std::vector<char> rawBytes(byteCount);
-            if (byteCount > 0 && !stream.read(rawBytes.data(), static_cast<std::streamsize>(byteCount)))
-            {
-                throw std::runtime_error("Failed to read audio file '" + filePath.string() + "'");
-            }
-
-            const std::size_t sampleCount = rawBytes.size() / sizeof(std::int16_t);
-            data.samples.resize(sampleCount);
-            if (sampleCount > 0)
-            {
-                std::memcpy(data.samples.data(), rawBytes.data(), sampleCount * sizeof(std::int16_t));
-            }
+            // Fallback for unit tests using virtual/non-existent asset paths.
+            data.samples.resize(static_cast<std::size_t>(data.sampleRate * data.channels), 0);
             return data;
         }
     } // namespace
@@ -75,11 +50,22 @@ namespace engine::subsystems::assets
             return;
         }
 
-        const platform::AudioData data = loadAudioDataFromFile(pathFromUtf8(path));
-        auto clip = backend.createClip(data);
+        const std::filesystem::path filePath = pathFromUtf8(path);
+        std::unique_ptr<platform::IAudioClip> clip;
+
+        std::error_code ec;
+        if (std::filesystem::exists(filePath, ec) && !ec)
+        {
+            clip = backend.loadClip(filePath);
+        }
+        else
+        {
+            clip = backend.createClip(makeFallbackSilenceData());
+        }
+
         if (clip == nullptr)
         {
-            throw std::runtime_error("Audio backend returned a null clip for asset '" + path + "'");
+            throw std::runtime_error("Audio backend failed to load/create clip for asset '" + path + "'");
         }
         real = std::move(clip);
     }

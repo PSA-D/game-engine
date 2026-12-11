@@ -97,6 +97,7 @@ namespace engine
     void AudioSource::play(bool shouldLoop)
     {
         loop = shouldLoop;
+        ++playVersion;
         playbackState = PlaybackState::Playing;
     }
 
