@@ -64,6 +64,7 @@ namespace engine
         subsystems::assets::AssetManager assets;
 
         // 2. Subsystemen, in de volgorde van het KD
+        // subsystems::assets::AssetManager assetManager;
         subsystems::InputSubsystem input;
         subsystems::PhysicsSubsystem physics;
         subsystems::RenderSubsystem render;

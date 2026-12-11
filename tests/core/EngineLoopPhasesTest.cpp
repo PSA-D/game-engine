@@ -86,7 +86,7 @@ namespace engine
             platform::HeadlessInputSource inputSource;
             subsystems::InputSubsystem input{inputSource};
             subsystems::PhysicsSubsystem physics;
-            subsystems::AnimationSubsystem animation;
+            subsystems::AnimationSubsystem animation{assets};
             subsystems::AudioSubsystem audio;
             subsystems::RenderSubsystem render{*renderer, assets};
             subsystems::AISubsystem ai;

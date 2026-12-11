@@ -1,16 +1,20 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 
-#include <cstddef>
+#include "runtime/Animator.h"
+#include "runtime/SpriteRenderer.h"
+#include "subsystems/assets/AnimationClip.h"
+
+#include <cstdint>
 #include <utility>
 
 namespace engine::subsystems
 {
     AnimationSubsystem::AnimationSubsystem(assets::AssetManager& assetManager)
-        : assets(&assetManager)
+        : assets(assetManager)
     {
     }
 
-    void AnimationSubsystem::update(float deltaTime, Scene& scene)
+    void AnimationSubsystem::update(float deltaTime, const Scene& scene)
     {
         updateAnimators(scene, deltaTime);
         updateTweens(deltaTime);
@@ -25,7 +29,7 @@ namespace engine::subsystems
 
         for (std::size_t index = 0; index < tweens.size(); ++index)
         {
-            TweenSlot& slot = tweens[index];
+            TweenSlot& slot = tweens.at(index);
 
             if (!slot.tween)
             {
@@ -57,7 +61,7 @@ namespace engine::subsystems
         slot->tween.reset();
     }
 
-    void AnimationSubsystem::removeTweensOf(const engine::GameObject& target)
+    void AnimationSubsystem::removeTweensOf(const GameObject& target)
     {
         for (auto& slot : tweens)
         {
@@ -73,30 +77,46 @@ namespace engine::subsystems
         }
     }
 
-    void AnimationSubsystem::updateAnimators(Scene& scene, float deltaTime)
+    void AnimationSubsystem::applyFrame(GameObject& gameObject, const assets::AnimationClip& clip, float elapsed) const
     {
-        (void)scene;
-        (void)deltaTime;
+        if (auto* sprite = gameObject.getComponent<SpriteRenderer>())
+        {
+            std::size_t frame = clip.getFrame(elapsed);
+            sprite->setSourceRect(clip.getFrameRect(frame));
 
-        /*
-         * Animator support komt later.
-         * Verwachte implementatie:
-         *
-         * for (GameObject* gameObject : scene.collectActiveGameObjects())
-         * {
-         *     if (auto* animator =
-         *         gameObject->getComponent<Animator>())
-         *     {
-         *         animator->update(deltaTime, assets);
-         *     }
-         * }
-         */
+            TextureHandle texture = clip.getTexture();
+            if (texture != sprite->getTextureHandle())
+                sprite->setTextureHandle(texture);
+        }
+    }
+
+    void AnimationSubsystem::updateAnimators(const Scene& scene, float deltaTime) const
+    {
+        for (GameObject* gameObject : scene.collectActiveGameObjects())
+        {
+            auto* animator = gameObject->getComponent<Animator>();
+            if (animator == nullptr || animator->getPlaybackState() != PlaybackState::Playing)
+            {
+                continue;
+            }
+
+            const assets::AnimationClip& clip = assets.getAnimationClip(animator->getCurrentClip());
+            animator->update(deltaTime);
+
+            if (clip.isFinished(animator->getElapsedTime()))
+            {
+                animator->finish();
+            }
+
+            applyFrame(*gameObject, clip, animator->getElapsedTime());
+        }
     }
 
     void AnimationSubsystem::updateTweens(float deltaTime)
     {
-        for (auto& slot : tweens)
+        for (std::size_t i = 0; i < tweens.size(); ++i)
         {
+            auto& slot = tweens.at(i);
             if (!slot.tween)
             {
                 continue;
@@ -118,7 +138,7 @@ namespace engine::subsystems
             return nullptr;
         }
 
-        TweenSlot& slot = tweens[handle.id - 1];
+        TweenSlot& slot = tweens.at(handle.id - 1);
 
         if (!slot.tween)
         {
