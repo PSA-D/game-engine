@@ -25,6 +25,7 @@
 #include "subsystems/animation/AnimationSubsystem.h"
 #include "subsystems/audio/AudioSubsystem.h"
 #include "subsystems/debug/DebugSubsystem.h"
+#include "subsystems/debug/NullDebugUi.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
@@ -91,7 +92,7 @@ namespace engine
             subsystems::RenderSubsystem render{*renderer, assets};
             subsystems::AISubsystem ai;
             subsystems::UISubsystem ui;
-            subsystems::DebugSubsystem debug;
+            subsystems::DebugSubsystem debug{std::make_unique<subsystems::NullDebugUi>(), input};
             subsystems::LevelEditor editor;
 
             EngineLoopPhases phases{sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor};

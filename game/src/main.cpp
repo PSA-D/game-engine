@@ -210,8 +210,10 @@ auto main() -> int
         engine::EngineConfig config;
         config.appName = "Dungeon Crawler";
         config.windowSize = windowSize;
+        config.debugBackend = engine::DebugBackend::ImGui; // FPS-counter rechtsboven, aan/uit met F3
 
         engine::Engine game{config};
+        std::cout << "Press F3 to show or hide the FPS counter.\n";
 
         // Demo persistence: award 100 gold every launch.
         auto save = engine::PersistenceFacade::loadGame(SAVE_SLOT).value_or(engine::DataNode::makeObject());
