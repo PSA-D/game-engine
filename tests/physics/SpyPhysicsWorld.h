@@ -33,6 +33,7 @@ namespace engine::subsystems::test
                 Vector2 totalImpulse{};              // som van alle applyImpulse
                 int transformSets{0};                // aantal setBodyTransform
                 int velocitySets{0};                 // aantal setVelocity
+                int angularVelocitySets{0};          // aantal setAngularVelocity
             };
 
             struct Shape
@@ -174,6 +175,14 @@ namespace engine::subsystems::test
                 return;
             calls.bodies[body.id].state.linearVelocity = velocity;
             ++calls.bodies[body.id].velocitySets;
+        }
+
+        void setAngularVelocity(BodyHandle body, float radiansPerSecond) override
+        {
+            if (!isValid(body))
+                return;
+            calls.bodies[body.id].state.angularVelocity = radiansPerSecond;
+            ++calls.bodies[body.id].angularVelocitySets;
         }
 
         void applyForce(BodyHandle body, Vector2 force) override

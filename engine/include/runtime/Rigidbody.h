@@ -37,7 +37,10 @@ namespace engine
         [[nodiscard]] bool isFixedRotation() const noexcept;
         void setFixedRotation(bool fixed) noexcept;
 
+        // Kracht die één frame lang werkt (de deltaTime van die update). Voor een blijvende kracht
+        // (zoals een motor) elke frame opnieuw aanroepen; dat geeft hetzelfde resultaat bij elke framerate.
         void addForce(Vector2 force) noexcept;
+        // Directe snelheidsverandering (massa × snelheid), bijv. voor een sprong.
         void addImpulse(Vector2 impulse) noexcept;
         void setVelocity(Vector2 newVelocity) noexcept;
         [[nodiscard]] Vector2 getVelocity() const noexcept;

@@ -44,6 +44,7 @@ namespace engine::subsystems
         [[nodiscard]] virtual BodyState getBodyState(BodyHandle body) const = 0;
         virtual void setBodyTransform(BodyHandle body, Vector2 position, float rotation) = 0;
         virtual void setVelocity(BodyHandle body, Vector2 velocity) = 0;
+        virtual void setAngularVelocity(BodyHandle body, float radiansPerSecond) = 0;
         virtual void applyForce(BodyHandle body, Vector2 force) = 0;
         virtual void applyImpulse(BodyHandle body, Vector2 impulse) = 0;
 

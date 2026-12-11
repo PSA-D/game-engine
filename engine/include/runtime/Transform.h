@@ -25,6 +25,8 @@ namespace engine
 
         // Zet de wereldpositie/-rotatie door terug te rekenen naar lokaal (ten opzichte van de parent).
         // Zonder parent is lokaal gelijk aan wereld. Gebruikt door physics bij de write-back.
+        // Daarna geldt getWorldRotation() == rotationRadians, ook als de parent niet-uniform geschaald is.
+        // Heeft de parent scale 0 (geen inverse), dan verandert er niets.
         void setWorldPosition(const Vector2& position);
         void setWorldRotation(float rotationRadians);
 

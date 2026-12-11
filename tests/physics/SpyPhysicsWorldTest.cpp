@@ -54,6 +54,7 @@ namespace engine::subsystems::test
             world.applyForce(body, {2.0F, 1.0F});
             world.applyImpulse(body, {0.0F, -3.0F});
             world.setVelocity(body, {4.0F, 0.0F});
+            world.setAngularVelocity(body, 0.5F);
             world.setBodyTransform(body, {9.0F, 9.0F}, 1.0F);
             world.setBodyEnabled(body, false);
 
@@ -61,6 +62,8 @@ namespace engine::subsystems::test
             CHECK(recorded.totalForce == Vector2{3.0F, 1.0F});
             CHECK(recorded.totalImpulse == Vector2{0.0F, -3.0F});
             CHECK(recorded.velocitySets == 1);
+            CHECK(recorded.angularVelocitySets == 1);
+            CHECK(world.getBodyState(body).angularVelocity == 0.5F);
             CHECK(recorded.transformSets == 1);
             CHECK_FALSE(recorded.enabled);
             CHECK(world.getBodyState(body).position == Vector2{9.0F, 9.0F});

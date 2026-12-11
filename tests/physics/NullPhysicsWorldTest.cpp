@@ -77,6 +77,7 @@ namespace engine::subsystems
         world.destroyBody(body);
 
         CHECK_NOTHROW(world.setVelocity(body, {9.0F, 9.0F}));
+        CHECK_NOTHROW(world.setAngularVelocity(body, 9.0F));
         CHECK_NOTHROW(world.setBodyTransform(body, {9.0F, 9.0F}, 1.0F));
         CHECK_NOTHROW(world.applyForce(body, {1.0F, 0.0F}));
         CHECK_NOTHROW(world.applyImpulse(body, {1.0F, 0.0F}));
@@ -87,6 +88,7 @@ namespace engine::subsystems
         const BodyState state = world.getBodyState(body);
         CHECK(state.position == Vector2{});
         CHECK(state.linearVelocity == Vector2{});
+        CHECK(state.angularVelocity == 0.0F);
     }
 
     TEST_CASE("NullPhysicsWorld: een andere body blijft geldig als er één wordt vernietigd", "[unit][physics]")
@@ -108,11 +110,13 @@ namespace engine::subsystems
 
         world.setBodyTransform(body, {5.0F, 6.0F}, 0.25F);
         world.setVelocity(body, {1.0F, -1.0F});
+        world.setAngularVelocity(body, 2.0F);
         const BodyState state = world.getBodyState(body);
 
         CHECK(state.position == Vector2{5.0F, 6.0F});
         CHECK(state.rotation == 0.25F);
         CHECK(state.linearVelocity == Vector2{1.0F, -1.0F});
+        CHECK(state.angularVelocity == 2.0F);
     }
 
     TEST_CASE("NullPhysicsWorld: step verandert niets aan de state", "[unit][physics]")
