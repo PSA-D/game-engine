@@ -153,6 +153,7 @@ namespace engine::subsystems::test
         SECTION("Instelling van een collider veranderd: opnieuw opgebouwd, snelheid overgenomen (B5)")
         {
             fixture.calls.bodies[0].state.linearVelocity = {3.0F, 0.0F};
+            fixture.calls.bodies[0].state.angularVelocity = 1.5F;
             circle.setRadius(2.0F);
 
             fixture.frame();
@@ -161,6 +162,7 @@ namespace engine::subsystems::test
             REQUIRE(fixture.calls.aliveBodyCount() == 1);
             const auto* rebuilt = fixture.calls.lastAliveBody();
             CHECK(rebuilt->state.linearVelocity == Vector2{3.0F, 0.0F});
+            CHECK(rebuilt->state.angularVelocity == 1.5F);
             CHECK(fixture.calls.shapesOf(1)[0].radius == 2.0F);
         }
 
@@ -253,15 +255,24 @@ namespace engine::subsystems::test
         auto& rigidbody = fixture.test.spawn("Ball").addComponent<Rigidbody>();
         fixture.frame();
 
-        SECTION("addForce telt op en komt één keer aan")
+        SECTION("addForce telt op en komt één keer aan, als impuls van kracht × frametijd (B9)")
         {
             rigidbody.addForce({1.0F, 0.0F});
             rigidbody.addForce({1.0F, 0.0F});
             fixture.frame();
-            CHECK(fixture.calls.bodies[0].totalForce == Vector2{2.0F, 0.0F});
+            CHECK(fixture.calls.bodies[0].totalImpulse == Vector2{2.0F * testStep, 0.0F});
 
             fixture.frame();
-            CHECK(fixture.calls.bodies[0].totalForce == Vector2{2.0F, 0.0F});
+            CHECK(fixture.calls.bodies[0].totalImpulse == Vector2{2.0F * testStep, 0.0F});
+        }
+
+        SECTION("addForce en addImpulse in dezelfde frame worden samen doorgegeven")
+        {
+            rigidbody.addForce({8.0F, 0.0F});
+            rigidbody.addImpulse({0.0F, -1.0F});
+            fixture.frame();
+
+            CHECK(fixture.calls.bodies[0].totalImpulse == Vector2{8.0F * testStep, -1.0F});
         }
 
         SECTION("addImpulse komt aan")
@@ -291,7 +302,48 @@ namespace engine::subsystems::test
             fixture.frame();
 
             CHECK(fixture.calls.bodies[0].totalForce == Vector2{});
+            CHECK(fixture.calls.bodies[0].totalImpulse == Vector2{});
         }
+    }
+
+    TEST_CASE("addForce werkt even sterk bij elke framerate (B9)", "[unit][physics]")
+    {
+        // Eén seconde lang elke frame dezelfde kracht. De backend wist krachten na elke step, dus zonder
+        // B9 zou de uitkomst afhangen van hoeveel steps er in een frame vallen (0, 1 of meer).
+        constexpr float force{6.0F};
+        constexpr double expectedImpulse{6.0}; // kracht × 1 seconde
+
+        const auto totalImpulseAt = [](int framesPerSecond)
+        {
+            SpyPhysicsWorld::Calls calls;
+            PhysicsSubsystem physics{std::make_unique<SpyPhysicsWorld>(calls), 1.0F / 60.0F};
+            PhysicsTestScene test;
+            auto& rigidbody = test.spawn("Car").addComponent<Rigidbody>();
+
+            const float frameTime = 1.0F / static_cast<float>(framesPerSecond);
+            for (int frame = 0; frame < framesPerSecond; ++frame)
+            {
+                rigidbody.addForce({force, 0.0F});
+                physics.update(frameTime, test.scene);
+            }
+            return calls.bodies[0].totalImpulse.x;
+        };
+
+        CHECK_THAT(totalImpulseAt(30), WithinAbs(expectedImpulse, 1.0e-3));
+        CHECK_THAT(totalImpulseAt(60), WithinAbs(expectedImpulse, 1.0e-3));
+        CHECK_THAT(totalImpulseAt(144), WithinAbs(expectedImpulse, 1.0e-3));
+    }
+
+    TEST_CASE("addForce: een haperende frame telt niet langer dan maxAccumulatedTime", "[unit][physics]")
+    {
+        PhysicsFixture fixture;
+        auto& rigidbody = fixture.test.spawn("Ball").addComponent<Rigidbody>();
+        fixture.frame();
+
+        rigidbody.addForce({1.0F, 0.0F});
+        fixture.physics.update(5.0F, fixture.test.scene); // bijv. na een breakpoint
+
+        CHECK(fixture.calls.bodies[0].totalImpulse == Vector2{PhysicsSubsystem::maxAccumulatedTime, 0.0F});
     }
 
     TEST_CASE("pushToWorld zet de body neer waar de game het object heeft neergezet (B8)", "[unit][physics]")

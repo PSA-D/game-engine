@@ -37,7 +37,8 @@ namespace engine::subsystems
     void PhysicsSubsystem::update(float deltaTime, Scene& scene)
     {
         syncBodies(scene);
-        pushToWorld();
+        // Dezelfde grens als FixedTimestep: tijd boven maxAccumulatedTime wordt ook niet gesimuleerd.
+        pushToWorld(std::clamp(deltaTime, 0.0F, maxAccumulatedTime));
 
         timestep.accumulate(deltaTime);
         while (timestep.shouldStep())
@@ -76,10 +77,12 @@ namespace engine::subsystems
             }
             else if (found->second.signature != wanted)
             {
-                const Vector2 oldVelocity = world->getBodyState(found->second.handle).linearVelocity;
+                const BodyState oldState = world->getBodyState(found->second.handle);
                 destroyEntry(found->second);
                 found->second = createBodyFor(*gameObject, std::move(wanted));
-                world->setVelocity(found->second.handle, oldVelocity); // B5: snelheid overnemen
+                // B5: de nieuwe body beweegt en draait door zoals de oude
+                world->setVelocity(found->second.handle, oldState.linearVelocity);
+                world->setAngularVelocity(found->second.handle, oldState.angularVelocity);
             }
 
             BodyEntry& entry = found->second;
@@ -105,7 +108,7 @@ namespace engine::subsystems
                       });
     }
 
-    void PhysicsSubsystem::pushToWorld()
+    void PhysicsSubsystem::pushToWorld(float frameTime)
     {
         for (auto& entry : bodyByObject | std::views::values)
         {
@@ -127,10 +130,13 @@ namespace engine::subsystems
                 continue;
             if (commands.velocity.has_value())
                 world->setVelocity(entry.handle, *commands.velocity);
-            if (commands.force != Vector2{})
-                world->applyForce(entry.handle, commands.force);
-            if (commands.impulse != Vector2{})
-                world->applyImpulse(entry.handle, commands.impulse);
+            // B9: een kracht werkt de hele frame. De backend wist krachten na elke step, en een frame heeft
+            // 0, 1 of meer steps. Daarom geven we de kracht als impuls (kracht × frametijd) door: dan is het
+            // effect gelijk, hoeveel steps er ook komen.
+            const Vector2 impulse{commands.impulse.x + (commands.force.x * frameTime),
+                                  commands.impulse.y + (commands.force.y * frameTime)};
+            if (impulse != Vector2{})
+                world->applyImpulse(entry.handle, impulse);
         }
     }
 

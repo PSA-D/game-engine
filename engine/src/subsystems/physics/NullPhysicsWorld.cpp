@@ -40,6 +40,12 @@ namespace engine::subsystems
             states[body.id].linearVelocity = velocity;
     }
 
+    void NullPhysicsWorld::setAngularVelocity(BodyHandle body, float radiansPerSecond)
+    {
+        if (isValid(body))
+            states[body.id].angularVelocity = radiansPerSecond;
+    }
+
     ShapeHandle NullPhysicsWorld::addShape(BodyHandle body, const ShapeDesc& /*desc*/)
     {
         if (!isValid(body))
