@@ -16,6 +16,11 @@ namespace engine::core
     [[nodiscard]] std::unique_ptr<platform::IPlatformFactory> createPlatformFactory(PlatformBackend backend);
 
     // Kiest de debug-UI voor de gevraagde backend. Geeft nooit nullptr.
-    // ImGui volgt in taak 3 (heeft de renderer nodig); tot die tijd geeft ook DebugBackend::ImGui een NullDebugUi.
-    [[nodiscard]] std::unique_ptr<subsystems::IDebugUi> createDebugUi(DebugBackend backend);
+    //
+    // DebugBackend::ImGui geeft een ImGuiDebugUi als er een echt venster en een echte renderer zijn
+    // (handles niet leeg) en de engine met ImGui is gebouwd. Anders, bijvoorbeeld bij de Headless-backend,
+    // valt hij terug op NullDebugUi: debug mag de game nooit laten crashen.
+    [[nodiscard]] std::unique_ptr<subsystems::IDebugUi> createDebugUi(DebugBackend backend,
+                                                                      const platform::NativeHandles& handles,
+                                                                      platform::IInputSource& inputSource);
 } // namespace engine::core

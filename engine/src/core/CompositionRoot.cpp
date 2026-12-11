@@ -1,10 +1,13 @@
 #include "CompositionRoot.h"
 
+#include "backends/imgui/ImGuiDebugUiFactory.h"
 #include "backends/sdl3/SDL3PlatformFactory.h"
 #include "core/EngineConfig.h"
 #include "platform/headless/HeadlessPlatformFactory.h"
 #include "subsystems/debug/NullDebugUi.h"
 
+#include <exception>
+#include <iostream>
 #include <stdexcept>
 
 namespace engine::core
@@ -33,12 +36,30 @@ namespace engine::core
         throw std::invalid_argument("Onbekende PlatformBackend");
     }
 
-    std::unique_ptr<subsystems::IDebugUi> createDebugUi(DebugBackend backend)
+    std::unique_ptr<subsystems::IDebugUi> createDebugUi(DebugBackend backend,
+                                                        const platform::NativeHandles& handles,
+                                                        platform::IInputSource& inputSource)
     {
         switch (backend)
         {
-        case DebugBackend::ImGui: // TODO(taak 3): ImGuiDebugUi zodra de renderer er is
         case DebugBackend::None:
+            return std::make_unique<subsystems::NullDebugUi>();
+
+        case DebugBackend::ImGui:
+            if (handles.window != nullptr && handles.renderer != nullptr)
+            {
+                try
+                {
+                    if (auto imgui = backends::createImGuiDebugUi(handles, inputSource))
+                        return imgui;
+
+                    std::cerr << "[Debug] Engine is gebouwd zonder ImGui; debug-UI staat uit\n";
+                }
+                catch (const std::exception& error)
+                {
+                    std::cerr << "[Debug] ImGui kon niet starten (" << error.what() << "); debug-UI staat uit\n";
+                }
+            }
             return std::make_unique<subsystems::NullDebugUi>();
         }
 

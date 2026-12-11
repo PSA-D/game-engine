@@ -2,6 +2,7 @@
 
 #include "core/EngineConfig.h"
 #include "platform/IWindow.h"
+#include "platform/headless/HeadlessInputSource.h"
 #include "subsystems/debug/NullDebugUi.h"
 #include "utils/Size.h"
 
@@ -56,7 +57,9 @@ namespace engine::core
 
     TEST_CASE("createDebugUi(None) geeft een NullDebugUi", "[unit][core][debug]")
     {
-        const auto ui = createDebugUi(DebugBackend::None);
+        platform::HeadlessInputSource source;
+
+        const auto ui = createDebugUi(DebugBackend::None, {}, source);
 
         REQUIRE(ui != nullptr);
         CHECK(dynamic_cast<subsystems::NullDebugUi*>(ui.get()) != nullptr);
@@ -64,10 +67,29 @@ namespace engine::core
         CHECK_FALSE(ui->wantsCaptureMouse());
     }
 
-    TEST_CASE("createDebugUi geeft voor elke backend een debug-UI (nooit nullptr)", "[unit][core][debug]")
+    TEST_CASE("createDebugUi(ImGui) zonder venster of renderer valt terug op NullDebugUi", "[unit][core][debug]")
     {
-        CHECK(createDebugUi(DebugBackend::None) != nullptr);
-        CHECK(createDebugUi(DebugBackend::ImGui) != nullptr);
+        // Zo draait het bij de Headless-backend: NullRenderer geeft lege handles.
+        platform::HeadlessInputSource source;
+
+        const auto ui = createDebugUi(DebugBackend::ImGui, {}, source);
+
+        REQUIRE(ui != nullptr);
+        CHECK(dynamic_cast<subsystems::NullDebugUi*>(ui.get()) != nullptr);
+    }
+
+    TEST_CASE("Headless-renderer geeft lege handles, dus geen ImGui", "[unit][core][debug]")
+    {
+        EngineConfig config;
+        config.debugBackend = DebugBackend::ImGui;
+        const auto factory = createPlatformFactory(PlatformBackend::Headless);
+        const auto window = factory->createWindow(makeWindowConfig(config));
+        const auto renderer = factory->createRenderer(*window);
+        const auto source = factory->createInputSource(*window);
+
+        const auto ui = createDebugUi(config.debugBackend, renderer->getNativeHandles(), *source);
+
+        CHECK(dynamic_cast<subsystems::NullDebugUi*>(ui.get()) != nullptr);
     }
 
     TEST_CASE("EngineConfig gebruikt standaard F3 als debug-toets", "[unit][core][debug]")

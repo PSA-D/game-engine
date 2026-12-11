@@ -4,6 +4,10 @@ find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
+# ImGui is optioneel: het zit in de vcpkg-feature "platform-backends", die CI uitzet.
+# Zonder ImGui gebruikt de engine altijd NullDebugUi (zie ImGuiDebugUiFactory.h).
+find_package(imgui CONFIG QUIET)
+
 add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
@@ -112,6 +116,7 @@ add_library(engine STATIC
         src/platform/WindowConfig.h
 
         # Backends
+        src/backends/imgui/ImGuiDebugUiFactory.h
         src/backends/null/NullRenderer.cpp
         src/backends/null/NullRenderer.h
         src/backends/sdl3/SDL3InputSource.cpp
@@ -202,5 +207,17 @@ target_link_libraries(engine
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
 )
+
+if(imgui_FOUND)
+    message(STATUS "Engine: debug-UI met ImGui")
+    target_sources(engine PRIVATE
+            src/backends/imgui/ImGuiDebugUi.cpp
+            src/backends/imgui/ImGuiDebugUi.h
+    )
+    target_link_libraries(engine PRIVATE imgui::imgui)
+else()
+    message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
+    target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
+endif()
 
 target_compile_features(engine PUBLIC cxx_std_20)
