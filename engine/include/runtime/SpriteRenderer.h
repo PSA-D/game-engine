@@ -4,6 +4,7 @@
 #include "Component.h"
 #include "utils/Color.h"
 #include "utils/Rect.h"
+#include "utils/Vector2.h"
 
 namespace engine
 {
@@ -21,15 +22,15 @@ namespace engine
         int orderInLayer{0};
     };
 
-    class SpriteRenderer : public Component
+    class SpriteRenderer final : public Component
     {
     public:
         SpriteRenderer(GameObject& owner, TextureHandle texture, SpriteDrawParams params = {}) noexcept;
 
-        void setTextureHandle(TextureHandle textureHandle);
-        [[nodiscard]] TextureHandle getTextureHandle() const;
+        void setTextureHandle(TextureHandle textureHandle) noexcept;
+        [[nodiscard]] TextureHandle getTextureHandle() const noexcept;
 
-        void setSourceRect(Rect rect);
+        void setSourceRect(Rect rect) noexcept;
 
         [[nodiscard]] const SpriteDrawParams& getDrawParams() const noexcept;
         void setDrawParams(const SpriteDrawParams& params) noexcept;

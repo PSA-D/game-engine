@@ -18,16 +18,16 @@ namespace engine
         params = drawParams;
     }
 
-    void SpriteRenderer::setSourceRect(Rect rect)
+    void SpriteRenderer::setSourceRect(Rect rect) noexcept
     {
         params.sourceRect = rect;
     }
 
-    void SpriteRenderer::setTextureHandle(TextureHandle textureHandle)
+    void SpriteRenderer::setTextureHandle(TextureHandle textureHandle) noexcept
     {
         texture = textureHandle;
     }
-    TextureHandle SpriteRenderer::getTextureHandle() const
+    TextureHandle SpriteRenderer::getTextureHandle() const noexcept
     {
         return texture;
     }
