@@ -5,12 +5,19 @@ find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(box2d CONFIG REQUIRED)
 
+# ImGui is optioneel: het zit in de vcpkg-feature "platform-backends", die CI uitzet.
+# Zonder ImGui gebruikt de engine altijd NullDebugUi (zie ImGuiDebugUiFactory.h).
+find_package(imgui CONFIG QUIET)
+
 add_library(engine STATIC
         # Publieke headers (voor de game)
         include/core/Engine.h
         include/core/EngineConfig.h
+        include/assets/TextureData.h
         include/facades/Time.h
+        include/facades/AssetsFacade.h
         include/facades/InputFacade.h
+        include/facades/PersistenceFacade.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -32,6 +39,8 @@ add_library(engine STATIC
         include/runtime/PolygonCollider.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
+        include/runtime/SpriteRenderer.h
+        include/runtime/Camera.h
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -50,15 +59,30 @@ add_library(engine STATIC
         src/core/Engine.cpp
         src/core/EngineImpl.cpp
         src/core/EngineImpl.h
+        src/core/EngineLoopPhases.cpp
+        src/core/EngineLoopPhases.h
+        src/core/FrameLimiter.cpp
+        src/core/FrameLimiter.h
+        src/core/FrameTimer.cpp
+        src/core/FrameTimer.h
         src/core/GameLoop.cpp
         src/core/GameLoop.h
+        src/core/IClock.h
+        src/core/IGameLoopPhases.h
+        src/core/SteadyClock.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
         src/core/facades/PersistenceFacade.cpp
+        src/core/facades/AssetsFacade.cpp
+        src/core/facades/AssetsFacadeBinding.h
 
         # Facades
+        src/core/facades/Time.cpp
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/InputFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -87,28 +111,40 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-       
+        src/runtime/SpriteRenderer.cpp
 
         # Platform
-        src/platform/Events.h
         src/platform/DrawParams.h
+        src/platform/Events.h
         src/platform/IAudioBackend.h
         src/platform/IAudioClip.h
+        src/platform/ImageData.h
         src/platform/IInputSource.h
+        src/platform/IImageLoader.h
         src/platform/INativeEventListener.h
+        src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
         src/platform/IRenderer.h
         src/platform/ITexture.h
-        src/platform/ImageData.h
+        src/platform/IWindow.h
         src/platform/NativeHandles.h
+        src/platform/WindowConfig.h
 
         # Backends
+        src/backends/imgui/ImGuiDebugUiFactory.h
+        src/backends/null/NullRenderer.cpp
+        src/backends/null/NullRenderer.h
         src/backends/sdl3/SDL3InputSource.cpp
         src/backends/sdl3/SDL3InputSource.h
+        src/backends/sdl3/SDL3ImageLoader.cpp
+        src/backends/sdl3/SDL3ImageLoader.h
         src/backends/sdl3/SDL3KeyMap.cpp
         src/backends/sdl3/SDL3KeyMap.h
-        src/backends/sdl3/SDL3Window.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
         src/backends/sdl3/SDL3PlatformFactory.cpp
         src/backends/sdl3/SDL3PlatformFactory.h
+        src/backends/sdl3/SDL3Window.h
         src/backends/sdl3/SDL3Window.cpp
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
@@ -120,19 +156,19 @@ add_library(engine STATIC
         src/backends/box2d/Box2DPhysicsWorld.h
 
         # Subsystems: input
+        src/subsystems/input/ActionMapper.h
+        src/subsystems/input/ActionMapper.cpp
         src/subsystems/input/Bindings.h
         src/subsystems/input/InputHandler.cpp
         src/subsystems/input/InputHandler.h
         src/subsystems/input/InputState.h
+        src/subsystems/input/InputSubsystem.h
         src/subsystems/input/InputSubsystem.cpp
         src/subsystems/input/InputSubsystem.h
         src/subsystems/input/InputTrigger.h
         src/subsystems/input/ListenersList.h
         src/subsystems/input/commands/FunctionCommand.h
         src/subsystems/input/commands/ICommand.h
-        src/subsystems/persistence/PersistenceError.h
-        src/subsystems/persistence/PersistenceSubsystem.cpp
-        src/subsystems/persistence/PersistenceSubsystem.h
 
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
@@ -140,22 +176,37 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
+        src/subsystems/persistence/PersistenceError.h
+        src/subsystems/persistence/PersistenceSubsystem.cpp
+        src/subsystems/persistence/PersistenceSubsystem.h
+
+        # Subsystems: Render
+        src/subsystems/render/RenderSubsystem.cpp
+        src/subsystems/render/Culler.cpp
+        src/subsystems/render/RenderQueue.cpp
+        src/subsystems/render/CameraView.h
+        src/subsystems/render/Culler.h
+        src/subsystems/render/RenderItem.h
+        src/subsystems/render/RenderQueue.h
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
+        src/subsystems/debug/DebugPanel.h
+        src/subsystems/debug/DebugSubsystem.cpp
         src/subsystems/debug/DebugSubsystem.h
+        src/subsystems/debug/FpsCounter.cpp
+        src/subsystems/debug/FpsCounter.h
+        src/subsystems/debug/IDebugUi.h
+        src/subsystems/debug/NullDebugUi.h
+        src/subsystems/debug/OverlayCorner.h
         src/subsystems/editor/LevelEditor.h
         src/subsystems/input/InputSubsystem.h
+        src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
 
-        # Platform
-        src/platform/IPlatformFactory.h
-        src/platform/IPlatformPaths.h
-        src/platform/IWindow.h
-        src/platform/WindowConfig.h
         src/platform/headless/HeadlessInputSource.cpp
         src/platform/headless/HeadlessInputSource.h
         src/platform/headless/HeadlessPlatformFactory.cpp
@@ -166,8 +217,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
-        src/core/facades/PersistenceFacade.cpp
+        src/utils/KeyCode.cpp
+        src/utils/MouseButton.cpp
 
         # Subsystems: physics
         src/subsystems/physics/FixedTimestep.cpp
@@ -191,7 +242,6 @@ target_link_libraries(engine
         PUBLIC
         project_sanitizers
         project_warnings
-        # Backends en 3rd party zijn een implementatiedetail: de game ziet ze niet (package-diagram).
         PRIVATE
         SDL3::SDL3
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
@@ -199,9 +249,16 @@ target_link_libraries(engine
         box2d::box2d
 )
 
-target_include_directories(engine
-    PUBLIC include
-    PRIVATE src
-)
+if(imgui_FOUND)
+    message(STATUS "Engine: debug-UI met ImGui")
+    target_sources(engine PRIVATE
+            src/backends/imgui/ImGuiDebugUi.cpp
+            src/backends/imgui/ImGuiDebugUi.h
+    )
+    target_link_libraries(engine PRIVATE imgui::imgui)
+else()
+    message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
+    target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
+endif()
 
 target_compile_features(engine PUBLIC cxx_std_20)

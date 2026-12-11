@@ -1,8 +1,10 @@
 #include "core/EngineImpl.h"
 
 #include "CompositionRoot.h"
+#include "core/facades/AssetsFacadeBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "facades/PersistenceFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -12,18 +14,25 @@ namespace engine
     EngineImpl::EngineImpl(const EngineConfig& config)
         : factory(core::createPlatformFactory(config.platformBackend))
         , window(factory->createWindow(core::makeWindowConfig(config)))
+        , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
         , paths(factory->createPlatformPaths())
+        , imageLoader(factory->createImageLoader())
+        , assets(*renderer, *imageLoader, *paths)
         , input(*inputSource)
         , physics(core::createPhysicsWorld(config), config.physicsTimeStep)
+        , render(*renderer, assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
+        , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
+                input,
+                config.debugToggleKey)
         , sceneManager(eventBus)
-        , gameLoop(
-              sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor, config.targetFrameRate)
+        , phases(sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor)
+        , gameLoop(phases, clock, config.targetFrameRate)
     {
         bindInputFacade(input);
-
         bindPersistenceFacade(persistence);
+        bindAssetsFacade(assets);
 
         const Size size = window->getSize();
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
@@ -32,6 +41,7 @@ namespace engine
 
     EngineImpl::~EngineImpl()
     {
+        unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();
         std::cout << "[Engine] Afsluiten\n";

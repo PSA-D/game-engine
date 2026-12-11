@@ -11,10 +11,24 @@ set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
 add_executable(EngineTests
         test_engine.cpp
         core/CompositionRootTest.cpp
+        core/EngineLoopPhasesTest.cpp
+        core/FakeClock.h
+        core/FrameLimiterTest.cpp
+        core/FrameTimerTest.cpp
         core/GameLoopTest.cpp
+        core/SpyLoopPhases.h
         core/TimeTest.cpp
+        core/TimeTestAccess.h
         platform/HeadlessPlatformTest.cpp
         test_game_object.cpp
+        render/RenderQueueTest.cpp
+        render/RenderSubsystemTest.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -87,6 +101,46 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
+add_executable(DebugTests
+        debug/DebugSubsystemTest.cpp
+        debug/FpsCounterTest.cpp
+        debug/SpyDebugUi.h
+        support/FakeInputSource.h
+)
+
+target_link_libraries(DebugTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(DebugTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_test(NAME DebugTests COMMAND DebugTests)
+
+# Alleen als de engine met ImGui is gebouwd (lokaal; in CI staat ImGui uit).
+# Draait met SDL's "offscreen"-videodriver en de software-renderer, dus zonder echt venster.
+find_package(imgui CONFIG QUIET)
+if(imgui_FOUND)
+    add_executable(ImGuiBackendTests
+            backends/imgui/ImGuiDebugUiTest.cpp
+            support/FakeInputSource.h
+    )
+
+    target_link_libraries(ImGuiBackendTests PRIVATE
+            engine
+            project_sanitizers
+            project_warnings
+            Catch2::Catch2WithMain
+            SDL3::SDL3
+    )
+
+    target_include_directories(ImGuiBackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+    add_test(NAME ImGuiBackendTests COMMAND ImGuiBackendTests)
+endif()
+
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
         persistence/JsonSaveStrategyIntegrationTest.cpp
@@ -95,6 +149,7 @@ add_executable(SubsystemTests
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        input/ActionMapperTests.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE
@@ -109,6 +164,8 @@ target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR}
 add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
 add_executable(IntegrationTests
+        integration/core/GameLoopQuitTest.cpp
+        integration/core/ScriptedInputSource.h
         integration/input/InputSubsystemTests.cpp
         integration/input/InputFacadeTests.cpp
         integration/input/SDL3InputTests.cpp
