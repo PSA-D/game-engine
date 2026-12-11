@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../utils/KeyCode.h"
 #include "../utils/Size.h"
 
 #include <cstdint>
@@ -52,5 +53,6 @@ namespace engine
         PhysicsBackend physicsBackend{PhysicsBackend::None};
         UIBackend uiBackend{UIBackend::None};
         DebugBackend debugBackend{DebugBackend::None};
+        KeyCode debugToggleKey{KeyCode::F3};
     };
 } // namespace engine

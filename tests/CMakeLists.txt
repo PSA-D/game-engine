@@ -97,6 +97,46 @@ target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 
+add_executable(DebugTests
+        debug/DebugSubsystemTest.cpp
+        debug/FpsCounterTest.cpp
+        debug/SpyDebugUi.h
+        support/FakeInputSource.h
+)
+
+target_link_libraries(DebugTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(DebugTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_test(NAME DebugTests COMMAND DebugTests)
+
+# Alleen als de engine met ImGui is gebouwd (lokaal; in CI staat ImGui uit).
+# Draait met SDL's "offscreen"-videodriver en de software-renderer, dus zonder echt venster.
+find_package(imgui CONFIG QUIET)
+if(imgui_FOUND)
+    add_executable(ImGuiBackendTests
+            backends/imgui/ImGuiDebugUiTest.cpp
+            support/FakeInputSource.h
+    )
+
+    target_link_libraries(ImGuiBackendTests PRIVATE
+            engine
+            project_sanitizers
+            project_warnings
+            Catch2::Catch2WithMain
+            SDL3::SDL3
+    )
+
+    target_include_directories(ImGuiBackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+    add_test(NAME ImGuiBackendTests COMMAND ImGuiBackendTests)
+endif()
+
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
         persistence/JsonSaveStrategyIntegrationTest.cpp
