@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 namespace engine
 {
     class GameObject;
@@ -9,6 +11,9 @@ namespace engine
     public:
         explicit Component(GameObject& owner) noexcept;
         virtual ~Component();
+
+        // Maakt een onafhankelijke kopie voor newOwner; niet-ondersteunde componenten geven std::logic_error.
+        [[nodiscard]] virtual std::unique_ptr<Component> clone(GameObject& newOwner) const;
 
         [[nodiscard]] GameObject& getOwner() noexcept;
         [[nodiscard]] const GameObject& getOwner() const noexcept;
