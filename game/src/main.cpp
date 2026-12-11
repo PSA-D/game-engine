@@ -3,6 +3,7 @@
 #include "facades/AssetsFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
+#include "runtime/Animator.h"
 #include "runtime/BehaviourScript.h"
 #include "runtime/Camera.h"
 #include "runtime/GameObject.h"
@@ -16,6 +17,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -51,12 +53,22 @@ namespace
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump started" << "\n";
+            if (auto* animator = getOwner().getComponent<engine::Animator>())
+            {
+                if (key == engine::KeyCode::P)
+                    animationPaused = !animationPaused;
+
+                animationPaused ? animator->resume() : animator->pause();
+            }
         }
         void onKeyUp(engine::KeyCode key) override
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended" << "\n";
         }
+
+    private:
+        bool animationPaused{false};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -183,12 +195,24 @@ auto main() -> int
         save.set("gold", engine::DataNode(gold + 100));
         engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
+        std::cout << std::filesystem::current_path() << '\n';
+        // Animations demo
+        engine::AnimationClipHandle playerAnimation = engine::AssetsFacade::loadAnimationClip("player.json");
+
         std::cout << "Player has " << gold + 100 << " gold.\n";
         {
             const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
             engine::Scene& scene = createDemoScene(game, texture);
+
             engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
             inputPlayer.addComponent<PlayerController>();
+            inputPlayer.addComponent<engine::SpriteRenderer>(texture);
+
+            // Animator
+            auto& animator = inputPlayer.addComponent<engine::Animator>();
+            animator.addClip("Walk", playerAnimation);
+            animator.play("Walk");
+
             const auto listener = std::make_unique<PlayerController>(inputPlayer);
             engine::InputFacade::addKeyListener(listener.get());
 

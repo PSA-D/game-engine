@@ -1,0 +1,13 @@
+{
+  "name": "Walk",
+  "texture": "spritesheet-test.png",
+  "frameSize": [
+    64,
+    64
+  ],
+  "columns": 6,
+  "startFrame": 0,
+  "frameCount": 24,
+  "frameDuration": 0.1,
+  "loop": true
+}
