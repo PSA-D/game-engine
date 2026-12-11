@@ -76,7 +76,7 @@ namespace
     {
         alignas(AssetManager) std::byte rawAssets[sizeof(AssetManager)]{};
         alignas(Scene) std::byte rawScene[sizeof(Scene)]{};
-        AnimationSubsystem subsystem{reinterpret_cast<AssetManager*>(rawAssets)};
+        AnimationSubsystem subsystem{reinterpret_cast<AssetManager&>(rawAssets)};
         Scene& scene{reinterpret_cast<Scene&>(rawScene)};
     };
 } // namespace

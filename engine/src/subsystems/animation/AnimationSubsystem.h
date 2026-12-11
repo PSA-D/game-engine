@@ -21,8 +21,7 @@ namespace engine::subsystems
     class AnimationSubsystem
     {
     public:
-        AnimationSubsystem() = default;
-        explicit AnimationSubsystem(assets::AssetManager* assetManager);
+        explicit AnimationSubsystem(assets::AssetManager& assetManager);
 
         void update(float deltaTime, const Scene& scene);
 
@@ -42,7 +41,7 @@ namespace engine::subsystems
         [[nodiscard]]
         TweenSlot* resolve(TweenHandle handle);
 
-        assets::AssetManager* assets;
+        assets::AssetManager& assets;
 
         std::vector<TweenSlot> tweens;
     };
