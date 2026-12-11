@@ -12,7 +12,6 @@
 #include "runtime/SceneManager.h"
 #include "runtime/SpriteRenderer.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -79,6 +78,23 @@ namespace
 
             std::cout << toString(key) << "\n";
         }
+    };
+
+    class Counter : public engine::IMouseListener
+    {
+    public:
+        void onMouseButtonUp(engine::MouseButton button) override
+        {
+            std::cout << toString(button) << '\n';
+            counter++;
+            std::cout << counter << "\n";
+        }
+        void onMouseButtonDown(engine::MouseButton /*button*/) override {}
+        void onMouseMove(const engine::Vector2& /*position*/) override {}
+        void onMouseWheel(float /*scrollDelta*/) override {}
+
+    private:
+        int counter{0};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -215,7 +231,9 @@ auto main() -> int
 
         // Demo Input
         const auto listener = std::make_unique<PlayerController>(inputPlayer);
+        const auto counter = std::make_unique<Counter>();
         engine::InputFacade::addKeyListener(listener.get());
+        engine::InputFacade::addMouseListener(counter.get());
 
         // - Action binding
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
