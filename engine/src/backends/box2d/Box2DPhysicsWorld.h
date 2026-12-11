@@ -65,6 +65,7 @@ namespace engine::backends
         [[nodiscard]] subsystems::BodyState getBodyState(subsystems::BodyHandle body) const override;
         void setBodyTransform(subsystems::BodyHandle body, Vector2 position, float rotation) override;
         void setVelocity(subsystems::BodyHandle body, Vector2 velocity) override;
+        void setAngularVelocity(subsystems::BodyHandle body, float radiansPerSecond) override;
         void applyForce(subsystems::BodyHandle body, Vector2 force) override;
         void applyImpulse(subsystems::BodyHandle body, Vector2 impulse) override;
 

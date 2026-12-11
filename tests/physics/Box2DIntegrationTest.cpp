@@ -150,4 +150,31 @@ namespace engine::subsystems::test
 
         CHECK(ball.getTransform().getWorldPosition().y > 11.0F);
     }
+
+    TEST_CASE("Box2D + PhysicsSubsystem: na een rebuild draait de body door (B5)", "[integration][physics][box2d]")
+    {
+        // Zonder zwaartekracht, zodat alleen de draaisnelheid iets doet. De test houdt een pointer naar de
+        // world, omdat Rigidbody (nog) geen draaisnelheid kan zetten.
+        auto ownedWorld = std::make_unique<backends::Box2DPhysicsWorld>(Vector2{0.0F, 0.0F}, 4);
+        backends::Box2DPhysicsWorld& world = *ownedWorld;
+        PhysicsSubsystem physics{std::move(ownedWorld), frameTime};
+        PhysicsTestScene test;
+        GameObject& wheel = test.spawn("Wheel");
+        static_cast<void>(wheel.addComponent<Rigidbody>());
+        auto& circle = wheel.addComponent<CircleCollider>(0.5F);
+        physics.update(frameTime, test.scene);
+
+        const BodyHandle firstBody{.id = 0, .generation = 0}; // de eerste en enige body in deze world
+        REQUIRE(world.isValid(firstBody));
+        world.setAngularVelocity(firstBody, 2.0F);
+
+        circle.setRadius(1.0F); // andere instelling: PhysicsSubsystem bouwt de body opnieuw op
+        const float rotationBefore = wheel.getTransform().getWorldRotation();
+        for (int frame = 0; frame < 30; ++frame) // een halve seconde
+            physics.update(frameTime, test.scene);
+
+        CHECK_FALSE(world.isValid(firstBody)); // echt opnieuw opgebouwd
+        // 2 rad/s × 0,5 s = 1 rad gedraaid. Zonder overnemen van de draaisnelheid zou dit 0 zijn.
+        CHECK_THAT(wheel.getTransform().getWorldRotation() - rotationBefore, WithinAbs(1.0, 0.05));
+    }
 } // namespace engine::subsystems::test

@@ -150,6 +150,7 @@ namespace engine::backends
             CHECK_FALSE(world->isValid(invalid));
             CHECK_NOTHROW(world->destroyBody(invalid));
             CHECK_NOTHROW(world->setVelocity(invalid, {1.0F, 0.0F}));
+            CHECK_NOTHROW(world->setAngularVelocity(invalid, 1.0F));
             CHECK_NOTHROW(world->applyForce(invalid, {1.0F, 0.0F}));
             CHECK_NOTHROW(world->applyImpulse(invalid, {1.0F, 0.0F}));
             CHECK_NOTHROW(world->setBodyTransform(invalid, {}, 0.0F));
@@ -330,6 +331,22 @@ namespace engine::backends
             world->setBodyTransform(crate, {7.0F, 8.0F}, 1.0F);
             CHECK(world->getBodyState(crate).position == Vector2{7.0F, 8.0F});
             CHECK_THAT(world->getBodyState(crate).rotation, WithinAbs(1.0, 1.0e-5));
+        }
+
+        SECTION("setAngularVelocity: de body draait met die snelheid")
+        {
+            world->setAngularVelocity(crate, 2.0F);
+            CHECK_THAT(world->getBodyState(crate).angularVelocity, WithinAbs(2.0, 1.0e-5));
+
+            world->step(frameTime);
+            CHECK_THAT(world->getBodyState(crate).rotation, WithinAbs(2.0 * frameTime, 1.0e-3));
+        }
+
+        SECTION("setAngularVelocity met NaN wordt genegeerd")
+        {
+            world->setAngularVelocity(crate, 1.0F);
+            world->setAngularVelocity(crate, notANumber);
+            CHECK_THAT(world->getBodyState(crate).angularVelocity, WithinAbs(1.0, 1.0e-5));
         }
 
         SECTION("Een uitgeschakelde body beweegt niet; weer aangezet kan hij weer bewegen")

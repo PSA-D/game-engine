@@ -327,6 +327,13 @@ namespace engine::backends
             b2Body_SetLinearVelocity(bodyId, Box2DConvert::toB2Vec(velocity));
     }
 
+    void Box2DPhysicsWorld::setAngularVelocity(BodyHandle body, float radiansPerSecond)
+    {
+        const b2BodyId bodyId = resolveBody(body);
+        if (B2_IS_NON_NULL(bodyId) && std::isfinite(radiansPerSecond))
+            b2Body_SetAngularVelocity(bodyId, radiansPerSecond);
+    }
+
     void Box2DPhysicsWorld::applyForce(BodyHandle body, Vector2 force)
     {
         const b2BodyId bodyId = resolveBody(body);
