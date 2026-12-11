@@ -223,18 +223,6 @@ namespace
         std::cout << "[Demo] Could not load '" << path << "', falling back to demo texture.\n";
         return {};
     }
-
-    auto loadTexture(const std::string& path) -> engine::TextureHandle
-    {
-        const engine::TextureHandle loaded = engine::AssetsFacade::loadTexture(path);
-        if (engine::AssetsFacade::isAlive(loaded))
-        {
-            return loaded;
-        }
-
-        std::cout << "[Demo] Could not load '" << path << "', falling back to demo texture.\n";
-        return {};
-    }
 } // namespace
 
 auto main() -> int
