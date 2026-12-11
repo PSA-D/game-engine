@@ -28,64 +28,7 @@ namespace engine
     GameObject& Region::cloneGameObject(const GameObject& source, std::string_view cloneName)
     {
         std::vector<std::unique_ptr<GameObject>> pendingClones;
-        GameObject* clonedRoot = nullptr;
-
-        const auto cloneNode =
-            [&](const auto& self, const GameObject& original, std::string_view newName) -> GameObject&
-        {
-            const std::string objectName = newName.empty() ? original.name : std::string{newName};
-            auto clone = std::unique_ptr<GameObject>(new GameObject(*this, objectName));
-            GameObject& result = *clone;
-            result.tag = original.tag;
-            result.transform.setLocalPosition(original.transform.getLocalPosition());
-            result.transform.setLocalRotation(original.transform.getLocalRotation());
-            result.transform.setLocalScale(original.transform.getLocalScale());
-            result.transform.setEnabled(original.transform.isEnabled());
-
-            for (const auto& component : original.components)
-            {
-                std::unique_ptr<Component> clonedComponent = component->clone(result);
-                if (clonedComponent == nullptr || &clonedComponent->getOwner() != &result)
-                {
-                    throw std::logic_error("Component clone must return a component owned by the cloned GameObject");
-                }
-                if (typeid(*clonedComponent) != typeid(*component))
-                {
-                    throw std::logic_error("Component clone must preserve the component's dynamic type");
-                }
-
-                clonedComponent->setEnabled(component->isEnabled());
-                Component* componentPointer = clonedComponent.get();
-                if (auto* behaviour = dynamic_cast<BehaviourScript*>(componentPointer))
-                {
-                    result.behaviourScripts.push_back(behaviour);
-                }
-                result.components.push_back(std::move(clonedComponent));
-            }
-
-            pendingClones.push_back(std::move(clone));
-            if (&original == &source)
-            {
-                clonedRoot = &result;
-            }
-
-            for (const GameObject* child : original.children)
-            {
-                if (child == nullptr || child->parent != &original)
-                {
-                    continue;
-                }
-
-                GameObject& clonedChild = self(self, *child, {});
-                if (!clonedChild.setParent(&result, false))
-                {
-                    throw std::logic_error("Could not preserve the cloned GameObject hierarchy");
-                }
-            }
-            return result;
-        };
-
-        static_cast<void>(cloneNode(cloneNode, source, cloneName));
+        GameObject& clonedRoot = cloneGameObjectNode(source, cloneName, pendingClones);
         if (pendingClones.size() > gameObjects.max_size() - gameObjects.size())
         {
             throw std::length_error("Region has no capacity for the cloned GameObject hierarchy");
@@ -95,7 +38,58 @@ namespace engine
         {
             gameObjects.push_back(std::move(clone));
         }
-        return *clonedRoot;
+        return clonedRoot;
+    }
+
+    GameObject& Region::cloneGameObjectNode(const GameObject& original,
+                                            std::string_view newName,
+                                            std::vector<std::unique_ptr<GameObject>>& pendingClones)
+    {
+        const std::string objectName = newName.empty() ? original.name : std::string{newName};
+        auto clone = std::unique_ptr<GameObject>(new GameObject(*this, objectName));
+        GameObject& result = *clone;
+        result.tag = original.tag;
+        result.transform.setLocalPosition(original.transform.getLocalPosition());
+        result.transform.setLocalRotation(original.transform.getLocalRotation());
+        result.transform.setLocalScale(original.transform.getLocalScale());
+        result.transform.setEnabled(original.transform.isEnabled());
+
+        for (const auto& component : original.components)
+        {
+            std::unique_ptr<Component> clonedComponent = component->clone(result);
+            if (clonedComponent == nullptr || &clonedComponent->getOwner() != &result)
+            {
+                throw std::logic_error("Component clone must return a component owned by the cloned GameObject");
+            }
+            if (typeid(*clonedComponent) != typeid(*component))
+            {
+                throw std::logic_error("Component clone must preserve the component's dynamic type");
+            }
+
+            clonedComponent->setEnabled(component->isEnabled());
+            Component* componentPointer = clonedComponent.get();
+            if (auto* behaviour = dynamic_cast<BehaviourScript*>(componentPointer))
+            {
+                result.behaviourScripts.push_back(behaviour);
+            }
+            result.components.push_back(std::move(clonedComponent));
+        }
+
+        pendingClones.push_back(std::move(clone));
+        for (const GameObject* child : original.children)
+        {
+            if (child == nullptr || child->parent != &original)
+            {
+                continue;
+            }
+
+            GameObject& clonedChild = cloneGameObjectNode(*child, {}, pendingClones);
+            if (!clonedChild.setParent(&result, false))
+            {
+                throw std::logic_error("Could not preserve the cloned GameObject hierarchy");
+            }
+        }
+        return result;
     }
 
     void Region::requestDestroy(GameObject& gameObject)

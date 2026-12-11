@@ -12,7 +12,7 @@ namespace engine
         explicit Component(GameObject& owner) noexcept;
         virtual ~Component();
 
-        // Return a fresh component of the same type attached to newOwner; unsupported components throw.
+        // Maakt een onafhankelijke kopie voor newOwner; niet-ondersteunde componenten geven std::logic_error.
         [[nodiscard]] virtual std::unique_ptr<Component> clone(GameObject& newOwner) const;
 
         [[nodiscard]] GameObject& getOwner() noexcept;
