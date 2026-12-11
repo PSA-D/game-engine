@@ -14,6 +14,13 @@ add_custom_command(TARGET Game POST_BUILD
         COMMENT "Copying game/assets to $<TARGET_FILE_DIR:Game>/assets"
 )
 
+add_custom_command(TARGET Game POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:Game>/assets"
+        COMMENT "Copying game/assets to $<TARGET_FILE_DIR:Game>/assets"
+)
+
 target_link_libraries(Game PRIVATE engine)
 target_include_directories(Game PRIVATE ${PROJECT_SOURCE_DIR}/engine/src)
 

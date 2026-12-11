@@ -1,0 +1,13 @@
+{
+  "name": "WalkLeft",
+  "texture": "spritesheets/player_walking.png",
+  "frameSize": [
+    137,
+    137
+  ],
+  "columns": 6,
+  "startFrame": 6,
+  "frameCount": 6,
+  "frameDuration": 0.12,
+  "loop": true
+}

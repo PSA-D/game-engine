@@ -21,6 +21,7 @@
 #include "runtime/SpriteRenderer.h"
 
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -96,6 +97,50 @@ namespace
 
             std::cout << toString(key) << "\n";
         }
+    };
+
+    class AnimationController final : public engine::IKeyListener, public engine::Component
+    {
+    public:
+        explicit AnimationController(engine::GameObject& gameObject)
+            : Component(gameObject)
+        {
+            engine::InputFacade::addKeyListener(this);
+        }
+        ~AnimationController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+
+            if (auto* animator = getOwner().getComponent<engine::Animator>())
+            {
+                switch (key)
+                {
+                case engine::KeyCode::Left:
+                    animator->play("WalkLeft");
+                    break;
+                case engine::KeyCode::Right:
+                    animator->play("WalkRight");
+                    break;
+                case engine::KeyCode::Up:
+                    animator->play("WalkUp");
+                    break;
+                case engine::KeyCode::Down:
+                    animator->play("WalkDown");
+                    break;
+                case engine::KeyCode::P:
+                    animationPaused = !animationPaused;
+                    animationPaused ? animator->resume() : animator->pause();
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+        void onKeyUp(engine::KeyCode /*key*/) override {}
 
     private:
         bool animationPaused{false};
@@ -212,6 +257,30 @@ namespace
 
         return source;
     }
+
+    auto loadPlayerAnimationClip(const std::string& path) -> engine::AnimationClipHandle
+    {
+        const engine::AnimationClipHandle loaded = engine::AssetsFacade::loadAnimationClip(path);
+        if (engine::AssetsFacade::isAlive(loaded))
+        {
+            return loaded;
+        }
+
+        std::cout << "[Demo] Could not load '" << path << "', falling back to demo texture.\n";
+        return {};
+    }
+
+    auto loadTexture(const std::string& path) -> engine::TextureHandle
+    {
+        const engine::TextureHandle loaded = engine::AssetsFacade::loadTexture(path);
+        if (engine::AssetsFacade::isAlive(loaded))
+        {
+            return loaded;
+        }
+
+        std::cout << "[Demo] Could not load '" << path << "', falling back to demo texture.\n";
+        return {};
+    }
 } // namespace
 
 auto main() -> int
@@ -234,9 +303,7 @@ auto main() -> int
         save.set("gold", engine::DataNode(gold + 100));
         engine::PersistenceFacade::saveGame(demo::SAVE_SLOT, save);
 
-        std::cout << std::filesystem::current_path() << '\n';
         // Animations demo
-        engine::AnimationClipHandle playerAnimation = engine::AssetsFacade::loadAnimationClip("player.json");
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
         {
@@ -247,17 +314,8 @@ auto main() -> int
             inputPlayer.addComponent<PlayerController>();
             inputPlayer.addComponent<engine::SpriteRenderer>(texture);
 
-            // Animator
-            auto& animator = inputPlayer.addComponent<engine::Animator>();
-            animator.addClip("Walk", playerAnimation);
-            animator.play("Walk");
-
             const auto listener = std::make_unique<PlayerController>(inputPlayer);
             engine::InputFacade::addKeyListener(listener.get());
-
-
-        engine::SceneManager& sceneManager = game.getSceneManager();
-        engine::Scene& scene = sceneManager.createScene("MainScene");
 
         engine::Level& level1 = scene.createLevel("Level1");
         engine::Level& level2 = scene.createLevel("Level2");
@@ -268,9 +326,6 @@ auto main() -> int
         level1.activateRegion(region1);
         level2.activateRegion(region2);
         scene.activateLevel(level1);
-
-        if (!sceneManager.activateScene(scene))
-            throw std::logic_error("Could not activate demo scene");
 
         // Camera + sprites
         const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
@@ -376,7 +431,25 @@ auto main() -> int
 
         // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
+        player.getTransform().setLocalPosition({2.0F, 2.0F});
         player.addComponent<PlayerController>();
+        player.addComponent<AnimationController>();
+
+        engine::SpriteDrawParams params;
+        params.destRect.size = {137.0F, 137.0F};
+        player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
+
+        auto& animator = player.addComponent<engine::Animator>();
+        for (const auto& [name, file] : {
+                 std::pair{"WalkDown", "player_walk_down.json"},
+                 std::pair{"WalkLeft", "player_walk_left.json"},
+                 std::pair{"WalkRight", "player_walk_right.json"},
+                 std::pair{"WalkUp", "player_walk_up.json"},
+             })
+        {
+            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
+        }
+        animator.play("WalkDown");
 
         auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
                                                                                level1,
@@ -409,10 +482,12 @@ auto main() -> int
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
+        engine::InputFacade::removeKeyListener(listener.get());
         engine::InputFacade::removeMouseListener(counter.get());
 
         if (!game.getSceneManager().unloadScene(scene))
             throw std::logic_error("Could not unload rendering demo scene");
+        }
     }
     catch (const std::exception& e)
     {
