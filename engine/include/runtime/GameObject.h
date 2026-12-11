@@ -170,6 +170,8 @@ namespace engine
         [[nodiscard]] GameObject* getParent() const noexcept;
         [[nodiscard]] const std::vector<GameObject*>& getChildren() const noexcept;
         [[nodiscard]] bool setParent(GameObject* newParent, bool preserveWorldTransform = true);
+        // Kloont dit object en zijn afstammelingen naar dezelfde Region; een lege naam behoudt de huidige naam.
+        [[nodiscard]] GameObject& clone(std::string_view cloneName = {}) const;
 
         void destroy() noexcept;
         [[nodiscard]] bool isPendingDestroy() const noexcept;

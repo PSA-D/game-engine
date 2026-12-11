@@ -2,6 +2,8 @@
 
 #include "platform/IPlatformFactory.h"
 
+#include <memory>
+
 namespace engine::backends
 {
     class SDL3PlatformFactory final : public platform::IPlatformFactory
@@ -18,5 +20,7 @@ namespace engine::backends
         [[nodiscard]] std::unique_ptr<platform::IWindow> createWindow(const platform::WindowConfig& config) override;
         [[nodiscard]] std::unique_ptr<platform::IInputSource> createInputSource(platform::IWindow& window) override;
         [[nodiscard]] std::unique_ptr<platform::IPlatformPaths> createPlatformPaths() override;
+        [[nodiscard]] std::unique_ptr<platform::IRenderer> createRenderer(platform::IWindow& window) override;
+        [[nodiscard]] std::unique_ptr<platform::IImageLoader> createImageLoader() override;
     };
 } // namespace engine::backends

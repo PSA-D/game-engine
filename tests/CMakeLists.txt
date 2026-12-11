@@ -10,10 +10,24 @@ set(ENGINE_INTERNAL_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/src)
 add_executable(EngineTests
         test_engine.cpp
         core/CompositionRootTest.cpp
+        core/EngineLoopPhasesTest.cpp
+        core/FakeClock.h
+        core/FrameLimiterTest.cpp
+        core/FrameTimerTest.cpp
         core/GameLoopTest.cpp
+        core/SpyLoopPhases.h
         core/TimeTest.cpp
+        core/TimeTestAccess.h
         platform/HeadlessPlatformTest.cpp
         test_game_object.cpp
+        render/RenderQueueTest.cpp
+        render/RenderSubsystemTest.cpp
+        persistence/JsonSaveStrategyIntegrationTest.cpp
+        persistence/JsonSaveStrategyTest.cpp
+        persistence/PersistenceTestData.h
+        persistence/PersistenceSubsystemTest.cpp
+        persistence/PersistenceFacadeTest.cpp
+        persistence/PersistenceFacadeIntegrationTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -108,6 +122,8 @@ target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR}
 add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
 add_executable(IntegrationTests
+        integration/core/GameLoopQuitTest.cpp
+        integration/core/ScriptedInputSource.h
         integration/input/InputSubsystemTests.cpp
         integration/input/InputFacadeTests.cpp
         integration/input/SDL3InputTests.cpp
