@@ -85,5 +85,5 @@ namespace engine
         Count,
     };
 
-    constexpr std::string_view toString(KeyCode key);
+    std::string_view toString(KeyCode key);
 } // namespace engine

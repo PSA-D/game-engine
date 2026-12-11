@@ -69,11 +69,15 @@ namespace
                 engine::InputFacade::bindAction("Jump", engine::KeyCode::Enter);
                 engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
             }
+
+            std::cout << toString(key) << "\n";
         }
         void onKeyUp(engine::KeyCode key) override
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended" << "\n";
+
+            std::cout << toString(key) << "\n";
         }
     };
 

@@ -48,7 +48,6 @@ namespace engine::subsystems
         bool getAction(const std::string& action) const;
         bool getActionDown(const std::string& action) const;
         bool getActionUp(const std::string& action) const;
-        void onAction(const std::string& action, InputTrigger trigger, std::unique_ptr<ICommand> command);
 
         InputHandler& getHandler();
         bool isQuitRequested() const;

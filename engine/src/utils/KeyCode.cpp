@@ -2,7 +2,7 @@
 
 namespace engine
 {
-    constexpr std::string_view toString(KeyCode key)
+    std::string_view toString(KeyCode key)
     {
         switch (key)
         {
