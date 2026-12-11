@@ -100,7 +100,7 @@ namespace
         engine::TextureData image;
         image.width = textureSize;
         image.height = textureSize;
-        const std::size_t imageWidth = static_cast<std::size_t>(textureSize);
+        const std::size_t imageWidth = textureSize;
         image.pixels.resize(imageWidth * imageWidth * 4U);
 
         constexpr int radius = 29;
@@ -203,41 +203,25 @@ auto main() -> int
 
         std::cout << "Player has " << gold + 100 << " gold.\n";
 
-        // Demo GameObject & Scene & Level & Region
-        engine::Scene& scene = game.getSceneManager().createScene("MainScene");
-        engine::Level& level = scene.createLevel("Level1");
-        engine::Region& region = level.createRegion("Main");
+        const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
+        engine::Scene& scene = createDemoScene(game, texture);
 
-        level.activateRegion(region);
-        scene.activateLevel(level);
-
-        engine::GameObject& player = region.createGameObject("Player");
-        player.addComponent<PlayerController>();
-
-        game.getSceneManager().activateScene(scene);
+        engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
+        inputPlayer.addComponent<PlayerController>();
 
         // Demo Input
-        auto* listener = player.getComponent<PlayerController>();
-        engine::InputFacade::addKeyListener(listener);
+        const auto listener = std::make_unique<PlayerController>(inputPlayer);
+        engine::InputFacade::addKeyListener(listener.get());
 
         // - Action binding
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
+        game.run();
+        if (!game.getSceneManager().unloadScene(scene))
         {
-            const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
-            engine::Scene& scene = createDemoScene(game, texture);
-            engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
-            inputPlayer.addComponent<PlayerController>();
-            const auto listener = std::make_unique<PlayerController>(inputPlayer);
-            engine::InputFacade::addKeyListener(listener.get());
-
-            game.run();
-            if (!game.getSceneManager().unloadScene(scene))
-            {
-                throw std::logic_error("Could not unload rendering demo scene");
-            }
+            throw std::logic_error("Could not unload rendering demo scene");
         }
     }
     catch (const std::exception& e)
