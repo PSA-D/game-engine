@@ -73,6 +73,9 @@ add_library(engine STATIC
         src/core/facades/Time.cpp
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
+        src/core/facades/InputFacade.cpp
+        src/core/facades/PersistenceFacadeBinding.h
+        src/core/facades/PersistenceFacade.cpp
 
         # Runtime
         src/runtime/Component.cpp
@@ -135,19 +138,19 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformPaths.h
 
         # Subsystems: input
+        src/subsystems/input/ActionMapper.h
+        src/subsystems/input/ActionMapper.cpp
         src/subsystems/input/Bindings.h
         src/subsystems/input/InputHandler.cpp
         src/subsystems/input/InputHandler.h
         src/subsystems/input/InputState.h
+        src/subsystems/input/InputSubsystem.h
         src/subsystems/input/InputSubsystem.cpp
         src/subsystems/input/InputSubsystem.h
         src/subsystems/input/InputTrigger.h
         src/subsystems/input/ListenersList.h
         src/subsystems/input/commands/FunctionCommand.h
         src/subsystems/input/commands/ICommand.h
-        src/subsystems/persistence/PersistenceError.h
-        src/subsystems/persistence/PersistenceSubsystem.cpp
-        src/subsystems/persistence/PersistenceSubsystem.h
 
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
@@ -155,6 +158,11 @@ add_library(engine STATIC
         src/subsystems/persistence/JsonSaveStrategy.cpp
         src/subsystems/persistence/JsonSaveStrategy.h
         src/subsystems/persistence/LevelSerializer.cpp
+        src/subsystems/persistence/PersistenceError.h
+        src/subsystems/persistence/PersistenceSubsystem.cpp
+        src/subsystems/persistence/PersistenceSubsystem.h
+        
+        # Subsystems: Render
         src/subsystems/render/RenderSubsystem.cpp
         src/subsystems/render/Culler.cpp
         src/subsystems/render/RenderQueue.cpp
@@ -190,7 +198,8 @@ add_library(engine STATIC
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
-        src/core/facades/PersistenceFacadeBinding.h
+        src/utils/KeyCode.cpp
+        src/utils/MouseButton.cpp
 )
 
 target_include_directories(engine

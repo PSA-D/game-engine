@@ -145,6 +145,7 @@ add_executable(SubsystemTests
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        input/ActionMapperTests.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE
