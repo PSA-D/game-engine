@@ -7,8 +7,10 @@
 #include "facades/AudioFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
+#include "runtime/Animator.h"
 #include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
+
 #include "runtime/BehaviourScript.h"
 #include "runtime/Camera.h"
 #include "runtime/GameObject.h"
@@ -21,6 +23,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -73,7 +76,17 @@ namespace
                 engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
             }
 
+            if (key == engine::KeyCode::P)
+            {
+                if (auto* animator = getOwner().getComponent<engine::Animator>())
+                {
+                    animationPaused = !animationPaused;
+                    animationPaused ? animator->pause() : animator->resume();
+                }
+            }
+
             std::cout << toString(key) << "\n";
+
         }
 
         void onKeyUp(engine::KeyCode key) override
@@ -83,6 +96,9 @@ namespace
 
             std::cout << toString(key) << "\n";
         }
+
+    private:
+        bool animationPaused{false};
     };
 
     class Counter : public engine::IMouseListener
@@ -218,7 +234,27 @@ auto main() -> int
         save.set("gold", engine::DataNode(gold + 100));
         engine::PersistenceFacade::saveGame(demo::SAVE_SLOT, save);
 
+        std::cout << std::filesystem::current_path() << '\n';
+        // Animations demo
+        engine::AnimationClipHandle playerAnimation = engine::AssetsFacade::loadAnimationClip("player.json");
+
         std::cout << "Player has " << gold + 100 << " gold.\n";
+        {
+            const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
+            engine::Scene& demoScene = createDemoScene(game, texture);
+
+            engine::GameObject& inputPlayer = demoScene.createGameObject("Input Player");
+            inputPlayer.addComponent<PlayerController>();
+            inputPlayer.addComponent<engine::SpriteRenderer>(texture);
+
+            // Animator
+            auto& animator = inputPlayer.addComponent<engine::Animator>();
+            animator.addClip("Walk", playerAnimation);
+            animator.play("Walk");
+
+            const auto listener = std::make_unique<PlayerController>(inputPlayer);
+            engine::InputFacade::addKeyListener(listener.get());
+
 
         engine::SceneManager& sceneManager = game.getSceneManager();
         engine::Scene& scene = sceneManager.createScene("MainScene");
