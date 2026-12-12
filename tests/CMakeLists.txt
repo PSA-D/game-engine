@@ -69,6 +69,9 @@ add_executable(RuntimeTests
         runtime/RegionTest.cpp
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
+        runtime/RigidbodyTest.cpp
+        runtime/ColliderTest.cpp
+        runtime/TransformWorldTest.cpp
         runtime/EventBusTest.cpp
 )
 
@@ -126,7 +129,12 @@ add_executable(PhysicsTests
         physics/FixedTimestepTest.cpp
         physics/NullPhysicsWorldTest.cpp
         physics/PhysicsSubsystemTest.cpp
+        physics/ShapeConversionTest.cpp
         physics/SpyPhysicsWorld.h
+        physics/PhysicsTestScene.h
+        physics/SpyPhysicsWorldTest.cpp
+        physics/PhysicsSyncTest.cpp
+        physics/ContactDispatchTest.cpp
 )
 
 target_link_libraries(PhysicsTests PRIVATE

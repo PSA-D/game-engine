@@ -1,5 +1,7 @@
 #include "runtime/BehaviourScript.h"
 
+#include "runtime/CircleCollider.h"
+#include "runtime/Collision.h"
 #include "runtime/GameObject.h"
 #include "runtime/Region.h"
 
@@ -55,6 +57,45 @@ namespace
         void onDestroy() override
         {
             ++(*destroyCount);
+        }
+    };
+
+    // Houdt bij welke collision-callbacks binnenkomen en met welk ander object.
+    class RecordingBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        using BehaviourScript::BehaviourScript;
+
+        int enterCount{0};
+        int exitCount{0};
+        const engine::GameObject* lastOther{nullptr};
+        int triggerEnterCount{0};
+        int triggerExitCount{0};
+        const engine::Collider* lastTrigger{nullptr};
+
+    protected:
+        void onCollisionEnter(const engine::Collision& collision) override
+        {
+            ++enterCount;
+            lastOther = collision.other;
+        }
+
+        void onCollisionExit(const engine::Collision& collision) override
+        {
+            ++exitCount;
+            lastOther = collision.other;
+        }
+
+        void onTriggerEnter(engine::Collider& other) override
+        {
+            ++triggerEnterCount;
+            lastTrigger = &other;
+        }
+
+        void onTriggerExit(engine::Collider& other) override
+        {
+            ++triggerExitCount;
+            lastTrigger = &other;
         }
     };
 } // namespace
@@ -120,4 +161,78 @@ TEST_CASE("Removing a started BehaviourScript runs onDestroy", "[unit][runtime]"
 
     CHECK(*destroyCount == 1);
     CHECK_FALSE(gameObject.hasComponent<RemovingBehaviour>());
+}
+
+TEST_CASE("BehaviourScript krijgt collision-callbacks via notify", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& self = region.createGameObject();
+    engine::GameObject& other = region.createGameObject();
+    auto& script = self.addComponent<RecordingBehaviour>();
+    const engine::Collision collision{.other = &other};
+
+    SECTION("notifyCollisionEnter roept onCollisionEnter aan met de juiste other")
+    {
+        script.notifyCollisionEnter(collision);
+        CHECK(script.enterCount == 1);
+        CHECK(script.exitCount == 0);
+        CHECK(script.lastOther == &other);
+    }
+
+    SECTION("notifyCollisionExit roept onCollisionExit aan met de juiste other")
+    {
+        script.notifyCollisionExit(collision);
+        CHECK(script.exitCount == 1);
+        CHECK(script.enterCount == 0);
+        CHECK(script.lastOther == &other);
+    }
+
+    SECTION("Een tijdelijk Collision-object kan worden doorgegeven")
+    {
+        script.notifyCollisionEnter(engine::Collision{.other = &other});
+        CHECK(script.enterCount == 1);
+    }
+
+    SECTION("Een disabled script krijgt geen callbacks")
+    {
+        script.setEnabled(false);
+        script.notifyCollisionEnter(collision);
+        script.notifyCollisionExit(collision);
+        CHECK(script.enterCount == 0);
+        CHECK(script.exitCount == 0);
+    }
+}
+
+TEST_CASE("BehaviourScript krijgt trigger-callbacks via notify", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& self = region.createGameObject();
+    engine::GameObject& other = region.createGameObject();
+    auto& script = self.addComponent<RecordingBehaviour>();
+    auto& otherCollider = other.addComponent<engine::CircleCollider>();
+
+    SECTION("notifyTriggerEnter roept onTriggerEnter aan met de andere collider")
+    {
+        script.notifyTriggerEnter(otherCollider);
+        CHECK(script.triggerEnterCount == 1);
+        CHECK(script.triggerExitCount == 0);
+        CHECK(script.lastTrigger == &otherCollider);
+    }
+
+    SECTION("notifyTriggerExit roept onTriggerExit aan met de andere collider")
+    {
+        script.notifyTriggerExit(otherCollider);
+        CHECK(script.triggerExitCount == 1);
+        CHECK(script.triggerEnterCount == 0);
+        CHECK(script.lastTrigger == &otherCollider);
+    }
+
+    SECTION("Een disabled script krijgt geen trigger-callbacks")
+    {
+        script.setEnabled(false);
+        script.notifyTriggerEnter(otherCollider);
+        script.notifyTriggerExit(otherCollider);
+        CHECK(script.triggerEnterCount == 0);
+        CHECK(script.triggerExitCount == 0);
+    }
 }
