@@ -72,7 +72,8 @@ TEST_CASE("Colliders kunnen aan een GameObject worden toegevoegd", "[unit][runti
         CHECK(collider.getFriction() == 0.4F);
         CHECK(collider.getBounciness() == 0.0F);
         CHECK(collider.getLayer() == 0);
-        CHECK(collider.getCollidesWith() == 0xFFFFFFFFU);
+        CHECK(collider.getCollidesWith() == engine::Collider::allLayers);
+        STATIC_REQUIRE(engine::Collider::allLayers == 0xFFFFFFFFU); // alle 32 bits aan
         CHECK(collider.getOffset() == engine::Vector2{});
         CHECK(collider.getRevision() == 0);
     }
@@ -248,6 +249,32 @@ TEST_CASE("PolygonCollider accepteert geldige vormen", "[unit][runtime][physics]
     }
 }
 
+TEST_CASE("PolygonCollider: de grens voor bijna plat hangt af van de afstand, niet van de grootte",
+          "[unit][runtime][physics]")
+{
+    engine::Region region;
+    engine::GameObject& gameObject = region.createGameObject();
+    const auto isAccepted = [&gameObject](std::vector<engine::Vector2> points)
+    {
+        try
+        {
+            static_cast<void>(gameObject.addComponent<engine::PolygonCollider>(std::move(points)));
+            return true;
+        }
+        catch (const std::invalid_argument&)
+        {
+            return false;
+        }
+    };
+
+    // Net boven de grens: geldig (Box2D maakt hier ook een vorm van).
+    CHECK(isAccepted({{0.0F, 0.0F}, {2.0F, 0.0F}, {1.0F, 0.011F}}));
+    // Net eronder: afgekeurd, terwijl het kruisproduct (0,018) ver boven een vaste grens als 1e-6 ligt.
+    CHECK_FALSE(isAccepted({{0.0F, 0.0F}, {2.0F, 0.0F}, {1.0F, 0.009F}}));
+    // Een heel grote, platte vorm met elke hoek ruim 1 cm naast de lijn: geldig.
+    CHECK(isAccepted({{0.0F, 0.0F}, {200.0F, 0.0F}, {100.0F, 0.02F}}));
+}
+
 TEST_CASE("PolygonCollider keurt ongeldige vormen af", "[unit][runtime][physics]")
 {
     engine::Region region;
@@ -281,6 +308,13 @@ TEST_CASE("PolygonCollider keurt ongeldige vormen af", "[unit][runtime][physics]
     SECTION("Twee keer hetzelfde punt")
     {
         CHECK_THROWS_AS(addPolygon({{0.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {0.0F, 1.0F}}), std::invalid_argument);
+    }
+
+    SECTION("Bijna plat: het middelste punt ligt minder dan minCornerOffset naast de lijn")
+    {
+        // Box2D zou hier geen vorm van kunnen maken (de collider zou dan stilletjes niet botsen).
+        CHECK_THROWS_AS(addPolygon({{0.0F, 0.0F}, {2.0F, 0.0F}, {1.0F, 0.009F}}), std::invalid_argument);
+        CHECK_THROWS_AS(addPolygon({{0.0F, 0.0F}, {2.0F, 0.0F}, {1.0F, 0.0001F}}), std::invalid_argument);
     }
 
     SECTION("NaN of oneindig in een punt")
