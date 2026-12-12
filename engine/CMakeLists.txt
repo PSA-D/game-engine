@@ -172,7 +172,13 @@ add_library(engine STATIC
         src/subsystems/render/RenderQueue.h
 
         # Overige subsystems
+        src/subsystems/ai/AStarPathFinder.cpp
+        src/subsystems/ai/AStarPathFinder.h
         src/subsystems/ai/AISubsystem.h
+        src/subsystems/ai/IPathFinder.h
+        src/subsystems/ai/NavGraph.cpp
+        src/subsystems/ai/NavGraph.h
+        src/subsystems/ai/PathResult.h
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugPanel.h
