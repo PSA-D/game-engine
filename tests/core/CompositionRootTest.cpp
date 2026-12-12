@@ -2,10 +2,10 @@
 
 #include "core/EngineConfig.h"
 #include "platform/IWindow.h"
-#include "subsystems/physics/NullPhysicsWorld.h"
-#include "subsystems/physics/PhysicsTypes.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "subsystems/debug/NullDebugUi.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
+#include "subsystems/physics/PhysicsTypes.h"
 #include "utils/Size.h"
 
 #include <catch2/catch_test_macros.hpp>

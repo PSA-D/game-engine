@@ -3,6 +3,7 @@
 #include "CompositionRoot.h"
 #include "core/facades/AssetsFacadeBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
+#include "core/facades/PhysicsFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
 #include "facades/PersistenceFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
@@ -33,6 +34,7 @@ namespace engine
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
         bindAssetsFacade(assets);
+        bindPhysicsFacade(physics, sceneManager);
 
         const Size size = window->getSize();
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
@@ -41,6 +43,7 @@ namespace engine
 
     EngineImpl::~EngineImpl()
     {
+        unbindPhysicsFacade();
         unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();

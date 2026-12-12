@@ -3,7 +3,12 @@
 
 #include "core/GameLoop.h"
 
+#include "FakeClock.h"
+#include "SpyLoopPhases.h"
+#include "TimeTestAccess.h"
 #include "core/EngineConfig.h"
+#include "core/FrameTimer.h"
+#include "facades/Time.h"
 #include "platform/headless/HeadlessInputSource.h"
 #include "runtime/SceneManager.h"
 #include "subsystems/ai/AISubsystem.h"
@@ -15,11 +20,6 @@
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
-#include "FakeClock.h"
-#include "SpyLoopPhases.h"
-#include "TimeTestAccess.h"
-#include "core/FrameTimer.h"
-#include "facades/Time.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>

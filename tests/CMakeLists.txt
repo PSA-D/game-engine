@@ -193,6 +193,8 @@ add_executable(PhysicsTests
         physics/SpyPhysicsWorldTest.cpp
         physics/PhysicsSyncTest.cpp
         physics/ContactDispatchTest.cpp
+        physics/PhysicsRaycastTest.cpp
+        physics/PhysicsFacadeTest.cpp
         physics/Box2DConvertTest.cpp
         physics/Box2DPhysicsWorldTest.cpp
         physics/Box2DIntegrationTest.cpp

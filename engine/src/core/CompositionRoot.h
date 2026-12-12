@@ -3,8 +3,8 @@
 #include "core/EngineConfig.h"
 #include "platform/IPlatformFactory.h"
 #include "platform/WindowConfig.h"
-#include "subsystems/physics/IPhysicsWorld.h"
 #include "subsystems/debug/IDebugUi.h"
+#include "subsystems/physics/IPhysicsWorld.h"
 
 #include <memory>
 

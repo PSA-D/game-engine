@@ -18,6 +18,7 @@ add_library(engine STATIC
         include/facades/AssetsFacade.h
         include/facades/InputFacade.h
         include/facades/PersistenceFacade.h
+        include/facades/Physics.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -32,6 +33,7 @@ add_library(engine STATIC
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
         include/runtime/Collision.h
+        include/runtime/RaycastResult.h
         include/runtime/Rigidbody.h
         include/runtime/Collider.h
         include/runtime/BoxCollider.h
@@ -83,6 +85,8 @@ add_library(engine STATIC
         src/core/facades/InputFacade.cpp
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
+        src/core/facades/Physics.cpp
+        src/core/facades/PhysicsFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp

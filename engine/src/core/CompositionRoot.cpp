@@ -5,8 +5,8 @@
 #include "backends/sdl3/SDL3PlatformFactory.h"
 #include "core/EngineConfig.h"
 #include "platform/headless/HeadlessPlatformFactory.h"
-#include "subsystems/physics/NullPhysicsWorld.h"
 #include "subsystems/debug/NullDebugUi.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
 
 #include <exception>
 #include <iostream>
