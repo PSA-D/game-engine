@@ -4,6 +4,7 @@
 #include "utils/Vector2.h"
 
 #include <cstdint>
+#include <limits>
 
 namespace engine
 {
@@ -13,6 +14,9 @@ namespace engine
     {
     public:
         static constexpr std::uint8_t maxLayer{31};
+        // collidesWith is een bitmasker: bit n aan = botst met layer n. Alle bits aan = botst met alles.
+        // (0 zou betekenen: botst met niets, dan valt het object overal doorheen.)
+        static constexpr std::uint32_t allLayers{std::numeric_limits<std::uint32_t>::max()};
 
         [[nodiscard]] bool isTrigger() const noexcept;
         void setTrigger(bool trigger) noexcept;
@@ -40,7 +44,7 @@ namespace engine
         float friction{0.4F};
         float bounciness{0.0F};
         std::uint8_t layer{0};
-        std::uint32_t collidesWith{0xFFFFFFFFU};
+        std::uint32_t collidesWith{allLayers}; // standaard: botst met alle layers
         Vector2 offset{};
         std::uint32_t revision{0};
     };

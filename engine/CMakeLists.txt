@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED)
 
 add_library(engine STATIC
         # Publieke headers (voor de game)
@@ -112,6 +113,12 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
 
+        # Backends: Box2D (alleen de composition root gebruikt Box2DPhysicsWorld.h buiten de backend)
+        src/backends/box2d/Box2DConvert.cpp
+        src/backends/box2d/Box2DConvert.h
+        src/backends/box2d/Box2DPhysicsWorld.cpp
+        src/backends/box2d/Box2DPhysicsWorld.h
+
         # Subsystems: input
         src/subsystems/input/Bindings.h
         src/subsystems/input/InputHandler.cpp
@@ -189,6 +196,7 @@ target_link_libraries(engine
         SDL3::SDL3
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
+        box2d::box2d
 )
 
 target_include_directories(engine

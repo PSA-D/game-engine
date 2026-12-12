@@ -1,5 +1,6 @@
 #include "CompositionRoot.h"
 
+#include "backends/box2d/Box2DPhysicsWorld.h"
 #include "backends/sdl3/SDL3PlatformFactory.h"
 #include "core/EngineConfig.h"
 #include "platform/headless/HeadlessPlatformFactory.h"
@@ -33,14 +34,18 @@ namespace engine::core
         throw std::invalid_argument("Onbekende PlatformBackend");
     }
 
-    std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(PhysicsBackend backend)
+    std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(const EngineConfig& config)
     {
-        switch (backend)
+        switch (config.physicsBackend)
         {
         case PhysicsBackend::None:
-            return std::make_unique<subsystems::NullPhysicsWorld>();
+        {
+            auto world = std::make_unique<subsystems::NullPhysicsWorld>();
+            world->setGravity(config.physicsGravity);
+            return world;
+        }
         case PhysicsBackend::Box2D:
-            throw std::runtime_error("PhysicsBackend::Box2D is nog niet beschikbaar");
+            return std::make_unique<backends::Box2DPhysicsWorld>(config.physicsGravity, config.physicsSubsteps);
         }
 
         throw std::invalid_argument("Onbekende PhysicsBackend");
