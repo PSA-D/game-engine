@@ -3,6 +3,7 @@
 #include "facades/AssetsFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
+#include "runtime/Animator.h"
 #include "runtime/BehaviourScript.h"
 #include "runtime/Camera.h"
 #include "runtime/GameObject.h"
@@ -12,10 +13,10 @@
 #include "runtime/SceneManager.h"
 #include "runtime/SpriteRenderer.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -27,7 +28,7 @@ namespace
     constexpr const char* SAVE_SLOT = "demo";
     constexpr int textureSize{64};
 
-    class PlayerController : public engine::IKeyListener, public engine::BehaviourScript
+    class PlayerController final : public engine::IKeyListener, public engine::BehaviourScript
     {
     public:
         explicit PlayerController(engine::GameObject& gameObject)
@@ -57,6 +58,53 @@ namespace
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended" << "\n";
         }
+    };
+
+    class AnimationController final : public engine::IKeyListener, public engine::Component
+    {
+    public:
+        explicit AnimationController(engine::GameObject& gameObject)
+            : Component(gameObject)
+        {
+            engine::InputFacade::addKeyListener(this);
+        }
+        ~AnimationController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+
+            if (auto* animator = getOwner().getComponent<engine::Animator>())
+            {
+                switch (key)
+                {
+                case engine::KeyCode::Left:
+                    animator->play("WalkLeft");
+                    break;
+                case engine::KeyCode::Right:
+                    animator->play("WalkRight");
+                    break;
+                case engine::KeyCode::Up:
+                    animator->play("WalkUp");
+                    break;
+                case engine::KeyCode::Down:
+                    animator->play("WalkDown");
+                    break;
+                case engine::KeyCode::P:
+                    animationPaused = !animationPaused;
+                    animationPaused ? animator->resume() : animator->pause();
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+        void onKeyUp(engine::KeyCode /*key*/) override {}
+
+    private:
+        bool animationPaused{false};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -163,6 +211,18 @@ namespace
         addSprite(scene, "Right GameObject", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
         return scene;
     }
+
+    auto loadPlayerAnimationClip(const std::string& path) -> engine::AnimationClipHandle
+    {
+        const engine::AnimationClipHandle loaded = engine::AssetsFacade::loadAnimationClip(path);
+        if (engine::AssetsFacade::isAlive(loaded))
+        {
+            return loaded;
+        }
+
+        std::cout << "[Demo] Could not load '" << path << "', falling back to demo texture.\n";
+        return {};
+    }
 } // namespace
 
 auto main() -> int
@@ -183,14 +243,41 @@ auto main() -> int
         save.set("gold", engine::DataNode(gold + 100));
         engine::PersistenceFacade::saveGame(SAVE_SLOT, save);
 
+        // Animations demo
+
         std::cout << "Player has " << gold + 100 << " gold.\n";
         {
             const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
             engine::Scene& scene = createDemoScene(game, texture);
+
             engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
             inputPlayer.addComponent<PlayerController>();
+            inputPlayer.addComponent<engine::SpriteRenderer>(texture);
+
             const auto listener = std::make_unique<PlayerController>(inputPlayer);
             engine::InputFacade::addKeyListener(listener.get());
+
+            // Animator
+            engine::SpriteDrawParams params;
+            params.destRect.size = {137.0F, 137.0F};
+
+            engine::GameObject& player = scene.createGameObject("Player");
+            player.getTransform().setLocalPosition({2.0F, 2.0F});
+            player.addComponent<AnimationController>();
+            player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
+
+            auto& animator = player.addComponent<engine::Animator>();
+            for (const auto& [name, file] : {
+                     std::pair{"WalkDown", "player_walk_down.json"},
+                     std::pair{"WalkLeft", "player_walk_left.json"},
+                     std::pair{"WalkRight", "player_walk_right.json"},
+                     std::pair{"WalkUp", "player_walk_up.json"},
+                 })
+            {
+                animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
+            }
+
+            animator.play("WalkDown");
 
             game.run();
             if (!game.getSceneManager().unloadScene(scene))
