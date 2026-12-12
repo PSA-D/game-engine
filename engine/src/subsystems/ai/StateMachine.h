@@ -14,11 +14,13 @@ namespace engine::subsystems
     class NavAgent;
     class NavGraph;
 
+    using AiCondition = std::function<bool(const NavAgent&)>;
+
     struct TransitionRule
     {
         AgentBehavior from{AgentBehavior::Idle};
         AgentBehavior to{AgentBehavior::Idle};
-        std::function<bool(const NavAgent&)> condition;
+        AiCondition condition;
     };
 
     class StateMachine
@@ -36,6 +38,7 @@ namespace engine::subsystems
         void update(NavAgent& agent, float deltaTime, const NavGraph& graph, const IPathFinder& pathFinder);
         void changeState(AgentBehavior state, NavAgent& agent);
         void addRule(TransitionRule rule);
+        void setRules(std::vector<TransitionRule> newRules);
         [[nodiscard]] bool evaluate(const TransitionRule& rule, const NavAgent& agent) const;
         [[nodiscard]] AgentBehavior getCurrent() const noexcept;
         [[nodiscard]] float getTimeInState() const noexcept;

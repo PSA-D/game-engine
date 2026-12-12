@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AgentBehavior.h"
+#include "StateMachine.h"
 #include "utils/Vector2.h"
 
 #include <vector>
@@ -16,5 +17,6 @@ namespace engine::subsystems
         Vector2 target{};
         bool hasTarget{false};
         std::vector<Vector2> patrolPoints;
+        std::vector<TransitionRule> rules;
     };
 } // namespace engine::subsystems

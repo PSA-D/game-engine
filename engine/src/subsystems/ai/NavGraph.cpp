@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iterator>
 #include <stdexcept>
+#include <utility>
 
 namespace engine::subsystems
 {
@@ -76,6 +77,11 @@ namespace engine::subsystems
         return id < nodeDisabled.size() && !nodeDisabled[id] && !nodeBlocked[id];
     }
 
+    bool NavGraph::isWalkable(std::uint32_t id) const noexcept
+    {
+        return isNodeAvailable(id);
+    }
+
     bool NavGraph::setNodeDisabled(std::uint32_t id, bool disabled) noexcept
     {
         if (id >= nodeDisabled.size())
@@ -129,6 +135,26 @@ namespace engine::subsystems
         return nearest;
     }
 
+    std::vector<std::uint32_t> NavGraph::getNodesInRadius(Vector2 position, float radius) const
+    {
+        std::vector<std::uint32_t> result;
+        if (!isFinite(position) || !std::isfinite(radius) || radius < 0.0F)
+            return result;
+
+        const double radiusSquared = static_cast<double>(radius) * radius;
+        for (std::uint32_t id = 0; id < nodePositions.size(); ++id)
+        {
+            if (!isNodeAvailable(id))
+                continue;
+
+            const double dx = static_cast<double>(nodePositions[id].x) - position.x;
+            const double dy = static_cast<double>(nodePositions[id].y) - position.y;
+            if (dx * dx + dy * dy <= radiusSquared)
+                result.push_back(id);
+        }
+        return result;
+    }
+
     std::size_t NavGraph::getNodeCount() const noexcept
     {
         return nodePositions.size();
@@ -139,7 +165,11 @@ namespace engine::subsystems
         return version;
     }
 
-    ObstacleHandle NavGraph::addObstacle(Vector2 position, ObstacleShape shape, float radius, Vector2 size)
+    ObstacleHandle NavGraph::addObstacle(Vector2 position,
+                                         ObstacleShape shape,
+                                         float radius,
+                                         Vector2 size,
+                                         std::vector<Vector2> vertices)
     {
         if (!isFinite(position))
             throw std::invalid_argument("NavGraph::addObstacle: positie moet eindig zijn");
@@ -153,12 +183,18 @@ namespace engine::subsystems
             if (!isPositive(size))
                 throw std::invalid_argument("NavGraph::addObstacle: size moet eindig en groter dan 0 zijn");
             break;
+        case ObstacleShape::Polygon:
+            if (vertices.size() < 3 ||
+                !std::all_of(vertices.begin(), vertices.end(), isFinite))
+                throw std::invalid_argument("NavGraph::addObstacle: polygon moet minstens 3 eindige vertices hebben");
+            break;
         default:
             throw std::invalid_argument("NavGraph::addObstacle: onbekende obstacle shape");
         }
 
         auto slot = std::find_if(obstacles.begin(), obstacles.end(), [](const NavObstacle& candidate)
-                                 { return !candidate.inUse; });
+                                 { return !candidate.inUse &&
+                                          candidate.generation != std::numeric_limits<std::uint32_t>::max(); });
         if (slot == obstacles.end())
         {
             if (obstacles.size() >= ObstacleHandle::invalidId)
@@ -171,6 +207,7 @@ namespace engine::subsystems
         slot->radius = radius;
         slot->size = size;
         slot->shape = shape;
+        slot->vertices = std::move(vertices);
         slot->active = true;
         slot->inUse = true;
         const auto id = static_cast<std::uint32_t>(std::distance(obstacles.begin(), slot));
@@ -178,6 +215,23 @@ namespace engine::subsystems
         static_cast<void>(recomputeBlockedInternal());
         touch();
         return {id, slot->generation};
+    }
+
+    bool NavGraph::moveObstacle(ObstacleHandle obstacle, Vector2 position)
+    {
+        if (!isValid(obstacle))
+            return false;
+        if (!isFinite(position))
+            throw std::invalid_argument("NavGraph::moveObstacle: positie moet eindig zijn");
+
+        NavObstacle& entry = obstacles[obstacle.id];
+        if (entry.position == position)
+            return true;
+
+        entry.position = position;
+        static_cast<void>(recomputeBlockedInternal());
+        touch();
+        return true;
     }
 
     bool NavGraph::removeObstacle(ObstacleHandle obstacle) noexcept
@@ -188,7 +242,8 @@ namespace engine::subsystems
         NavObstacle& entry = obstacles[obstacle.id];
         entry.active = false;
         entry.inUse = false;
-        ++entry.generation;
+        if (entry.generation != std::numeric_limits<std::uint32_t>::max())
+            ++entry.generation;
         static_cast<void>(recomputeBlockedInternal());
         touch();
         return true;
@@ -237,7 +292,8 @@ namespace engine::subsystems
                 continue;
             obstacle.inUse = false;
             obstacle.active = false;
-            ++obstacle.generation;
+            if (obstacle.generation != std::numeric_limits<std::uint32_t>::max())
+                ++obstacle.generation;
         }
         if (changed)
             touch();
@@ -256,8 +312,35 @@ namespace engine::subsystems
         if (obstacle.shape == ObstacleShape::Circle)
             return std::hypot(dx, dy) <= obstacle.radius;
 
-        return std::abs(dx) <= static_cast<double>(obstacle.size.x) / 2.0 &&
-               std::abs(dy) <= static_cast<double>(obstacle.size.y) / 2.0;
+        if (obstacle.shape == ObstacleShape::Box)
+            return std::abs(dx) <= static_cast<double>(obstacle.size.x) / 2.0 &&
+                   std::abs(dy) <= static_cast<double>(obstacle.size.y) / 2.0;
+
+        bool inside = false;
+        for (std::size_t current = 0, previous = obstacle.vertices.size() - 1;
+             current < obstacle.vertices.size();
+             previous = current++)
+        {
+            const Vector2 first = obstacle.vertices[previous];
+            const Vector2 second = obstacle.vertices[current];
+            const double x = dx;
+            const double y = dy;
+            const double cross = (x - first.x) * (second.y - first.y) -
+                                 (y - first.y) * (second.x - first.x);
+            if (std::abs(cross) <= 1.0e-9 &&
+                x >= std::min(first.x, second.x) && x <= std::max(first.x, second.x) &&
+                y >= std::min(first.y, second.y) && y <= std::max(first.y, second.y))
+                return true;
+
+            if ((first.y > y) != (second.y > y) &&
+                x < (static_cast<double>(second.x - first.x) * (y - first.y) /
+                         static_cast<double>(second.y - first.y) +
+                     first.x))
+            {
+                inside = !inside;
+            }
+        }
+        return inside;
     }
 
     bool NavGraph::recomputeBlockedInternal() noexcept

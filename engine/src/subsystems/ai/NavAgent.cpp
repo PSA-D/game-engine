@@ -251,6 +251,16 @@ namespace engine::subsystems
         rules.push_back(std::move(rule));
     }
 
+    void StateMachine::setRules(std::vector<TransitionRule> newRules)
+    {
+        for (const TransitionRule& rule : newRules)
+        {
+            if (states.find(rule.from) == states.end() || states.find(rule.to) == states.end() || !rule.condition)
+                throw std::invalid_argument("StateMachine::setRules: ongeldige state of conditie");
+        }
+        rules = std::move(newRules);
+    }
+
     bool StateMachine::evaluate(const TransitionRule& rule, const NavAgent& agent) const
     {
         return rule.from == current && rule.condition && rule.condition(agent);
@@ -339,6 +349,7 @@ namespace engine::subsystems
         targetIsSet = description.hasTarget;
         patrolPoints = description.patrolPoints;
         patrolIndex = 0;
+        stateMachine.setRules(description.rules);
         clearRoute();
         stateMachine.changeState(description.behavior, *this);
     }
@@ -446,6 +457,13 @@ namespace engine::subsystems
         return targetIsSet;
     }
 
+    float NavAgent::distanceToTarget() const noexcept
+    {
+        if (!targetIsSet)
+            return std::numeric_limits<float>::infinity();
+        return static_cast<float>(distanceBetween(position, target));
+    }
+
     void NavAgent::setPatrolPoints(std::vector<Vector2> points)
     {
         if (!std::all_of(points.begin(), points.end(), isFinite))
@@ -458,6 +476,13 @@ namespace engine::subsystems
     const std::vector<Vector2>& NavAgent::getPatrolPoints() const noexcept
     {
         return patrolPoints;
+    }
+
+    std::optional<Vector2> NavAgent::nextPatrolPoint() const noexcept
+    {
+        if (patrolPoints.empty())
+            return std::nullopt;
+        return patrolPoints[patrolIndex % patrolPoints.size()];
     }
 
     std::size_t NavAgent::getPatrolIndex() const noexcept
@@ -483,6 +508,11 @@ namespace engine::subsystems
     bool NavAgent::hasReachedTarget() const noexcept
     {
         return reachedTarget;
+    }
+
+    bool NavAgent::hasArrived() const noexcept
+    {
+        return hasReachedTarget();
     }
 
     std::uint32_t NavAgent::getGraphVersion() const noexcept

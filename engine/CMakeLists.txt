@@ -175,9 +175,15 @@ add_library(engine STATIC
         src/subsystems/ai/AgentBehavior.h
         src/subsystems/ai/AgentBehaviour.h
         src/subsystems/ai/AgentDesc.h
+        src/subsystems/ai/AgentHandle.h
+        src/subsystems/ai/AiAgent.cpp
+        src/subsystems/ai/AiAgent.h
         src/subsystems/ai/AStarPathFinder.cpp
         src/subsystems/ai/AStarPathFinder.h
+        src/subsystems/ai/AISubsystem.cpp
         src/subsystems/ai/AISubsystem.h
+        src/subsystems/ai/FollowTarget.cpp
+        src/subsystems/ai/FollowTarget.h
         src/subsystems/ai/IPathFinder.h
         src/subsystems/ai/NavAgent.cpp
         src/subsystems/ai/NavAgent.h

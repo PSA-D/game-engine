@@ -160,6 +160,7 @@ target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR}
 add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
 add_executable(PathfindingTests
+        ai/AISubsystemTest.cpp
         ai/NavAgentTest.cpp
         ai/NavGraphTest.cpp
         ai/PathfindingTest.cpp

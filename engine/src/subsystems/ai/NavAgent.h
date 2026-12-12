@@ -49,15 +49,18 @@ namespace engine::subsystems
         void clearTarget() noexcept;
         [[nodiscard]] Vector2 getTargetPosition() const noexcept;
         [[nodiscard]] bool hasTarget() const noexcept;
+        [[nodiscard]] float distanceToTarget() const noexcept;
 
         void setPatrolPoints(std::vector<Vector2> points);
         [[nodiscard]] const std::vector<Vector2>& getPatrolPoints() const noexcept;
+        [[nodiscard]] std::optional<Vector2> nextPatrolPoint() const noexcept;
         [[nodiscard]] std::size_t getPatrolIndex() const noexcept;
 
         [[nodiscard]] const std::vector<std::uint32_t>& getPath() const noexcept;
         [[nodiscard]] std::size_t getPathIndex() const noexcept;
         [[nodiscard]] bool hasPath() const noexcept;
         [[nodiscard]] bool hasReachedTarget() const noexcept;
+        [[nodiscard]] bool hasArrived() const noexcept;
         [[nodiscard]] std::uint32_t getGraphVersion() const noexcept;
         [[nodiscard]] StateMachine& getStateMachine() noexcept;
 

@@ -22,7 +22,10 @@ namespace engine::subsystems
     {
         Circle,
         Box,
+        Polygon,
     };
+
+    using ShapeType = ObstacleShape;
 
     struct ObstacleHandle
     {
@@ -40,6 +43,7 @@ namespace engine::subsystems
         float radius{0.0F};
         Vector2 size{};
         ObstacleShape shape{ObstacleShape::Circle};
+        std::vector<Vector2> vertices;
         bool active{true};
         std::uint32_t generation{0};
         bool inUse{false};
@@ -56,16 +60,20 @@ namespace engine::subsystems
         [[nodiscard]] const std::vector<NavEdge>& getNeighbors(std::uint32_t id) const noexcept;
         [[nodiscard]] bool isNodeBlocked(std::uint32_t id) const noexcept;
         [[nodiscard]] bool isNodeAvailable(std::uint32_t id) const noexcept;
+        [[nodiscard]] bool isWalkable(std::uint32_t id) const noexcept;
         [[nodiscard]] bool setNodeDisabled(std::uint32_t id, bool disabled) noexcept;
         [[nodiscard]] std::optional<std::uint32_t> getNearestNode(Vector2 position) const noexcept;
         [[nodiscard]] std::optional<std::uint32_t> getNearestNode(Vector2 position, float radius) const noexcept;
+        [[nodiscard]] std::vector<std::uint32_t> getNodesInRadius(Vector2 position, float radius) const;
         [[nodiscard]] std::size_t getNodeCount() const noexcept;
         [[nodiscard]] std::uint32_t getVersion() const noexcept;
 
         [[nodiscard]] ObstacleHandle addObstacle(Vector2 position,
                                                  ObstacleShape shape,
                                                  float radius = 0.0F,
-                                                 Vector2 size = {});
+                                                 Vector2 size = {},
+                                                 std::vector<Vector2> vertices = {});
+        [[nodiscard]] bool moveObstacle(ObstacleHandle obstacle, Vector2 position);
         [[nodiscard]] bool removeObstacle(ObstacleHandle obstacle) noexcept;
         [[nodiscard]] bool setObstacleActive(ObstacleHandle obstacle, bool active) noexcept;
         [[nodiscard]] std::optional<NavObstacle> getObstacle(ObstacleHandle obstacle) const noexcept;

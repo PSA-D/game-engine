@@ -45,6 +45,19 @@ namespace engine::subsystems
         CHECK(graph.isNodeAvailable(second));
     }
 
+    TEST_CASE("NavGraph radius queries return only available nodes", "[ai][navgraph]")
+    {
+        NavGraph graph;
+        const auto first = graph.addNode({0.0F, 0.0F});
+        const auto second = graph.addNode({1.0F, 0.0F});
+        const auto third = graph.addNode({2.0F, 0.0F});
+        REQUIRE(graph.setNodeDisabled(second, true));
+
+        CHECK(graph.getNodesInRadius({0.0F, 0.0F}, 1.0F) == std::vector<std::uint32_t>{first});
+        CHECK(graph.getNodesInRadius({1.0F, 0.0F}, 1.0F) == std::vector<std::uint32_t>{first, third});
+        CHECK(graph.getNodesInRadius({0.0F, 0.0F}, -1.0F).empty());
+    }
+
     TEST_CASE("NavGraph blocks nodes covered by a circle or box obstacle", "[ai][navgraph]")
     {
         NavGraph graph;
@@ -61,6 +74,23 @@ namespace engine::subsystems
         CHECK(graph.getNearestNode({0.0F, 0.0F}) == safeNode);
         CHECK(graph.getObstacle(circle).has_value());
         CHECK(graph.getObstacle(box).has_value());
+    }
+
+    TEST_CASE("NavGraph blocks nodes inside polygon obstacles", "[ai][navgraph]")
+    {
+        NavGraph graph;
+        const auto inside = graph.addNode({0.0F, 0.0F});
+        const auto outside = graph.addNode({2.0F, 0.0F});
+        const auto polygon = graph.addObstacle(
+            {0.0F, 0.0F},
+            ObstacleShape::Polygon,
+            0.0F,
+            {},
+            {{-1.0F, -1.0F}, {1.0F, -1.0F}, {0.0F, 1.0F}});
+
+        CHECK(graph.isNodeBlocked(inside));
+        CHECK(graph.isNodeAvailable(outside));
+        CHECK(graph.getObstacle(polygon)->vertices.size() == 3);
     }
 
     TEST_CASE("Removing one overlapping obstacle leaves shared nodes blocked", "[ai][navgraph]")
@@ -102,6 +132,23 @@ namespace engine::subsystems
         CHECK(graph.isNodeBlocked(first));
         REQUIRE(graph.removeObstacle(box));
         CHECK_FALSE(graph.isNodeBlocked(second));
+    }
+
+    TEST_CASE("Moving an obstacle updates blocked nodes and graph version", "[ai][navgraph]")
+    {
+        NavGraph graph;
+        const auto first = graph.addNode({0.0F, 0.0F});
+        const auto second = graph.addNode({2.0F, 0.0F});
+        const auto obstacle = graph.addObstacle({0.0F, 0.0F}, ObstacleShape::Circle, 0.5F);
+        const auto oldVersion = graph.getVersion();
+
+        REQUIRE(graph.moveObstacle(obstacle, {2.0F, 0.0F}));
+
+        CHECK(graph.isNodeAvailable(first));
+        CHECK(graph.isNodeBlocked(second));
+        CHECK(graph.getVersion() != oldVersion);
+        CHECK_THROWS_AS(graph.moveObstacle(obstacle, {std::numeric_limits<float>::infinity(), 0.0F}),
+                        std::invalid_argument);
     }
 
     TEST_CASE("NavGraph validates obstacle geometry and generation handles", "[ai][navgraph]")
