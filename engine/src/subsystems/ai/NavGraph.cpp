@@ -1,21 +1,39 @@
 #include "NavGraph.h"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <stdexcept>
 
 namespace engine::subsystems
 {
+    namespace
+    {
+        bool isFinite(Vector2 value)
+        {
+            return std::isfinite(value.x) && std::isfinite(value.y);
+        }
+
+        bool isPositive(Vector2 value)
+        {
+            return isFinite(value) && value.x > 0.0F && value.y > 0.0F;
+        }
+    } // namespace
+
     std::uint32_t NavGraph::addNode(Vector2 position)
     {
-        if (!std::isfinite(position.x) || !std::isfinite(position.y))
+        if (!isFinite(position))
             throw std::invalid_argument("NavGraph::addNode: positie moet eindig zijn");
         if (nodePositions.size() >= invalidNodeId)
             throw std::overflow_error("NavGraph::addNode: node-id ruimte is op");
 
         const auto id = static_cast<std::uint32_t>(nodePositions.size());
         nodePositions.push_back(position);
-        edges.emplace_back();
+        nodeBlocked.push_back(false);
         nodeDisabled.push_back(false);
+        edges.emplace_back();
+        static_cast<void>(recomputeBlockedInternal());
+        touch();
         return id;
     }
 
@@ -29,6 +47,7 @@ namespace engine::subsystems
         edges[from].push_back({to, weight});
         if (bidirectional && from != to)
             edges[to].push_back({from, weight});
+        touch();
         return true;
     }
 
@@ -47,22 +66,31 @@ namespace engine::subsystems
         return edges[id];
     }
 
+    bool NavGraph::isNodeBlocked(std::uint32_t id) const noexcept
+    {
+        return id >= nodeBlocked.size() || nodeBlocked[id];
+    }
+
     bool NavGraph::isNodeAvailable(std::uint32_t id) const noexcept
     {
-        return id < nodeDisabled.size() && !nodeDisabled[id];
+        return id < nodeDisabled.size() && !nodeDisabled[id] && !nodeBlocked[id];
     }
 
     bool NavGraph::setNodeDisabled(std::uint32_t id, bool disabled) noexcept
     {
         if (id >= nodeDisabled.size())
             return false;
-        nodeDisabled[id] = disabled;
+        if (nodeDisabled[id] != disabled)
+        {
+            nodeDisabled[id] = disabled;
+            touch();
+        }
         return true;
     }
 
     std::optional<std::uint32_t> NavGraph::getNearestNode(Vector2 position) const noexcept
     {
-        if (!std::isfinite(position.x) || !std::isfinite(position.y))
+        if (!isFinite(position))
             return std::nullopt;
 
         std::optional<std::uint32_t> nearest;
@@ -106,10 +134,153 @@ namespace engine::subsystems
         return nodePositions.size();
     }
 
+    std::uint32_t NavGraph::getVersion() const noexcept
+    {
+        return version;
+    }
+
+    ObstacleHandle NavGraph::addObstacle(Vector2 position, ObstacleShape shape, float radius, Vector2 size)
+    {
+        if (!isFinite(position))
+            throw std::invalid_argument("NavGraph::addObstacle: positie moet eindig zijn");
+        switch (shape)
+        {
+        case ObstacleShape::Circle:
+            if (!std::isfinite(radius) || radius <= 0.0F)
+                throw std::invalid_argument("NavGraph::addObstacle: radius moet groter dan 0 zijn");
+            break;
+        case ObstacleShape::Box:
+            if (!isPositive(size))
+                throw std::invalid_argument("NavGraph::addObstacle: size moet eindig en groter dan 0 zijn");
+            break;
+        default:
+            throw std::invalid_argument("NavGraph::addObstacle: onbekende obstacle shape");
+        }
+
+        auto slot = std::find_if(obstacles.begin(), obstacles.end(), [](const NavObstacle& candidate)
+                                 { return !candidate.inUse; });
+        if (slot == obstacles.end())
+        {
+            if (obstacles.size() >= ObstacleHandle::invalidId)
+                throw std::overflow_error("NavGraph::addObstacle: obstacle-id ruimte is op");
+            obstacles.push_back({});
+            slot = std::prev(obstacles.end());
+        }
+
+        slot->position = position;
+        slot->radius = radius;
+        slot->size = size;
+        slot->shape = shape;
+        slot->active = true;
+        slot->inUse = true;
+        const auto id = static_cast<std::uint32_t>(std::distance(obstacles.begin(), slot));
+
+        static_cast<void>(recomputeBlockedInternal());
+        touch();
+        return {id, slot->generation};
+    }
+
+    bool NavGraph::removeObstacle(ObstacleHandle obstacle) noexcept
+    {
+        if (!isValid(obstacle))
+            return false;
+
+        NavObstacle& entry = obstacles[obstacle.id];
+        entry.active = false;
+        entry.inUse = false;
+        ++entry.generation;
+        static_cast<void>(recomputeBlockedInternal());
+        touch();
+        return true;
+    }
+
+    bool NavGraph::setObstacleActive(ObstacleHandle obstacle, bool active) noexcept
+    {
+        if (!isValid(obstacle))
+            return false;
+
+        NavObstacle& entry = obstacles[obstacle.id];
+        if (entry.active != active)
+        {
+            entry.active = active;
+            static_cast<void>(recomputeBlockedInternal());
+            touch();
+        }
+        return true;
+    }
+
+    std::optional<NavObstacle> NavGraph::getObstacle(ObstacleHandle obstacle) const noexcept
+    {
+        if (!isValid(obstacle))
+            return std::nullopt;
+        return obstacles[obstacle.id];
+    }
+
+    void NavGraph::recomputeBlocked()
+    {
+        if (recomputeBlockedInternal())
+            touch();
+    }
+
     void NavGraph::clear() noexcept
     {
+        const bool changed = !nodePositions.empty() ||
+                             std::any_of(obstacles.begin(), obstacles.end(), [](const NavObstacle& obstacle)
+                                         { return obstacle.inUse; });
         nodePositions.clear();
-        edges.clear();
+        nodeBlocked.clear();
         nodeDisabled.clear();
+        edges.clear();
+        for (NavObstacle& obstacle : obstacles)
+        {
+            if (!obstacle.inUse)
+                continue;
+            obstacle.inUse = false;
+            obstacle.active = false;
+            ++obstacle.generation;
+        }
+        if (changed)
+            touch();
+    }
+
+    bool NavGraph::isValid(ObstacleHandle obstacle) const noexcept
+    {
+        return obstacle.id < obstacles.size() && obstacles[obstacle.id].inUse &&
+               obstacles[obstacle.id].generation == obstacle.generation;
+    }
+
+    bool NavGraph::contains(const NavObstacle& obstacle, Vector2 point) const noexcept
+    {
+        const double dx = static_cast<double>(point.x) - obstacle.position.x;
+        const double dy = static_cast<double>(point.y) - obstacle.position.y;
+        if (obstacle.shape == ObstacleShape::Circle)
+            return std::hypot(dx, dy) <= obstacle.radius;
+
+        return std::abs(dx) <= static_cast<double>(obstacle.size.x) / 2.0 &&
+               std::abs(dy) <= static_cast<double>(obstacle.size.y) / 2.0;
+    }
+
+    bool NavGraph::recomputeBlockedInternal() noexcept
+    {
+        bool changed = false;
+        for (std::size_t node = 0; node < nodePositions.size(); ++node)
+        {
+            const bool blocked = std::any_of(obstacles.begin(),
+                                             obstacles.end(),
+                                             [this, node](const NavObstacle& obstacle)
+                                             { return obstacle.inUse && obstacle.active &&
+                                                      contains(obstacle, nodePositions[node]); });
+            if (nodeBlocked[node] != blocked)
+            {
+                nodeBlocked[node] = blocked;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    void NavGraph::touch() noexcept
+    {
+        ++version;
     }
 } // namespace engine::subsystems
