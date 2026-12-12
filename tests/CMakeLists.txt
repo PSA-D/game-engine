@@ -159,6 +159,23 @@ target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR}
 
 add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
+add_executable(PathfindingTests
+        ai/NavAgentTest.cpp
+        ai/NavGraphTest.cpp
+        ai/PathfindingTest.cpp
+)
+
+target_link_libraries(PathfindingTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(PathfindingTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+add_test(NAME PathfindingTests COMMAND PathfindingTests)
+
 add_executable(IntegrationTests
         integration/core/GameLoopQuitTest.cpp
         integration/core/ScriptedInputSource.h
