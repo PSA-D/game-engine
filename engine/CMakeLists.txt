@@ -32,6 +32,8 @@ add_library(engine STATIC
         include/runtime/BehaviourScript.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
+        include/runtime/Animator.h
+        include/runtime/PlaybackState.h
         include/runtime/SpriteRenderer.h
         include/runtime/Camera.h
         include/utils/AssetHandle.h
@@ -65,17 +67,16 @@ add_library(engine STATIC
         src/core/SteadyClock.h
         src/core/ComponentRegistry.cpp
         src/core/ComponentRegistry.h
-        src/core/facades/PersistenceFacade.cpp
-        src/core/facades/AssetsFacade.cpp
-        src/core/facades/AssetsFacadeBinding.h
 
         # Facades
         src/core/facades/Time.cpp
         src/core/facades/InputFacade.cpp
         src/core/facades/InputFacadeBinding.h
-        src/core/facades/InputFacade.cpp
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
+        src/core/facades/PersistenceFacade.cpp
+        src/core/facades/AssetsFacade.cpp
+        src/core/facades/AssetsFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -88,6 +89,7 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/runtime/Animator.cpp
         src/subsystems/assets/AssetCache.h
         src/subsystems/assets/AssetManager.h
         src/subsystems/assets/AnimationClip.h
@@ -152,6 +154,27 @@ add_library(engine STATIC
         src/subsystems/input/commands/FunctionCommand.h
         src/subsystems/input/commands/ICommand.h
 
+        # Subsystems: assets
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+        
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+        src/subsystems/animation/AnimationSubsystem.h
+
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
         src/subsystems/persistence/ISaveStrategy.h
@@ -173,7 +196,6 @@ add_library(engine STATIC
 
         # Overige subsystems
         src/subsystems/ai/AISubsystem.h
-        src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugPanel.h
         src/subsystems/debug/DebugSubsystem.cpp

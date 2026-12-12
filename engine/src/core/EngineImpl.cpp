@@ -21,6 +21,7 @@ namespace engine
         , assets(*renderer, *imageLoader, *paths)
         , input(*inputSource)
         , render(*renderer, assets)
+        , animation(assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
                 input,

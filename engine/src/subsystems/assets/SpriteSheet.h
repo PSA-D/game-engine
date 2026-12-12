@@ -8,13 +8,17 @@
 
 namespace engine::subsystems::assets
 {
+    // Een sheet met meerdere Sprites erop.
+    // Deze is nodig voor de AnimationClip.
+    // Via `getFrameRect()` kan een losse frame worden opgehaald.
     class SpriteSheet
     {
     public:
         SpriteSheet(TextureHandle texture, Vector2 frameSize, int columns);
 
+        // Haalt de gegevens op van een frame in de SpriteSheet
         [[nodiscard]] Rect getFrameRect(std::size_t frameIndex) const;
-        [[nodiscard]] TextureHandle getTexture() const noexcept;
+        [[nodiscard]] TextureHandle getTextureHandle() const noexcept;
 
     private:
         TextureHandle texture;

@@ -84,6 +84,7 @@ add_executable(RuntimeTests
         runtime/SceneTest.cpp
         runtime/BehaviourScriptTest.cpp
         runtime/EventBusTest.cpp
+        runtime/AnimatorTest.cpp
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -139,13 +140,16 @@ endif()
 
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
+        input/ActionMapperTests.cpp
         persistence/JsonSaveStrategyIntegrationTest.cpp
         persistence/JsonSaveStrategyTest.cpp
         persistence/PersistenceTestData.h
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
-        input/ActionMapperTests.cpp
+        subsystems/animation/TweenHandleTest.cpp
+        subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
 )
 
 target_link_libraries(SubsystemTests PRIVATE
@@ -182,6 +186,7 @@ add_test(NAME IntegrationTests COMMAND IntegrationTests)
 add_executable(AssetTests
         assets/AssetCacheTest.cpp
         assets/AssetManagerTest.cpp
+        assets/AnimationClipTest.cpp
 )
 
 target_link_libraries(AssetTests PRIVATE
