@@ -157,8 +157,8 @@ namespace engine::subsystems
             throw std::invalid_argument("NavGraph::addObstacle: onbekende obstacle shape");
         }
 
-        auto slot = std::find_if(obstacles.begin(), obstacles.end(), [](const NavObstacle& candidate)
-                                 { return !candidate.inUse; });
+        auto slot = std::find_if(
+            obstacles.begin(), obstacles.end(), [](const NavObstacle& candidate) { return !candidate.inUse; });
         if (slot == obstacles.end())
         {
             if (obstacles.size() >= ObstacleHandle::invalidId)
@@ -224,9 +224,9 @@ namespace engine::subsystems
 
     void NavGraph::clear() noexcept
     {
-        const bool changed = !nodePositions.empty() ||
-                             std::any_of(obstacles.begin(), obstacles.end(), [](const NavObstacle& obstacle)
-                                         { return obstacle.inUse; });
+        const bool changed =
+            !nodePositions.empty() ||
+            std::any_of(obstacles.begin(), obstacles.end(), [](const NavObstacle& obstacle) { return obstacle.inUse; });
         nodePositions.clear();
         nodeBlocked.clear();
         nodeDisabled.clear();
@@ -265,11 +265,11 @@ namespace engine::subsystems
         bool changed = false;
         for (std::size_t node = 0; node < nodePositions.size(); ++node)
         {
-            const bool blocked = std::any_of(obstacles.begin(),
-                                             obstacles.end(),
-                                             [this, node](const NavObstacle& obstacle)
-                                             { return obstacle.inUse && obstacle.active &&
-                                                      contains(obstacle, nodePositions[node]); });
+            const bool blocked =
+                std::any_of(obstacles.begin(),
+                            obstacles.end(),
+                            [this, node](const NavObstacle& obstacle)
+                            { return obstacle.inUse && obstacle.active && contains(obstacle, nodePositions[node]); });
             if (nodeBlocked[node] != blocked)
             {
                 nodeBlocked[node] = blocked;

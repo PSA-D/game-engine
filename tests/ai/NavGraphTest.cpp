@@ -1,7 +1,6 @@
 #include "subsystems/ai/NavGraph.h"
 
 #include <catch2/catch_test_macros.hpp>
-
 #include <limits>
 #include <stdexcept>
 #include <vector>
