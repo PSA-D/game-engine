@@ -2,7 +2,6 @@
 
 #include "NavGraph.h"
 #include "PathResult.h"
-
 #include "utils/Vector2.h"
 
 #include <optional>
