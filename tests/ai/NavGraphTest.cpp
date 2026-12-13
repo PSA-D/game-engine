@@ -1,7 +1,6 @@
 #include "subsystems/ai/NavGraph.h"
 
 #include <catch2/catch_test_macros.hpp>
-
 #include <limits>
 #include <stdexcept>
 #include <vector>
@@ -82,11 +81,7 @@ namespace engine::subsystems
         const auto inside = graph.addNode({0.0F, 0.0F});
         const auto outside = graph.addNode({2.0F, 0.0F});
         const auto polygon = graph.addObstacle(
-            {0.0F, 0.0F},
-            ObstacleShape::Polygon,
-            0.0F,
-            {},
-            {{-1.0F, -1.0F}, {1.0F, -1.0F}, {0.0F, 1.0F}});
+            {0.0F, 0.0F}, ObstacleShape::Polygon, 0.0F, {}, {{-1.0F, -1.0F}, {1.0F, -1.0F}, {0.0F, 1.0F}});
 
         CHECK(graph.isNodeBlocked(inside));
         CHECK(graph.isNodeAvailable(outside));

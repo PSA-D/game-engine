@@ -1,10 +1,11 @@
 #include "subsystems/ai/AISubsystem.h"
-#include "subsystems/ai/AiAgent.h"
-#include "subsystems/ai/FollowTarget.h"
+
 #include "runtime/GameObject.h"
 #include "runtime/Level.h"
 #include "runtime/Region.h"
 #include "runtime/Scene.h"
+#include "subsystems/ai/AiAgent.h"
+#include "subsystems/ai/FollowTarget.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
@@ -92,9 +93,10 @@ namespace engine::subsystems
 
         REQUIRE(ai.setAgentBehavior(agent, AgentBehavior::Idle));
         REQUIRE(ai.setAgentTargetPosition(agent, {2.0F, 0.0F}));
-        REQUIRE(ai.setAgentRules(
-            agent, {{AgentBehavior::Idle, AgentBehavior::Chase, [](const NavAgent& candidate)
-                     { return candidate.hasTarget(); }}}));
+        REQUIRE(ai.setAgentRules(agent,
+                                 {{AgentBehavior::Idle,
+                                   AgentBehavior::Chase,
+                                   [](const NavAgent& candidate) { return candidate.hasTarget(); }}}));
         ai.update(0.0F, scene);
         CHECK(ai.getAgentBehavior(agent) == AgentBehavior::Chase);
 

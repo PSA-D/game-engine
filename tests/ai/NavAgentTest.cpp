@@ -1,9 +1,9 @@
-#include "subsystems/ai/AStarPathFinder.h"
 #include "subsystems/ai/NavAgent.h"
+
+#include "subsystems/ai/AStarPathFinder.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-
 #include <vector>
 
 namespace engine::subsystems
@@ -65,8 +65,9 @@ namespace engine::subsystems
         NavGraph graph = makeLineGraph(2);
         AStarPathFinder pathFinder;
         NavAgent agent{makeAgent({0.0F, 0.0F}, AgentBehavior::Idle)};
-        agent.getStateMachine().addRule(
-            {AgentBehavior::Idle, AgentBehavior::Chase, [](const NavAgent& candidate) { return candidate.hasTarget(); }});
+        agent.getStateMachine().addRule({AgentBehavior::Idle,
+                                         AgentBehavior::Chase,
+                                         [](const NavAgent& candidate) { return candidate.hasTarget(); }});
         agent.setTargetPosition({1.0F, 0.0F});
         agent.setInUse(true);
 

@@ -156,11 +156,8 @@ namespace engine::subsystems
         return navGraph;
     }
 
-    ObstacleHandle AISubsystem::addObstacle(Vector2 position,
-                                            ObstacleShape shape,
-                                            float radius,
-                                            Vector2 size,
-                                            std::vector<Vector2> vertices)
+    ObstacleHandle AISubsystem::addObstacle(
+        Vector2 position, ObstacleShape shape, float radius, Vector2 size, std::vector<Vector2> vertices)
     {
         return navGraph.addObstacle(position, shape, radius, size, std::move(vertices));
     }
