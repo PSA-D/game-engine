@@ -50,15 +50,17 @@ namespace engine
 
     void EngineLoopPhases::gameplay()
     {
-        Scene* scene = sceneManager.getActiveScene();
-
-        if (scene != nullptr && !editor.isEditing())
+        if (!editor.isEditing())
         {
-            physics.update(Time::getDeltaTime(TimeChannel::Physics), *scene);
-            scene->updateBehaviours();
-            ai.update(Time::getDeltaTime(TimeChannel::AI), *scene);
-            animation.update(Time::getDeltaTime(TimeChannel::Animation), *scene);
-            audio.update(Time::getDeltaTime(TimeChannel::Audio), *scene);
+            // TODO: Subsystems mogen maar 1 keer per frame worden aangeroepen
+            for (Scene* scene : sceneManager.getActiveScenes())
+            {
+                physics.update(Time::getDeltaTime(TimeChannel::Physics), *scene);
+                scene->updateBehaviours();
+                ai.update(Time::getDeltaTime(TimeChannel::AI), *scene);
+                animation.update(Time::getDeltaTime(TimeChannel::Animation), *scene);
+                audio.update(Time::getDeltaTime(TimeChannel::Audio), *scene);
+            }
         }
 
         editor.update();
@@ -73,7 +75,7 @@ namespace engine
     {
         renderSubsystem.beginFrame();
 
-        if (Scene* scene = sceneManager.getActiveScene(); scene != nullptr)
+        for (Scene* scene : sceneManager.getActiveScenes())
             renderSubsystem.render(*scene);
 
         debug.render();

@@ -14,7 +14,7 @@ namespace engine
 
     SceneManager::~SceneManager() = default;
 
-    auto SceneManager::createScene(std::string_view name) -> Scene&
+    Scene& SceneManager::createScene(std::string_view name)
     {
         auto scene = std::make_unique<Scene>(nextSceneId_++, std::string{name});
         Scene* result = scene.get();
@@ -22,28 +22,34 @@ namespace engine
         return *result;
     }
 
-    auto SceneManager::activateScene(Scene& scene) -> bool
+    bool SceneManager::activateScene(Scene& scene)
     {
         const auto found = std::ranges::find_if(
             scenes_, [&scene](const std::unique_ptr<Scene>& candidate) { return candidate.get() == &scene; });
         if (found == scenes_.end())
-        {
             return false;
-        }
-        if (activeScene_ == &scene)
-        {
+
+        // Is de Scene al actief?
+        if (std::ranges::find(activeScenes_, &scene) != activeScenes_.end())
             return true;
-        }
-        if (activeScene_ != nullptr)
-        {
-            events_.publish(SceneDeactivated{activeScene_->getId(), activeScene_->getName()});
-        }
-        activeScene_ = &scene;
-        events_.publish(SceneActivated{activeScene_});
+
+        activeScenes_.push_back(&scene);
+        events_.publish(SceneActivated{&scene});
         return true;
     }
 
-    auto SceneManager::unloadScene(Scene& scene) -> bool
+    bool SceneManager::deactivateScene(Scene& scene)
+    {
+        const auto activeFound = std::ranges::find(activeScenes_, &scene);
+        if (activeFound == activeScenes_.end())
+            return false;
+
+        activeScenes_.erase(activeFound);
+        events_.publish(SceneDeactivated{scene.getId(), scene.getName()});
+        return true;
+    }
+
+    bool SceneManager::unloadScene(Scene& scene)
     {
         const auto found = std::ranges::find_if(
             scenes_, [&scene](const std::unique_ptr<Scene>& candidate) { return candidate.get() == &scene; });
@@ -51,45 +57,31 @@ namespace engine
         {
             return false;
         }
-        if (activeScene_ == &scene)
-        {
-            events_.publish(SceneDeactivated{activeScene_->getId(), activeScene_->getName()});
-            activeScene_ = nullptr;
-        }
+
+        deactivateScene(scene);
         scenes_.erase(found);
         return true;
     }
 
-    auto SceneManager::getActiveScene() noexcept -> Scene*
+    std::vector<Scene*>& SceneManager::getActiveScenes() noexcept
     {
-        return activeScene_;
+        return activeScenes_;
+    }
+    const std::vector<Scene*>& SceneManager::getActiveScenes() const noexcept
+    {
+        return activeScenes_;
     }
 
-    auto SceneManager::getActiveScene() const noexcept -> const Scene*
+    GameObject* SceneManager::findGameObject(std::uint64_t id) const
     {
-        return activeScene_;
-    }
-
-    auto SceneManager::findGameObject(std::uint64_t id) const -> GameObject*
-    {
-        if (activeScene_ != nullptr)
+        for (const Scene* activeScene : activeScenes_)
         {
-            if (auto* found = activeScene_->findGameObject(id))
+            if (auto* found = activeScene->findGameObject(id))
             {
                 return found;
             }
         }
-        for (const auto& scene : scenes_)
-        {
-            if (scene.get() == activeScene_)
-            {
-                continue;
-            }
-            if (auto* found = scene->findGameObject(id))
-            {
-                return found;
-            }
-        }
+
         return nullptr;
     }
 
@@ -103,7 +95,9 @@ namespace engine
 
     void SceneManager::applyRequestedLevelRestart() const
     {
-        if (activeScene_ != nullptr)
-            activeScene_->applyRequestedLevelRestart();
+        for (Scene* activeScene : activeScenes_)
+        {
+            activeScene->applyRequestedLevelRestart();
+        }
     }
 } // namespace engine

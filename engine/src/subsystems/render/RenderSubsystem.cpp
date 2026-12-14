@@ -111,6 +111,10 @@ namespace engine::subsystems
                 renderer.drawTexture(*item.texture, toDrawParams(item, camera, outputSize));
             }
         }
+
+        // Maak de lijsten leeg, zodat niet de voorgaande lijst wordt meegenomen in de nieuwe scene.
+        queue.clear();
+        cameras.clear();
     }
 
     void RenderSubsystem::render(Scene& scene)

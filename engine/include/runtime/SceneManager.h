@@ -41,8 +41,8 @@ namespace engine
         bool activateScene(Scene& scene);
         bool unloadScene(Scene& scene);
 
-        [[nodiscard]] Scene* getActiveScene() noexcept;
-        [[nodiscard]] const Scene* getActiveScene() const noexcept;
+        [[nodiscard]] std::vector<Scene*>& getActiveScenes() noexcept;
+        [[nodiscard]] const std::vector<Scene*>& getActiveScenes() const noexcept;
 
         // Zoekt een GameObject in alle scenes
         [[nodiscard]] GameObject* findGameObject(std::uint64_t id) const;
@@ -53,9 +53,11 @@ namespace engine
         void applyRequestedLevelRestart() const;
 
     private:
+        bool deactivateScene(Scene& scene);
+
         EventBus& events_;
         std::vector<std::unique_ptr<Scene>> scenes_;
-        Scene* activeScene_{nullptr};
+        std::vector<Scene*> activeScenes_{nullptr};
 
         std::uint64_t nextSceneId_{1};
         std::vector<std::uint64_t> pendingDestruction;
