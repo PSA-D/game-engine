@@ -145,8 +145,8 @@ namespace
                     animator->play("WalkDown");
                     break;
                 case engine::KeyCode::P:
-                    animationPaused = !animationPaused;
                     animationPaused ? animator->resume() : animator->pause();
+                    animationPaused = !animationPaused;
                     break;
                 default:
                     break;
