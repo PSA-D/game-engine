@@ -66,6 +66,56 @@ namespace engine
         return {scaleX, determinant / scaleX};
     }
 
+    void Transform::setWorldPosition(const Vector2& position)
+    {
+        const GameObject* parent = getOwner().getParent();
+        if (parent == nullptr)
+        {
+            localPosition = position;
+            return;
+        }
+
+        // De inverse van de wereldmatrix van de parent draait schuiven, draaien en schalen terug.
+        const auto inverse = parent->getTransform().getWorldTransform().inverse();
+        if (!inverse.has_value())
+            return;
+
+        const Matrix3& m = *inverse;
+        localPosition = {(m.at(0, 0) * position.x) + (m.at(0, 1) * position.y) + m.at(0, 2),
+                         (m.at(1, 0) * position.x) + (m.at(1, 1) * position.y) + m.at(1, 2)};
+    }
+
+    void Transform::setWorldRotation(float rotationRadians)
+    {
+        const GameObject* parent = getOwner().getParent();
+        if (parent == nullptr)
+        {
+            localRotation = rotationRadians;
+            return;
+        }
+
+        // Aftrekken van de parent-rotatie klopt alleen bij een uniforme scale. Een niet-uniforme scale
+        // (bijv. {2, 1}) vervormt hoeken. Daarom: de gewenste richting met de inverse van de
+        // parent-wereldmatrix terugrekenen naar lokaal, als richting (zonder verschuiving).
+        const auto inverse = parent->getTransform().getWorldTransform().inverse();
+        if (!inverse.has_value())
+            return;
+
+        const Matrix3& m = *inverse;
+        const float worldX = std::cos(rotationRadians);
+        const float worldY = std::sin(rotationRadians);
+        float localX = (m.at(0, 0) * worldX) + (m.at(0, 1) * worldY);
+        float localY = (m.at(1, 0) * worldX) + (m.at(1, 1) * worldY);
+
+        // Bij een gespiegelde eigen x-scale wijst de lokale x-as de andere kant op (zie getWorldRotation).
+        if (localScale.x < 0.0F)
+        {
+            localX = -localX;
+            localY = -localY;
+        }
+        localRotation = std::atan2(localY, localX);
+    }
+
     Matrix3 Transform::getWorldTransform() const
     {
         const float cosine = std::cos(localRotation);

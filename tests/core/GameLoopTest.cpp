@@ -6,8 +6,20 @@
 #include "FakeClock.h"
 #include "SpyLoopPhases.h"
 #include "TimeTestAccess.h"
+#include "core/EngineConfig.h"
 #include "core/FrameTimer.h"
 #include "facades/Time.h"
+#include "platform/headless/HeadlessInputSource.h"
+#include "runtime/SceneManager.h"
+#include "subsystems/ai/AISubsystem.h"
+#include "subsystems/animation/AnimationSubsystem.h"
+#include "subsystems/audio/AudioSubsystem.h"
+#include "subsystems/debug/DebugSubsystem.h"
+#include "subsystems/editor/LevelEditor.h"
+#include "subsystems/input/InputSubsystem.h"
+#include "subsystems/physics/PhysicsSubsystem.h"
+#include "subsystems/render/RenderSubsystem.h"
+#include "subsystems/ui/UISubsystem.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>

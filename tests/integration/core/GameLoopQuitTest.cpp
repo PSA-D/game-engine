@@ -21,6 +21,7 @@
 #include "subsystems/debug/NullDebugUi.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
@@ -32,6 +33,9 @@ namespace engine
 {
     namespace
     {
+        // Physics doet hier niets (NullPhysicsWorld); de stap moet alleen geldig zijn.
+        constexpr float physicsStep{1.0F / 60.0F};
+
         struct EngineWithScriptedInput
         {
             test::ScriptedInputSource inputSource;
@@ -45,7 +49,7 @@ namespace engine
             std::unique_ptr<platform::IPlatformPaths> paths{factory.createPlatformPaths()};
             subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
             subsystems::InputSubsystem input{inputSource};
-            subsystems::PhysicsSubsystem physics;
+            subsystems::PhysicsSubsystem physics{std::make_unique<subsystems::NullPhysicsWorld>(), physicsStep};
             subsystems::AnimationSubsystem animation;
             subsystems::AudioSubsystem audio;
             subsystems::RenderSubsystem render{*renderer, assets};

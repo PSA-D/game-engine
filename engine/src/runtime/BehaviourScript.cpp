@@ -7,6 +7,30 @@ namespace engine
     {
     }
 
+    void BehaviourScript::notifyCollisionEnter(const Collision& collision)
+    {
+        if (isEnabled())
+            onCollisionEnter(collision);
+    }
+
+    void BehaviourScript::notifyCollisionExit(const Collision& collision)
+    {
+        if (isEnabled())
+            onCollisionExit(collision);
+    }
+
+    void BehaviourScript::notifyTriggerEnter(Collider& other)
+    {
+        if (isEnabled())
+            onTriggerEnter(other);
+    }
+
+    void BehaviourScript::notifyTriggerExit(Collider& other)
+    {
+        if (isEnabled())
+            onTriggerExit(other);
+    }
+
     void BehaviourScript::update()
     {
         if (!isEnabled())
@@ -37,12 +61,12 @@ namespace engine
 
     void BehaviourScript::onDestroy() {}
 
-    void BehaviourScript::onCollisionEnter(Collision& collision)
+    void BehaviourScript::onCollisionEnter(const Collision& collision)
     {
         static_cast<void>(collision);
     }
 
-    void BehaviourScript::onCollisionExit(Collision& collision)
+    void BehaviourScript::onCollisionExit(const Collision& collision)
     {
         static_cast<void>(collision);
     }

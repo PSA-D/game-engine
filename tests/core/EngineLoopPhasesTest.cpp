@@ -28,6 +28,7 @@
 #include "subsystems/debug/NullDebugUi.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
@@ -44,6 +45,7 @@ namespace engine
         constexpr std::chrono::microseconds frameDuration{15625}; // 1/64 s
         constexpr float frameSeconds{0.015625F};
         constexpr int framesPerSecond{64};
+        constexpr float physicsStep{frameSeconds}; // physics doet hier niets (NullPhysicsWorld)
 
         // Wat een script per frame ziet. De lijsten zijn van de test; het script schrijft erin.
         struct Measurements
@@ -86,7 +88,7 @@ namespace engine
             subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
             platform::HeadlessInputSource inputSource;
             subsystems::InputSubsystem input{inputSource};
-            subsystems::PhysicsSubsystem physics;
+            subsystems::PhysicsSubsystem physics{std::make_unique<subsystems::NullPhysicsWorld>(), physicsStep};
             subsystems::AnimationSubsystem animation;
             subsystems::AudioSubsystem audio;
             subsystems::RenderSubsystem render{*renderer, assets};

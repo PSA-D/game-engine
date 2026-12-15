@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED)
 
 # ImGui is optioneel: het zit in de vcpkg-feature "platform-backends", die CI uitzet.
 # Zonder ImGui gebruikt de engine altijd NullDebugUi (zie ImGuiDebugUiFactory.h).
@@ -17,6 +18,7 @@ add_library(engine STATIC
         include/facades/AssetsFacade.h
         include/facades/InputFacade.h
         include/facades/PersistenceFacade.h
+        include/facades/Physics.h
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -30,6 +32,13 @@ add_library(engine STATIC
         include/runtime/EventBus.h
         include/runtime/Subscription.h
         include/runtime/BehaviourScript.h
+        include/runtime/Collision.h
+        include/runtime/RaycastResult.h
+        include/runtime/Rigidbody.h
+        include/runtime/Collider.h
+        include/runtime/BoxCollider.h
+        include/runtime/CircleCollider.h
+        include/runtime/PolygonCollider.h
         include/runtime/AssetHandles.h
         include/runtime/LoadingScene.h
         include/runtime/SpriteRenderer.h
@@ -76,6 +85,8 @@ add_library(engine STATIC
         src/core/facades/InputFacade.cpp
         src/core/facades/PersistenceFacadeBinding.h
         src/core/facades/PersistenceFacade.cpp
+        src/core/facades/Physics.cpp
+        src/core/facades/PhysicsFacadeBinding.h
 
         # Runtime
         src/runtime/Component.cpp
@@ -88,6 +99,11 @@ add_library(engine STATIC
         src/runtime/Subscription.cpp
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
+        src/runtime/Rigidbody.cpp
+        src/runtime/Collider.cpp
+        src/runtime/BoxCollider.cpp
+        src/runtime/CircleCollider.cpp
+        src/runtime/PolygonCollider.cpp
         src/subsystems/assets/AssetCache.h
         src/subsystems/assets/AssetManager.h
         src/subsystems/assets/AnimationClip.h
@@ -137,6 +153,12 @@ add_library(engine STATIC
         src/backends/sdl3/SDL3PlatformPaths.cpp
         src/backends/sdl3/SDL3PlatformPaths.h
 
+        # Backends: Box2D (alleen de composition root gebruikt Box2DPhysicsWorld.h buiten de backend)
+        src/backends/box2d/Box2DConvert.cpp
+        src/backends/box2d/Box2DConvert.h
+        src/backends/box2d/Box2DPhysicsWorld.cpp
+        src/backends/box2d/Box2DPhysicsWorld.h
+
         # Subsystems: input
         src/subsystems/input/ActionMapper.h
         src/subsystems/input/ActionMapper.cpp
@@ -161,7 +183,7 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceError.h
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
-        
+
         # Subsystems: Render
         src/subsystems/render/RenderSubsystem.cpp
         src/subsystems/render/Culler.cpp
@@ -184,6 +206,7 @@ add_library(engine STATIC
         src/subsystems/debug/NullDebugUi.h
         src/subsystems/debug/OverlayCorner.h
         src/subsystems/editor/LevelEditor.h
+        src/subsystems/input/InputSubsystem.h
         src/subsystems/physics/PhysicsSubsystem.h
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
@@ -200,6 +223,18 @@ add_library(engine STATIC
         src/utils/Rect.cpp
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
+
+        # Subsystems: physics
+        src/subsystems/physics/FixedTimestep.cpp
+        src/subsystems/physics/FixedTimestep.h
+        src/subsystems/physics/IPhysicsWorld.h
+        src/subsystems/physics/NullPhysicsWorld.cpp
+        src/subsystems/physics/NullPhysicsWorld.h
+        src/subsystems/physics/PhysicsSubsystem.cpp
+        src/subsystems/physics/PhysicsSubsystem.h
+        src/subsystems/physics/PhysicsTypes.h
+        src/subsystems/physics/ShapeConversion.cpp
+        src/subsystems/physics/ShapeConversion.h
 )
 
 target_include_directories(engine
@@ -215,6 +250,7 @@ target_link_libraries(engine
         SDL3::SDL3
         $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
         nlohmann_json::nlohmann_json
+        box2d::box2d
 )
 
 if(imgui_FOUND)

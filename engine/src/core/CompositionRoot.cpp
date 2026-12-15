@@ -1,10 +1,12 @@
 #include "CompositionRoot.h"
 
+#include "backends/box2d/Box2DPhysicsWorld.h"
 #include "backends/imgui/ImGuiDebugUiFactory.h"
 #include "backends/sdl3/SDL3PlatformFactory.h"
 #include "core/EngineConfig.h"
 #include "platform/headless/HeadlessPlatformFactory.h"
 #include "subsystems/debug/NullDebugUi.h"
+#include "subsystems/physics/NullPhysicsWorld.h"
 
 #include <exception>
 #include <iostream>
@@ -34,6 +36,23 @@ namespace engine::core
         }
 
         throw std::invalid_argument("Onbekende PlatformBackend");
+    }
+
+    std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(const EngineConfig& config)
+    {
+        switch (config.physicsBackend)
+        {
+        case PhysicsBackend::None:
+        {
+            auto world = std::make_unique<subsystems::NullPhysicsWorld>();
+            world->setGravity(config.physicsGravity);
+            return world;
+        }
+        case PhysicsBackend::Box2D:
+            return std::make_unique<backends::Box2DPhysicsWorld>(config.physicsGravity, config.physicsSubsteps);
+        }
+
+        throw std::invalid_argument("Onbekende PhysicsBackend");
     }
 
     std::unique_ptr<subsystems::IDebugUi> createDebugUi(DebugBackend backend,

@@ -1,3 +1,4 @@
+#include "PhysicsDemo.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/AssetsFacade.h"
@@ -16,6 +17,7 @@
 #include <cstdlib>
 #include <exception>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -113,6 +115,48 @@ namespace
 
     private:
         float rotation{0.0F};
+    };
+
+    // Wisselt tussen de demo's: 1 = rendering-demo, 2 = physics-demo.
+    class DemoSwitcher final : public engine::IKeyListener
+    {
+    public:
+        DemoSwitcher(engine::SceneManager& sceneManager, engine::Scene& renderingDemo, engine::Scene& physicsDemo)
+            : sceneManager(sceneManager)
+            , renderingDemo(renderingDemo)
+            , physicsDemo(physicsDemo)
+        {
+        }
+
+        ~DemoSwitcher() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
+        DemoSwitcher(const DemoSwitcher&) = delete;
+        auto operator=(const DemoSwitcher&) -> DemoSwitcher& = delete;
+        DemoSwitcher(DemoSwitcher&&) = delete;
+        auto operator=(DemoSwitcher&&) -> DemoSwitcher& = delete;
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::Num1)
+                show(renderingDemo);
+            else if (key == engine::KeyCode::Num2)
+                show(physicsDemo);
+        }
+        void onKeyUp(engine::KeyCode /*key*/) override {}
+
+    private:
+        void show(engine::Scene& scene)
+        {
+            if (sceneManager.activateScene(scene))
+                std::cout << "[Demo] " << scene.getName() << '\n';
+        }
+
+        engine::SceneManager& sceneManager;
+        engine::Scene& renderingDemo;
+        engine::Scene& physicsDemo;
     };
 
     auto makeDemoTexture() -> engine::TextureData
@@ -228,6 +272,16 @@ auto main() -> int
         const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
         engine::Scene& scene = createDemoScene(game, texture);
 
+        // Physics-demo als eigen scene, met eigen camera. Start daarin; 1 = rendering-demo, 2 = physics-demo.
+        engine::Scene& physicsScene = game::createPhysicsDemoScene(game.getSceneManager());
+        if (!game.getSceneManager().activateScene(physicsScene))
+        {
+            throw std::logic_error("Could not activate physics demo scene");
+        }
+        const auto demoSwitcher = std::make_unique<DemoSwitcher>(game.getSceneManager(), scene, physicsScene);
+        engine::InputFacade::addKeyListener(demoSwitcher.get());
+        std::cout << "Press 1 for the rendering demo, 2 for the physics demo.\n";
+
         engine::GameObject& inputPlayer = scene.createGameObject("Input Player");
         inputPlayer.addComponent<PlayerController>();
 
@@ -243,6 +297,10 @@ auto main() -> int
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
         game.run();
+        if (!game.getSceneManager().unloadScene(physicsScene))
+        {
+            throw std::logic_error("Could not unload physics demo scene");
+        }
         if (!game.getSceneManager().unloadScene(scene))
         {
             throw std::logic_error("Could not unload rendering demo scene");

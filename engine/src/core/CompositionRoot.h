@@ -4,6 +4,7 @@
 #include "platform/IPlatformFactory.h"
 #include "platform/WindowConfig.h"
 #include "subsystems/debug/IDebugUi.h"
+#include "subsystems/physics/IPhysicsWorld.h"
 
 #include <memory>
 
@@ -14,6 +15,11 @@ namespace engine::core
 
     // Kiest de platform-factory voor de gevraagde backend.
     [[nodiscard]] std::unique_ptr<platform::IPlatformFactory> createPlatformFactory(PlatformBackend backend);
+
+    // Kiest de physicswereld voor config.physicsBackend: Box2D rekent echt, None geeft een NullPhysicsWorld.
+    // De zwaartekracht uit de config wordt in beide gevallen ingesteld.
+    // Gooit std::invalid_argument bij ongeldige Box2D-instellingen (substeps < 1, zwaartekracht niet eindig).
+    [[nodiscard]] std::unique_ptr<subsystems::IPhysicsWorld> createPhysicsWorld(const EngineConfig& config);
 
     // Kiest de debug-UI voor de gevraagde backend. Geeft nooit nullptr.
     //
