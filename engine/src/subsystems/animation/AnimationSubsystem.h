@@ -41,7 +41,6 @@ namespace engine::subsystems
         void updateTweens(float deltaTime);
 
         void removeTweensOf(const GameObject& target, TweenChannel channel);
-        void removeSlot(TweenSlot& slot);
         void applyFrame(GameObject& gameObject, const assets::AnimationClip& clip, float elapsed) const;
 
         [[nodiscard]]
@@ -50,7 +49,6 @@ namespace engine::subsystems
         assets::AssetManager& assets;
 
         std::vector<TweenSlot> tweens;
-        bool updatingTweens{false};
     };
 
     // -- Tween methods --

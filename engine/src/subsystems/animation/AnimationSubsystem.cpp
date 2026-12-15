@@ -36,7 +36,7 @@ namespace engine::subsystems
         {
             TweenSlot& slot = tweens.at(index);
 
-            if (!slot.tween && !slot.pendingDestruction)
+            if (!slot.tween)
             {
                 ++slot.generation;
                 slot.tween = std::move(tween);
@@ -58,7 +58,7 @@ namespace engine::subsystems
     {
         if (TweenSlot* slot = resolve(handle))
         {
-            removeSlot(*slot);
+            slot->tween.reset();
         }
     }
 
@@ -66,9 +66,9 @@ namespace engine::subsystems
     {
         for (auto& slot : tweens)
         {
-            if (slot.tween && !slot.pendingDestruction && slot.tween->getTarget() == &target)
+            if (slot.tween && slot.tween->getTarget() == &target)
             {
-                removeSlot(slot);
+                slot.tween.reset();
             }
         }
     }
@@ -77,23 +77,10 @@ namespace engine::subsystems
     {
         for (auto& slot : tweens)
         {
-            if (slot.tween && !slot.pendingDestruction && slot.tween->getTarget() == &target &&
-                slot.tween->getChannel() == channel)
+            if (slot.tween && slot.tween->getTarget() == &target && slot.tween->getChannel() == channel)
             {
-                removeSlot(slot);
+                slot.tween.reset();
             }
-        }
-    }
-
-    void AnimationSubsystem::removeSlot(TweenSlot& slot)
-    {
-        if (updatingTweens)
-        {
-            slot.pendingDestruction = true;
-        }
-        else
-        {
-            slot.tween.reset();
         }
     }
 
@@ -134,28 +121,19 @@ namespace engine::subsystems
 
     void AnimationSubsystem::updateTweens(float deltaTime)
     {
-        updatingTweens = true;
-
         const std::size_t count = tweens.size();
         for (std::size_t i = 0; i < count; ++i)
         {
-            if (!tweens.at(i).tween || tweens.at(i).pendingDestruction)
+            if (!tweens.at(i).tween)
                 continue;
 
+            const std::uint32_t gen = tweens.at(i).generation;
             tweens.at(i).tween->update(deltaTime);
 
-            if (tweens.at(i).tween && tweens.at(i).tween->isFinished())
-                removeSlot(tweens.at(i));
-        }
-
-        updatingTweens = false;
-
-        for (auto& slot : tweens)
-        {
-            if (slot.pendingDestruction)
+            if (i < tweens.size() && tweens.at(i).tween && tweens.at(i).generation == gen &&
+                tweens.at(i).tween->isFinished())
             {
-                slot.tween.reset();
-                slot.pendingDestruction = false;
+                tweens.at(i).tween.reset();
             }
         }
     }
@@ -167,7 +145,7 @@ namespace engine::subsystems
 
         TweenSlot& slot = tweens.at(handle.id - 1);
 
-        if (!slot.tween || slot.pendingDestruction || slot.generation != handle.generation)
+        if (!slot.tween || slot.generation != handle.generation)
             return nullptr;
 
         return &slot;
@@ -179,6 +157,6 @@ namespace engine::subsystems
             return false;
 
         const TweenSlot& slot = tweens.at(handle.id - 1);
-        return slot.tween != nullptr && !slot.pendingDestruction && slot.generation == handle.generation;
+        return slot.tween != nullptr && slot.generation == handle.generation;
     }
 } // namespace engine::subsystems
