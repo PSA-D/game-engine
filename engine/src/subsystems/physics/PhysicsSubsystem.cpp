@@ -61,6 +61,30 @@ namespace engine::subsystems
         return world->getGravity();
     }
 
+    std::optional<RaycastResult> PhysicsSubsystem::raycast(
+        Vector2 origin, Vector2 direction, float maxDistance, std::uint32_t layerMask, const Scene& scene) const
+    {
+        const std::optional<RaycastHit> hit = world->raycast(origin, direction, maxDistance, layerMask);
+        if (!hit.has_value())
+            return std::nullopt;
+
+        const ShapeEntry* shape = findShape(hit->shape);
+        if (shape == nullptr)
+            return std::nullopt;
+
+        // De pointers in ShapeEntry zijn van de laatste update. Eerst controleren of ze nog bestaan,
+        // pas daarna gebruiken (een verwijderde collider of vernietigd object wordt niet teruggegeven).
+        GameObject* gameObject = scene.findGameObject(shape->objectId);
+        if (gameObject == nullptr || !isAttached(*gameObject, shape->collider) || !shape->collider->isEnabled())
+            return std::nullopt;
+
+        return RaycastResult{.gameObject = gameObject,
+                             .collider = shape->collider,
+                             .point = hit->point,
+                             .normal = hit->normal,
+                             .distance = hit->distance};
+    }
+
     void PhysicsSubsystem::syncBodies(Scene& scene)
     {
         for (auto& entry : bodyByObject | std::views::values)

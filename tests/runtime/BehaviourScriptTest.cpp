@@ -98,6 +98,30 @@ namespace
             lastTrigger = &other;
         }
     };
+
+    class CloneableBehaviour final : public engine::BehaviourScript
+    {
+    public:
+        using BehaviourScript::BehaviourScript;
+
+        [[nodiscard]] std::unique_ptr<engine::Component> clone(engine::GameObject& newOwner) const override
+        {
+            return std::make_unique<CloneableBehaviour>(newOwner);
+        }
+
+        int startCount{0};
+        int updateCount{0};
+
+        void onStart() override
+        {
+            ++startCount;
+        }
+
+        void onUpdate() override
+        {
+            ++updateCount;
+        }
+    };
 } // namespace
 
 TEST_CASE("BehaviourScript lifecycle hooks run in expected order", "[unit][runtime]")
@@ -235,4 +259,27 @@ TEST_CASE("BehaviourScript krijgt trigger-callbacks via notify", "[unit][runtime
         CHECK(script.triggerEnterCount == 0);
         CHECK(script.triggerExitCount == 0);
     }
+}
+
+TEST_CASE("Cloned behaviours begin with a fresh lifecycle", "[unit][runtime]")
+{
+    engine::Region region;
+    engine::GameObject& source = region.createGameObject("Source");
+    auto& sourceBehaviour = source.addComponent<CloneableBehaviour>();
+    sourceBehaviour.update();
+    sourceBehaviour.update();
+    sourceBehaviour.setEnabled(false);
+
+    engine::GameObject& clone = source.clone();
+
+    auto* clonedBehaviour = clone.getComponent<CloneableBehaviour>();
+    REQUIRE(clonedBehaviour != nullptr);
+    CHECK(clonedBehaviour->isEnabled() == sourceBehaviour.isEnabled());
+    CHECK(clonedBehaviour->startCount == 0);
+    CHECK(clonedBehaviour->updateCount == 0);
+
+    clonedBehaviour->setEnabled(true);
+    clonedBehaviour->update();
+    CHECK(clonedBehaviour->startCount == 1);
+    CHECK(clonedBehaviour->updateCount == 1);
 }

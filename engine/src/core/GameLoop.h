@@ -1,41 +1,25 @@
 #pragma once
 
-#include <chrono>
+#include "FrameLimiter.h"
+#include "FrameTimer.h"
+
+#include <cstdint>
 
 namespace engine
 {
-    class SceneManager;
-} // namespace engine
+    class IClock;
+    class IGameLoopPhases;
 
-namespace engine::subsystems
-{
-    class InputSubsystem;
-    class PhysicsSubsystem;
-    class AnimationSubsystem;
-    class AudioSubsystem;
-    class RenderSubsystem;
-    class AISubsystem;
-    class UISubsystem;
-    class DebugSubsystem;
-    class LevelEditor;
-} // namespace engine::subsystems
-
-namespace engine
-{
+    // De hoofdlus van de engine. Per frame:
+    //   1. Time vooruitzetten (FrameTimer)
+    //   2. input → stop bij quit → gameplay → render → present (IGameLoopPhases)
+    //   3. wachten tot het volgende frame (FrameLimiter)
+    // Welke subsystemen er in een fase zitten, weet de GameLoop niet; dat regelt EngineLoopPhases.
     class GameLoop
     {
     public:
-        GameLoop(SceneManager& sceneManager,
-                 subsystems::InputSubsystem& input,
-                 subsystems::PhysicsSubsystem& physics,
-                 subsystems::AnimationSubsystem& animation,
-                 subsystems::AudioSubsystem& audio,
-                 subsystems::RenderSubsystem& render,
-                 subsystems::AISubsystem& ai,
-                 subsystems::UISubsystem& ui,
-                 subsystems::DebugSubsystem& debug,
-                 subsystems::LevelEditor& editor,
-                 int targetFrameRate);
+        // targetFrameRate: maximaal aantal frames per seconde, 0 = onbeperkt.
+        GameLoop(IGameLoopPhases& phases, IClock& clock, int targetFrameRate);
 
         GameLoop(const GameLoop&) = delete;
         auto operator=(const GameLoop&) -> GameLoop& = delete;
@@ -44,31 +28,26 @@ namespace engine
         ~GameLoop() = default;
 
         void run();
+        void run(int maxFrames);
 
         void requestQuit();
+        [[nodiscard]] bool isQuitRequested() const noexcept;
+
+        void setTargetFrameRate(int framesPerSecond);
+        [[nodiscard]] int getTargetFrameRate() const noexcept;
+        [[nodiscard]] std::uint64_t getFrameCount() const noexcept;
 
     private:
-        using Clock = std::chrono::steady_clock;
+        void start();
 
-        void tick();
-        void logFrameStats(); // TIJDELIJK, tot het DebugSubsystem (FpsCounter) er is
+        // Eén frame
+        bool tick();
 
-        SceneManager& sceneManager;
-        subsystems::InputSubsystem& input;
-        subsystems::PhysicsSubsystem& physics;
-        subsystems::AnimationSubsystem& animation;
-        subsystems::AudioSubsystem& audio;
-        subsystems::RenderSubsystem& render;
-        subsystems::AISubsystem& ai;
-        subsystems::UISubsystem& ui;
-        subsystems::DebugSubsystem& debug;
-        subsystems::LevelEditor& editor;
+        IGameLoopPhases& phases;
+        FrameTimer frameTimer;
+        FrameLimiter frameLimiter;
 
-        int targetFrameRate;
-        Clock::time_point lastFrameTime{Clock::now()};
         bool quitRequested{false};
-
-        float statsElapsed{0.0F};
-        int statsFrames{0};
+        std::uint64_t frameCount{0};
     };
 } // namespace engine

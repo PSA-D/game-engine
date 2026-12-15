@@ -2,10 +2,12 @@
 
 #include "FixedTimestep.h"
 #include "IPhysicsWorld.h"
+#include "runtime/RaycastResult.h"
 #include "utils/Vector2.h"
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -33,6 +35,12 @@ namespace engine::subsystems
         void update(float deltaTime, Scene& scene);
         void setGravity(Vector2 gravity);
         [[nodiscard]] Vector2 getGravity() const;
+
+        // De dichtstbijzijnde collider op de straal, als GameObject + Collider (voor de Physics-facade).
+        // Ziet de world zoals na de laatste update(). Geeft alleen objecten terug die nog in de actieve Region
+        // van scene staan en een collider die nog aan staat: tussen twee updates kan de game iets weggehaald hebben.
+        [[nodiscard]] std::optional<RaycastResult> raycast(
+            Vector2 origin, Vector2 direction, float maxDistance, std::uint32_t layerMask, const Scene& scene) const;
 
     private:
         struct Signature

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../utils/KeyCode.h"
 #include "../utils/Size.h"
 #include "../utils/Vector2.h"
 
@@ -68,5 +69,6 @@ namespace engine
         PhysicsBackend physicsBackend{PhysicsBackend::Box2D};
         UIBackend uiBackend{UIBackend::None};
         DebugBackend debugBackend{DebugBackend::None};
+        KeyCode debugToggleKey{KeyCode::F3};
     };
 } // namespace engine

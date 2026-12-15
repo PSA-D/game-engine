@@ -1,7 +1,12 @@
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
+#include "facades/AssetsFacade.h"
+#include "facades/Physics.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
 
 namespace engine
 {
@@ -12,6 +17,19 @@ namespace engine
         config.platformBackend = PlatformBackend::Headless;
 
         CHECK_NOTHROW(Engine{config});
+    }
+
+    TEST_CASE("Engine maakt texturehandles beschikbaar via de AssetsFacade", "[unit][engine]")
+    {
+        EngineConfig config;
+        config.platformBackend = PlatformBackend::Headless;
+
+        Engine game{config};
+        const TextureData image{2, 3, std::vector<std::uint8_t>(24, 255)};
+
+        const TextureHandle texture = AssetsFacade::createTexture(image);
+
+        CHECK(AssetsFacade::isAlive(texture));
     }
 
     TEST_CASE("EngineConfig heeft standaard een framerate-limiet van 60", "[unit][engine]")
@@ -49,6 +67,22 @@ namespace engine
         config.physicsBackend = PhysicsBackend::None;
 
         CHECK_NOTHROW(Engine{config});
+    }
+
+    TEST_CASE("De Physics-facade werkt zolang de Engine bestaat", "[unit][engine][physics]")
+    {
+        EngineConfig config;
+        config.appName = "Test";
+        config.platformBackend = PlatformBackend::Headless;
+
+        {
+            Engine engine{config};
+            // Gekoppeld: geen exception. Er is nog geen actieve scene, dus er valt niets te raken.
+            CHECK_NOTHROW(Physics::raycast({0.0F, 0.0F}, {1.0F, 0.0F}, 10.0F));
+            CHECK_FALSE(Physics::raycast({0.0F, 0.0F}, {1.0F, 0.0F}, 10.0F).has_value());
+        }
+
+        CHECK_THROWS_AS(Physics::raycast({0.0F, 0.0F}, {1.0F, 0.0F}, 10.0F), std::logic_error);
     }
 
     TEST_CASE("Engine met een ongeldige physics-tijdstap weigert te starten", "[unit][engine][physics]")

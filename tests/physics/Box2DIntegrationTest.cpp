@@ -12,6 +12,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -176,5 +177,109 @@ namespace engine::subsystems::test
         CHECK_FALSE(world.isValid(firstBody)); // echt opnieuw opgebouwd
         // 2 rad/s × 0,5 s = 1 rad gedraaid. Zonder overnemen van de draaisnelheid zou dit 0 zijn.
         CHECK_THAT(wheel.getTransform().getWorldRotation() - rotationBefore, WithinAbs(1.0, 0.05));
+    }
+
+    // ───────────────────────── Raycasts ─────────────────────────
+
+    TEST_CASE("Box2D + PhysicsSubsystem: een raycast raakt echte GameObjects", "[integration][physics][box2d]")
+    {
+        Box2DFixture fixture;
+        const auto castDown = [&fixture](Vector2 origin, std::uint32_t layerMask = ShapeDesc::allLayers)
+        { return fixture.physics.raycast(origin, {0.0F, 1.0F}, 50.0F, layerMask, fixture.test.scene); };
+
+        SECTION("Recht naar beneden: de vloer, met punt, normaal en afstand")
+        {
+            fixture.run(frameTime);
+
+            const auto hit = castDown({0.0F, 0.0F});
+
+            REQUIRE(hit.has_value());
+            CHECK(hit->gameObject == &fixture.floor);
+            CHECK(hit->collider == fixture.floor.getComponent<BoxCollider>());
+            CHECK_THAT(hit->point.y, WithinAbs(10.0, 1.0e-3));  // bovenkant van de vloer
+            CHECK_THAT(hit->normal.y, WithinAbs(-1.0, 1.0e-3)); // wijst omhoog, terug naar de straal
+            CHECK_THAT(hit->distance, WithinAbs(10.0, 1.0e-3));
+        }
+
+        SECTION("De dichtstbijzijnde collider wint")
+        {
+            GameObject& crate = fixture.test.spawn("Crate", {0.0F, 5.0F});
+            static_cast<void>(crate.addComponent<BoxCollider>(Vector2{2.0F, 2.0F}));
+            fixture.run(frameTime);
+
+            const auto hit = castDown({0.0F, 0.0F});
+
+            REQUIRE(hit.has_value());
+            CHECK(hit->gameObject == &crate);
+            CHECK_THAT(hit->distance, WithinAbs(4.0, 1.0e-3));
+        }
+
+        SECTION("layerMask: alleen de gevraagde layers tellen")
+        {
+            GameObject& crate = fixture.test.spawn("Crate", {0.0F, 5.0F});
+            auto& crateCollider = crate.addComponent<BoxCollider>(Vector2{2.0F, 2.0F});
+            crateCollider.setLayer(3);
+            fixture.run(frameTime);
+
+            const auto onlyCrates = castDown({0.0F, 0.0F}, 1U << 3U);
+            const auto allButCrates = castDown({0.0F, 0.0F}, ~(1U << 3U));
+
+            REQUIRE(onlyCrates.has_value());
+            CHECK(onlyCrates->gameObject == &crate);
+            REQUIRE(allButCrates.has_value());
+            CHECK(allButCrates->gameObject == &fixture.floor);
+        }
+
+        SECTION("Een trigger wordt ook geraakt")
+        {
+            GameObject& zone = fixture.test.spawn("Zone", {0.0F, 5.0F});
+            auto& zoneCollider = zone.addComponent<BoxCollider>(Vector2{2.0F, 2.0F});
+            zoneCollider.setTrigger(true);
+            fixture.run(frameTime);
+
+            const auto hit = castDown({0.0F, 0.0F});
+
+            REQUIRE(hit.has_value());
+            CHECK(hit->gameObject == &zone);
+            CHECK(hit->collider->isTrigger());
+        }
+
+        SECTION("Vanaf het midden van een object: dat object zelf telt niet")
+        {
+            GameObject& ball = fixture.test.spawn("Ball", {0.0F, 5.0F});
+            static_cast<void>(ball.addComponent<CircleCollider>(0.5F));
+            fixture.run(frameTime);
+
+            const auto hit = castDown(ball.getTransform().getWorldPosition());
+
+            REQUIRE(hit.has_value());
+            CHECK(hit->gameObject == &fixture.floor);
+        }
+
+        SECTION("Een vallende bal wordt gevonden waar hij nu is")
+        {
+            GameObject& ball = fixture.test.spawn("Ball", {0.0F, 0.0F});
+            static_cast<void>(ball.addComponent<Rigidbody>());
+            static_cast<void>(ball.addComponent<CircleCollider>(0.5F));
+            fixture.run(0.5F); // valt ~1,2 units
+
+            const float ballY = ball.getTransform().getWorldPosition().y;
+            const auto hit =
+                fixture.physics.raycast({-5.0F, ballY}, {1.0F, 0.0F}, 10.0F, ShapeDesc::allLayers, fixture.test.scene);
+
+            REQUIRE(ballY > 1.0F);
+            REQUIRE(hit.has_value());
+            CHECK(hit->gameObject == &ball);
+            CHECK_THAT(hit->point.x, WithinAbs(-0.5, 1.0e-2)); // linkerkant van de bal
+        }
+
+        SECTION("Niets in de weg: geen treffer")
+        {
+            fixture.run(frameTime);
+
+            CHECK_FALSE(
+                fixture.physics.raycast({0.0F, 0.0F}, {0.0F, -1.0F}, 50.0F, ShapeDesc::allLayers, fixture.test.scene)
+                    .has_value());
+        }
     }
 } // namespace engine::subsystems::test

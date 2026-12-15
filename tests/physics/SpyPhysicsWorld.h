@@ -16,6 +16,7 @@ namespace engine::subsystems::test
     // Naspelen in een test:
     // - beweging:  calls.bodies[id].state.position = {5, 3};   (alsof physics de body verplaatst heeft)
     // - botsingen: calls.contactsToReport.push_back(ContactEvent{...});   (pollContacts geeft ze één keer terug)
+    // - raycast:   calls.raycastResult = RaycastHit{...};   (raycast geeft dit terug zolang het staat)
     class SpyPhysicsWorld final : public IPhysicsWorld
     {
     public:
@@ -50,6 +51,17 @@ namespace engine::subsystems::test
             std::vector<Body> bodies;  // index = BodyHandle.id
             std::vector<Shape> shapes; // index = ShapeHandle.id
             std::vector<ContactEvent> contactsToReport;
+
+            // Een raycast-aanroep, met precies de argumenten die de world kreeg.
+            struct Raycast
+            {
+                Vector2 origin{};
+                Vector2 direction{};
+                float maxDistance{0.0F};
+                std::uint32_t layerMask{0};
+            };
+            std::vector<Raycast> raycasts;           // alle raycast-aanroepen, in volgorde
+            std::optional<RaycastHit> raycastResult; // wat raycast teruggeeft; de test vult dit in
 
             // Hoeveel bodies er nog bestaan.
             [[nodiscard]] int aliveBodyCount() const
@@ -201,12 +213,14 @@ namespace engine::subsystems::test
             calls.bodies[body.id].totalImpulse.y += impulse.y;
         }
 
-        [[nodiscard]] std::optional<RaycastHit> raycast(Vector2 /*origin*/,
-                                                        Vector2 /*direction*/,
-                                                        float /*maxDistance*/,
-                                                        std::uint32_t /*layerMask*/) const override
+        [[nodiscard]] std::optional<RaycastHit> raycast(Vector2 origin,
+                                                        Vector2 direction,
+                                                        float maxDistance,
+                                                        std::uint32_t layerMask) const override
         {
-            return std::nullopt;
+            calls.raycasts.push_back(Calls::Raycast{
+                .origin = origin, .direction = direction, .maxDistance = maxDistance, .layerMask = layerMask});
+            return calls.raycastResult;
         }
 
         [[nodiscard]] std::vector<ContactEvent> pollContacts() override

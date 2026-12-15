@@ -1,6 +1,8 @@
 #include "subsystems/assets/AssetManager.h"
 
+#include "platform/IImageLoader.h"
 #include "platform/IPlatformPaths.h"
+#include "platform/ImageData.h"
 #include "subsystems/assets/AnimationClip.h"
 #include "subsystems/assets/AudioClipProxy.h"
 #include "subsystems/assets/SpriteSheet.h"
@@ -8,9 +10,11 @@
 
 #include <cmath>
 #include <fstream>
+#include <limits>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace engine::subsystems::assets
@@ -18,6 +22,7 @@ namespace engine::subsystems::assets
     namespace
     {
         using Json = nlohmann::json;
+        constexpr std::string_view memoryTexturePrefix{"<memory>/"};
 
         auto toUtf8Path(const std::filesystem::path& path) -> std::string
         {
@@ -44,10 +49,22 @@ namespace engine::subsystems::assets
     } // namespace
 
     AssetManager::AssetManager(platform::IRenderer& assetRenderer,
+                               platform::IImageLoader& assetImageLoader,
                                platform::IAudioBackend& assetAudioBackend,
                                const platform::IPlatformPaths& assetPaths)
         : renderer(assetRenderer)
-        , audioBackend(assetAudioBackend)
+        , imageLoader(assetImageLoader)
+        , audioBackend(&assetAudioBackend)
+        , paths(assetPaths)
+    {
+    }
+
+    AssetManager::AssetManager(platform::IRenderer& assetRenderer,
+                               platform::IImageLoader& assetImageLoader,
+                               const platform::IPlatformPaths& assetPaths)
+        : renderer(assetRenderer)
+        , imageLoader(assetImageLoader)
+        , audioBackend(nullptr)
         , paths(assetPaths)
     {
     }
@@ -63,12 +80,47 @@ namespace engine::subsystems::assets
             return *existing;
         }
 
-        auto proxy = std::make_unique<TextureProxy>(toUtf8Path(resolvedPath), renderer);
+        auto proxy = std::make_unique<TextureProxy>(toUtf8Path(resolvedPath), renderer, imageLoader);
         return textures.add(cacheKey, std::move(proxy));
+    }
+
+    TextureHandle AssetManager::createTexture(TextureData data)
+    {
+        if (data.width <= 0 || data.height <= 0)
+        {
+            throw std::invalid_argument("Texture dimensions must be positive");
+        }
+
+        const auto width = static_cast<std::size_t>(data.width);
+        const auto height = static_cast<std::size_t>(data.height);
+        if (width > std::numeric_limits<std::size_t>::max() / height / 4U || data.pixels.size() != width * height * 4U)
+        {
+            throw std::invalid_argument("Texture data must contain exactly width * height * 4 RGBA bytes");
+        }
+
+        while (nextMemoryTextureId < std::numeric_limits<std::uint64_t>::max())
+        {
+            const std::string cacheKey = std::string{memoryTexturePrefix} + std::to_string(nextMemoryTextureId++);
+            if (textures.find(cacheKey))
+            {
+                continue;
+            }
+
+            ImageData image{data.width, data.height, std::move(data.pixels)};
+            auto proxy = std::make_unique<TextureProxy>(std::move(image), renderer, imageLoader);
+            return textures.add(cacheKey, std::move(proxy));
+        }
+
+        throw std::length_error("AssetManager has exhausted generated texture identifiers");
     }
 
     AudioClipHandle AssetManager::loadAudioClip(const std::string& path)
     {
+        if (audioBackend == nullptr)
+        {
+            throw std::logic_error("Cannot load audio assets because no audio backend is configured");
+        }
+
         std::string cacheKey;
         const auto resolvedPath = resolvePath(path, cacheKey);
         if (const auto existing = audioClips.find(cacheKey))
@@ -76,7 +128,7 @@ namespace engine::subsystems::assets
             return *existing;
         }
 
-        auto proxy = std::make_unique<AudioClipProxy>(toUtf8Path(resolvedPath), audioBackend);
+        auto proxy = std::make_unique<AudioClipProxy>(toUtf8Path(resolvedPath), *audioBackend);
         return audioClips.add(cacheKey, std::move(proxy));
     }
 
@@ -243,6 +295,10 @@ namespace engine::subsystems::assets
         }
 
         cacheKey = normalizedPath.generic_string();
+        if (cacheKey.starts_with(memoryTexturePrefix))
+        {
+            throw std::invalid_argument("Asset path uses a reserved generated-texture prefix");
+        }
         return (paths.getAssetRoot() / normalizedPath).lexically_normal();
     }
 } // namespace engine::subsystems::assets

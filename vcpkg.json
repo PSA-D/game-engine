@@ -23,9 +23,16 @@
     ],
     "features": {
         "platform-backends": {
-            "description": "SDL3 with its default platform backends (on Linux: X11, Wayland, ALSA, PulseAudio, PipeWire, D-Bus, udev). CI turns this off with -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON because headless tests don't need it.",
+            "description": "SDL3 with its default platform backends (on Linux: X11, Wayland, ALSA, PulseAudio, PipeWire, D-Bus, udev), plus Dear ImGui for the debug overlay. ImGui lives here because its SDL3 bindings request SDL3's default features. CI turns this off with -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON because headless tests don't need it; the engine then builds without ImGui.",
             "dependencies": [
-                "sdl3"
+                "sdl3",
+                {
+                    "name": "imgui",
+                    "features": [
+                        "sdl3-binding",
+                        "sdl3-renderer-binding"
+                    ]
+                }
             ]
         }
     }

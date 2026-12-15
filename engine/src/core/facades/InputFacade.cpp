@@ -73,6 +73,8 @@ namespace engine
     }
     void InputFacade::removeKeyListener(IKeyListener* listener)
     {
+        if (boundInput == nullptr) // Extra veiligheid voor netjes afhandelen
+            return;
         input().removeKeyListener(listener);
     }
     void InputFacade::addMouseListener(IMouseListener* listener)
@@ -81,6 +83,42 @@ namespace engine
     }
     void InputFacade::removeMouseListener(IMouseListener* listener)
     {
+        if (boundInput == nullptr) // Extra veiligheid voor netjes afhandelen
+            return;
         input().removeMouseListener(listener);
+    }
+
+    bool InputFacade::bindAction(const std::string& action, KeyCode key)
+    {
+        return input().bindAction(action, key);
+    }
+    bool InputFacade::bindAction(const std::string& action, MouseButton button)
+    {
+        return input().bindAction(action, button);
+    }
+    bool InputFacade::unbindAction(const std::string& action, KeyCode key)
+    {
+        return input().unbindAction(action, key);
+    }
+    bool InputFacade::unbindAction(const std::string& action, MouseButton button)
+    {
+        return input().unbindAction(action, button);
+    }
+    bool InputFacade::clearBindings(const std::string& action)
+    {
+        return input().clearBindings(action);
+    }
+
+    bool InputFacade::getAction(const std::string& action)
+    {
+        return input().getAction(action);
+    }
+    bool InputFacade::getActionDown(const std::string& action)
+    {
+        return input().getActionDown(action);
+    }
+    bool InputFacade::getActionUp(const std::string& action)
+    {
+        return input().getActionUp(action);
     }
 } // namespace engine
