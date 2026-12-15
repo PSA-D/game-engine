@@ -4,23 +4,23 @@ find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
 
 find_package(ZLIB REQUIRED)
-if(NOT TARGET ZLIB::ZLIB)
+if (NOT TARGET ZLIB::ZLIB)
     add_library(ZLIB::ZLIB UNKNOWN IMPORTED GLOBAL)
-    if(ZLIB_LIBRARY_RELEASE)
+    if (ZLIB_LIBRARY_RELEASE)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 IMPORTED_LOCATION "${ZLIB_LIBRARY_RELEASE}"
         )
-    elseif(ZLIB_LIBRARY)
+    elseif (ZLIB_LIBRARY)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 IMPORTED_LOCATION "${ZLIB_LIBRARY}"
         )
-    endif()
-    if(ZLIB_INCLUDE_DIR)
+    endif ()
+    if (ZLIB_INCLUDE_DIR)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 INTERFACE_INCLUDE_DIRECTORIES "${ZLIB_INCLUDE_DIR}"
         )
-    endif()
-endif()
+    endif ()
+endif ()
 
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
@@ -212,7 +212,7 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
-        
+
         # Subsystems: animation
         src/subsystems/animation/ITween.h
         src/subsystems/animation/Tween.h
@@ -230,7 +230,7 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceError.h
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
-        
+
         # Subsystems: Render
         src/subsystems/render/RenderSubsystem.cpp
         src/subsystems/render/Culler.cpp
@@ -284,6 +284,10 @@ add_library(engine STATIC
         src/utils/Rect.cpp
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
+        include/facades/TweenFacade.h
+        src/core/facades/TweenFacade.cpp
+        src/core/facades/TweenFacadeBinding.h
+        src/subsystems/animation/TweenChannel.h
 )
 
 target_include_directories(engine
@@ -303,16 +307,16 @@ target_link_libraries(engine
         nlohmann_json::nlohmann_json
 )
 
-if(imgui_FOUND)
+if (imgui_FOUND)
     message(STATUS "Engine: debug-UI met ImGui")
     target_sources(engine PRIVATE
             src/backends/imgui/ImGuiDebugUi.cpp
             src/backends/imgui/ImGuiDebugUi.h
     )
     target_link_libraries(engine PRIVATE imgui::imgui)
-else()
+else ()
     message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
     target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
-endif()
+endif ()
 
 target_compile_features(engine PUBLIC cxx_std_20)

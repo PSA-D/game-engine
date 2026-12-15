@@ -33,9 +33,14 @@ namespace engine::subsystems
         // Als een GameObject destroyed wordt, MOET dit aangeroepen worden! Anders komen er exceptions.
         void removeTweensOf(const GameObject& target);
 
+        // AnimationSubsystem.h
+        [[nodiscard]] bool tweenIsActive(TweenHandle handle) const;
+
     private:
         void updateAnimators(const Scene& scene, float deltaTime) const;
         void updateTweens(float deltaTime);
+
+        void removeTweensOf(const GameObject& target, TweenChannel channel);
         void applyFrame(GameObject& gameObject, const assets::AnimationClip& clip, float elapsed) const;
 
         [[nodiscard]]
