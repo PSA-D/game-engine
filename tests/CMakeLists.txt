@@ -203,6 +203,7 @@ add_executable(IntegrationTests
         integration/audio/AudioFacadeTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        integration/animation/TweenIntegrationTest.cpp
 )
 
 target_link_libraries(IntegrationTests PRIVATE
