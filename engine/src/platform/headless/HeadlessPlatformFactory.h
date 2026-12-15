@@ -12,6 +12,7 @@ namespace engine::platform
         [[nodiscard]] std::unique_ptr<IInputSource> createInputSource(IWindow& window) override;
         [[nodiscard]] std::unique_ptr<IPlatformPaths> createPlatformPaths() override;
         [[nodiscard]] std::unique_ptr<IRenderer> createRenderer(IWindow& window) override;
+        [[nodiscard]] std::unique_ptr<IAudioBackend> createAudioBackend() override;
         [[nodiscard]] std::unique_ptr<IImageLoader> createImageLoader() override;
     };
 } // namespace engine::platform

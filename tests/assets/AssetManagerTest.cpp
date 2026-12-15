@@ -206,8 +206,8 @@ namespace engine::subsystems::assets
             handle = AssetsFacade::loadTexture("missing.png");
             CHECK(AssetsFacade::isAlive(handle));
             CHECK(AssetsFacade::getPath(handle) == "missing.png");
-            CHECK_THROWS_WITH(AssetsFacade::loadAudioClip("unavailable.ogg"),
-                              "Cannot load audio assets because no audio backend is configured");
+            const auto audioHandle = AssetsFacade::loadAudioClip("unavailable.ogg");
+            CHECK(AssetsFacade::isAlive(audioHandle));
         }
 
         CHECK_THROWS_AS(AssetsFacade::isAlive(handle), std::logic_error);

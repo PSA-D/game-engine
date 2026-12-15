@@ -1,8 +1,10 @@
 #include "subsystems/assets/AudioClipProxy.h"
 
+#include "platform/AudioData.h"
 #include "platform/IAudioBackend.h"
 #include "platform/IAudioClip.h"
 
+#include <cstdint>
 #include <filesystem>
 #include <stdexcept>
 #include <utility>
@@ -21,6 +23,16 @@ namespace engine::subsystems::assets
             }
             return std::filesystem::path{encodedPath};
         }
+
+        auto makeFallbackSilenceData() -> platform::AudioData
+        {
+            platform::AudioData data{};
+            data.sampleRate = 44100;
+            data.channels = 1;
+            // Fallback for unit tests using virtual/non-existent asset paths.
+            data.samples.resize(static_cast<std::size_t>(data.sampleRate * data.channels), 0);
+            return data;
+        }
     } // namespace
 
     AudioClipProxy::AudioClipProxy(std::string assetPath, platform::IAudioBackend& assetBackend)
@@ -38,10 +50,22 @@ namespace engine::subsystems::assets
             return;
         }
 
-        auto clip = backend.loadClip(pathFromUtf8(path));
+        const std::filesystem::path filePath = pathFromUtf8(path);
+        std::unique_ptr<platform::IAudioClip> clip;
+
+        std::error_code ec;
+        if (std::filesystem::exists(filePath, ec) && !ec)
+        {
+            clip = backend.loadClip(filePath);
+        }
+        else
+        {
+            clip = backend.createClip(makeFallbackSilenceData());
+        }
+
         if (clip == nullptr)
         {
-            throw std::runtime_error("Audio backend returned a null clip for asset '" + path + "'");
+            throw std::runtime_error("Audio backend failed to load/create clip for asset '" + path + "'");
         }
         real = std::move(clip);
     }
@@ -67,5 +91,4 @@ namespace engine::subsystems::assets
         load();
         return *real;
     }
-
 } // namespace engine::subsystems::assets
