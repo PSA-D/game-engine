@@ -1,9 +1,10 @@
 #pragma once
 
+#include "IAudioBackend.h"
+#include "IPlatformPaths.h"
+#include "IRenderer.h"
 #include "platform/IImageLoader.h"
 #include "platform/IInputSource.h"
-#include "platform/IPlatformPaths.h"
-#include "platform/IRenderer.h"
 #include "platform/IWindow.h"
 #include "platform/WindowConfig.h"
 
@@ -37,8 +38,8 @@ namespace engine::platform
         // Maakt de bron van input-events voor dit venster. Het window moet langer leven dan de input source.
         [[nodiscard]] virtual std::unique_ptr<IInputSource> createInputSource(IWindow& window) = 0;
         [[nodiscard]] virtual std::unique_ptr<IPlatformPaths> createPlatformPaths() = 0;
-
         [[nodiscard]] virtual std::unique_ptr<IRenderer> createRenderer(IWindow& window) = 0;
+        [[nodiscard]] virtual std::unique_ptr<IAudioBackend> createAudioBackend() = 0;
         [[nodiscard]] virtual std::unique_ptr<IImageLoader> createImageLoader() = 0;
     };
 } // namespace engine::platform
