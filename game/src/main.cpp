@@ -1,5 +1,6 @@
 #include "AudioDemoController.h"
 #include "DemoAudioConfig.h"
+#include "TweenDemoController.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/AssetsFacade.h"
@@ -447,7 +448,10 @@ auto main() -> int
         animator.play("WalkDown");
 
         // Tween (Animation) demo
-
+        engine::GameObject& tweenSprite =
+            addSprite(scene, "Tween Sprite", texture, {0.0F, -1.6F}, {128.0F, 128.0F}, {130, 255, 160, 255});
+        tweenSprite.addComponent<TweenDemoController>();
+        std::cout << "Tween demo: press 1 (left), 2 (right), 3 (scale pop), 4 (cancel all).\n";
 
         game.run();
 
