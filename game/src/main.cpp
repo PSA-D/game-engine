@@ -322,8 +322,7 @@ auto main() -> int
 
         // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
-        auto& playerController = player.addComponent<PlayerController>();
-        auto& counter = player.addComponent<Counter>();
+        player.addComponent<PlayerController>();
         auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
                                                                                level1,
                                                                                level2,
@@ -342,8 +341,10 @@ auto main() -> int
                                                                                l2SfxSlash,
                                                                                l2SfxCoin);
 
+        auto counter = std::make_unique<Counter>();
+
         engine::InputFacade::addKeyListener(&audioController);
-        engine::InputFacade::addMouseListener(&counter);
+        engine::InputFacade::addMouseListener(counter.get());
 
         // - Action binding
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
@@ -353,7 +354,7 @@ auto main() -> int
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
-        engine::InputFacade::removeMouseListener(&counter);
+        engine::InputFacade::removeMouseListener(counter.get());
 
         if (!game.getSceneManager().unloadScene(scene))
         {
