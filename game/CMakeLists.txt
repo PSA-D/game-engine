@@ -5,6 +5,7 @@ add_executable(Game
         src/DemoAudioConfig.h
         src/AudioDemoController.cpp
         src/AudioDemoController.h
+        src/TweenDemoController.h
 )
 
 add_custom_command(TARGET Game POST_BUILD
