@@ -5,6 +5,7 @@ add_executable(Game
 )
 
 target_link_libraries(Game PRIVATE engine)
+target_include_directories(Game PRIVATE ${PROJECT_SOURCE_DIR}/engine/src)
 
 target_link_libraries(Game PRIVATE
         project_sanitizers

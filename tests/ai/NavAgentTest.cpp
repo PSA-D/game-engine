@@ -132,6 +132,30 @@ namespace engine::subsystems
         CHECK(agent.getVelocity() == Vector2{});
     }
 
+    TEST_CASE("Chase keeps its route for target motion within one node and avoids backing up on replan",
+              "[ai][navagent]")
+    {
+        NavGraph graph = makeLineGraph(4);
+        AStarPathFinder pathFinder;
+        NavAgent agent{makeAgent({0.0F, 0.0F}, AgentBehavior::Chase, {3.0F, 0.0F})};
+        agent.setInUse(true);
+
+        agent.update(0.5F, graph, pathFinder);
+        CHECK_THAT(agent.getPosition().x, WithinAbs(0.5, 1.0e-5));
+
+        agent.setTargetPosition({2.2F, 0.0F});
+        agent.update(0.0F, graph, pathFinder);
+        CHECK(agent.getPlannedDestination() == Vector2{2.2F, 0.0F});
+        CHECK_THAT(agent.getPosition().x, WithinAbs(0.5, 1.0e-5));
+
+        agent.update(0.25F, graph, pathFinder);
+        CHECK_THAT(agent.getPosition().x, WithinAbs(0.75, 1.0e-5));
+
+        agent.setTargetPosition({2.4F, 0.0F});
+        agent.update(0.0F, graph, pathFinder);
+        CHECK(agent.getPlannedDestination() == Vector2{2.2F, 0.0F});
+    }
+
     TEST_CASE("Chase replans when an obstacle changes the graph", "[ai][navagent]")
     {
         NavGraph graph;

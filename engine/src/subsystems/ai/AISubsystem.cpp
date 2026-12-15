@@ -206,7 +206,8 @@ namespace engine::subsystems
                 GameObject* target = scene.findGameObject(*targetId);
                 if (target != nullptr && !target->isPendingDestroy())
                 {
-                    agent->setBehavior(AgentBehavior::Chase);
+                    if (agent->getBehavior() != AgentBehavior::Flee)
+                        agent->setBehavior(AgentBehavior::Chase);
                     agent->setTargetPosition(target->getTransform().getWorldPosition());
                 }
                 else

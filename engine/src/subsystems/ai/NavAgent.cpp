@@ -110,7 +110,9 @@ namespace engine::subsystems
                 }
 
                 const Vector2 target = agent.getTargetPosition();
-                if (hasPlannedTarget && target == previousTarget && graph.getVersion() == previousGraphVersion)
+                const auto targetNode = graph.getNearestNode(target);
+                if (hasPlannedTarget && targetNode == previousTargetNode &&
+                    graph.getVersion() == previousGraphVersion)
                 {
                     if (lastAttemptHadRoute && agent.hasPlannedDestination())
                         return;
@@ -120,7 +122,7 @@ namespace engine::subsystems
                 }
 
                 hasPlannedTarget = true;
-                previousTarget = target;
+                previousTargetNode = targetNode;
                 previousGraphVersion = graph.getVersion();
                 previousPosition = agent.getPosition();
 
@@ -176,8 +178,8 @@ namespace engine::subsystems
             }
 
         private:
-            Vector2 previousTarget{};
             Vector2 previousPosition{};
+            std::optional<std::uint32_t> previousTargetNode;
             std::uint32_t previousGraphVersion{0};
             bool hasPlannedTarget{false};
             bool lastAttemptHadRoute{false};
@@ -300,6 +302,8 @@ namespace engine::subsystems
         if (!isFinite(destination))
             throw std::invalid_argument("NavAgent::replan: destination moet eindig zijn");
 
+        const bool continuingOnSameGraph =
+            hasPath() && plannedDestinationIsSet && graphVersion == graph.getVersion();
         const auto result = pathFinder.findPath(graph, position, destination);
         plannedDestination = destination;
         plannedDestinationIsSet = true;
@@ -325,7 +329,8 @@ namespace engine::subsystems
 
         path = result->path;
         const auto firstPosition = graph.getNodePosition(path.front());
-        if (firstPosition.has_value() && distanceBetween(position, *firstPosition) <= arriveDistance)
+        if (firstPosition.has_value() &&
+            (distanceBetween(position, *firstPosition) <= arriveDistance || continuingOnSameGraph))
             ++pathIndex;
         reachedTarget = pathIndex >= path.size();
         return true;
@@ -527,7 +532,9 @@ namespace engine::subsystems
 
     bool NavAgent::needsReplan(Vector2 destination, const NavGraph& graph) const noexcept
     {
-        return !plannedDestinationIsSet || plannedDestination != destination || graphVersion != graph.getVersion();
+        if (!plannedDestinationIsSet || graphVersion != graph.getVersion())
+            return true;
+        return graph.getNearestNode(destination) != graph.getNearestNode(plannedDestination);
     }
 
     bool NavAgent::hasPlannedDestination() const noexcept

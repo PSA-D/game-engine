@@ -44,6 +44,7 @@ namespace engine
 
         void run();
         [[nodiscard]] SceneManager& getSceneManager() noexcept;
+        [[nodiscard]] subsystems::AISubsystem& getAISubsystem() noexcept;
 
     private:
         // ┌──────────────────────────────────────────────────────────────────────┐

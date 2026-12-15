@@ -188,6 +188,7 @@ namespace engine::subsystems
         activateScene(scene);
         engine::GameObject& parent = scene.createGameObject("parent");
         engine::GameObject& follower = scene.createGameObject("follower");
+        engine::GameObject& fleer = scene.createGameObject("fleer");
         engine::GameObject& target = scene.createGameObject("target");
         parent.getTransform().setLocalPosition({10.0F, 0.0F});
         REQUIRE(follower.setParent(&parent, false));
@@ -200,6 +201,13 @@ namespace engine::subsystems
         follower.addComponent<AiAgent>(agent);
         follower.addComponent<FollowTarget>(target);
 
+        AgentDesc fleeDescription;
+        fleeDescription.position = {12.0F, 0.0F};
+        fleeDescription.behavior = AgentBehavior::Flee;
+        const AgentHandle fleeAgent = ai.createAgent(fleeDescription);
+        fleer.addComponent<AiAgent>(fleeAgent);
+        fleer.addComponent<FollowTarget>(target);
+
         ai.update(2.0F, scene);
 
         const auto state = ai.getAgentState(agent);
@@ -209,6 +217,8 @@ namespace engine::subsystems
         CHECK_THAT(state->position.x, WithinAbs(12.0, 1.0e-5));
         CHECK_THAT(follower.getTransform().getLocalPosition().x, WithinAbs(2.0, 1.0e-5));
         CHECK_THAT(follower.getTransform().getWorldPosition().x, WithinAbs(12.0, 1.0e-5));
+        CHECK(ai.getAgentBehavior(fleeAgent) == AgentBehavior::Flee);
+        CHECK_THAT(ai.getAgentState(fleeAgent)->position.x, WithinAbs(10.0, 1.0e-5));
 
         target.getTransform().setLocalPosition({11.0F, 0.0F});
         ai.update(1.0F, scene);
