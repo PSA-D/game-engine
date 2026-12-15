@@ -153,6 +153,11 @@ namespace
             return target;
         }
 
+        engine::subsystems::TweenChannel getChannel() const noexcept override
+        {
+            return engine::subsystems::TweenChannel::None;
+        }
+
     private:
         const GameObject* target;
         int finishAfterUpdates;
