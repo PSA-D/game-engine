@@ -126,7 +126,7 @@ add_test(NAME DebugTests COMMAND DebugTests)
 # Alleen als de engine met ImGui is gebouwd (lokaal; in CI staat ImGui uit).
 # Draait met SDL's "offscreen"-videodriver en de software-renderer, dus zonder echt venster.
 find_package(imgui CONFIG QUIET)
-if(imgui_FOUND)
+if (imgui_FOUND)
     add_executable(ImGuiBackendTests
             backends/imgui/ImGuiDebugUiTest.cpp
             support/FakeInputSource.h
@@ -143,7 +143,7 @@ if(imgui_FOUND)
     target_include_directories(ImGuiBackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_test(NAME ImGuiBackendTests COMMAND ImGuiBackendTests)
-endif()
+endif ()
 
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
@@ -157,6 +157,11 @@ add_executable(SubsystemTests
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
         input/ActionMapperTests.cpp
+        subsystems/animation/TweenHandleTest.cpp
+        subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
+        subsystems/animation/TweenFacadeTest.cpp
+
 )
 
 target_link_libraries(SubsystemTests PRIVATE
