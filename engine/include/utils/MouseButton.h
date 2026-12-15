@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
 
 namespace engine
 {
@@ -16,4 +17,6 @@ namespace engine
 
         Count,
     };
+
+    std::string_view toString(MouseButton button);
 } // namespace engine

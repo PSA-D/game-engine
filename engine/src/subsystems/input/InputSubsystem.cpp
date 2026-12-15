@@ -257,4 +257,66 @@ namespace engine::subsystems
             windowEvents_.push_back(*windowEvent);
         }
     }
+
+    bool InputSubsystem::bindAction(const std::string& action, KeyCode key)
+    {
+        return actionMapper_.bind(action, key);
+    }
+    bool InputSubsystem::bindAction(const std::string& action, MouseButton button)
+    {
+        return actionMapper_.bind(action, button);
+    }
+
+    bool InputSubsystem::unbindAction(const std::string& action, KeyCode key)
+    {
+        return actionMapper_.unbind(action, key);
+    }
+    bool InputSubsystem::unbindAction(const std::string& action, MouseButton button)
+    {
+        return actionMapper_.unbind(action, button);
+    }
+
+    bool InputSubsystem::clearBindings(const std::string& action)
+    {
+        return actionMapper_.clearBindings(action);
+    }
+
+    bool InputSubsystem::checkAction(const std::string& action, InputTrigger trigger) const
+    {
+        for (const auto& binding : actionMapper_.getBindings(action))
+        {
+            if (const auto* key = std::get_if<KeyCode>(&binding))
+            {
+                if (trigger == InputTrigger::Held && getKey(*key))
+                    return true;
+                if (trigger == InputTrigger::Pressed && getKeyDown(*key))
+                    return true;
+                if (trigger == InputTrigger::Released && getKeyUp(*key))
+                    return true;
+            }
+            else if (const auto* button = std::get_if<MouseButton>(&binding))
+            {
+                if (trigger == InputTrigger::Held && getMouseButton(*button))
+                    return true;
+                if (trigger == InputTrigger::Pressed && getMouseButtonDown(*button))
+                    return true;
+                if (trigger == InputTrigger::Released && getMouseButtonUp(*button))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    bool InputSubsystem::getAction(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Held);
+    }
+    bool InputSubsystem::getActionDown(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Pressed);
+    }
+    bool InputSubsystem::getActionUp(const std::string& action) const
+    {
+        return checkAction(action, InputTrigger::Released);
+    }
 } // namespace engine::subsystems

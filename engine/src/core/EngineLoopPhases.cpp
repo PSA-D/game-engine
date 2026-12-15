@@ -13,8 +13,6 @@
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
 
-#include <iostream>
-
 namespace engine
 {
     EngineLoopPhases::EngineLoopPhases(SceneManager& sceneManager,
@@ -69,8 +67,6 @@ namespace engine
 
         sceneManager.processPendingDestruction();
         sceneManager.applyRequestedLevelRestart();
-
-        logFrameStats();
     }
 
     void EngineLoopPhases::render()
@@ -87,19 +83,5 @@ namespace engine
     void EngineLoopPhases::present()
     {
         renderSubsystem.endFrame();
-    }
-
-    void EngineLoopPhases::logFrameStats()
-    {
-        statsElapsed += Time::getUnscaledDeltaTime();
-        ++statsFrames;
-
-        if (statsElapsed >= 1.0F)
-        {
-            std::cout << "[GameLoop] " << statsFrames << " fps, dt=" << (statsElapsed / static_cast<float>(statsFrames))
-                      << " s\n";
-            statsElapsed = 0.0F;
-            statsFrames = 0;
-        }
     }
 } // namespace engine

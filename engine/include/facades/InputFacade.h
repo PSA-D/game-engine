@@ -6,6 +6,8 @@
 #include "utils/MouseButton.h"
 #include "utils/Vector2.h"
 
+#include <string>
+
 namespace engine
 {
     // De facade voor de input.
@@ -35,5 +37,16 @@ namespace engine
         static void removeKeyListener(IKeyListener* listener);
         static void addMouseListener(IMouseListener* listener);
         static void removeMouseListener(IMouseListener* listener);
+
+        // Action mapping
+        static bool bindAction(const std::string& action, KeyCode key);
+        static bool bindAction(const std::string& action, MouseButton button);
+        static bool unbindAction(const std::string& action, KeyCode key);
+        static bool unbindAction(const std::string& action, MouseButton button);
+        static bool clearBindings(const std::string& action);
+
+        static bool getAction(const std::string& action);
+        static bool getActionDown(const std::string& action);
+        static bool getActionUp(const std::string& action);
     };
 } // namespace engine

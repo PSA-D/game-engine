@@ -7,6 +7,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,29 @@ namespace engine
 {
     namespace
     {
+        class CloneableComponent final : public Component
+        {
+        public:
+            CloneableComponent(GameObject& owner, int value)
+                : Component(owner)
+                , value(value)
+            {
+            }
+
+            [[nodiscard]] std::unique_ptr<Component> clone(GameObject& newOwner) const override
+            {
+                return std::make_unique<CloneableComponent>(newOwner, value);
+            }
+
+            int value;
+        };
+
+        class NonCloneableComponent final : public Component
+        {
+        public:
+            using Component::Component;
+        };
+
         auto namesOf(const Region& region) -> std::vector<std::string>
         {
             std::vector<std::string> names;
@@ -252,5 +276,62 @@ namespace engine
 
         CHECK(detached == nullptr);
         CHECK(region.getGameObjects().size() == 1);
+    }
+
+    TEST_CASE("GameObject clone kopieert waarden, componenten en de child hierarchy", "[unit][runtime]")
+    {
+        Region region("Main");
+        GameObject& source = region.createGameObject("Player");
+        source.setTag("player");
+        source.getTransform().setLocalPosition({12.0F, 34.0F});
+        source.getTransform().setLocalRotation(0.75F);
+        source.getTransform().setLocalScale({2.0F, 3.0F});
+        auto& sourceComponent = source.addComponent<CloneableComponent>(42);
+        sourceComponent.setEnabled(false);
+
+        GameObject& child = region.createGameObject("Weapon");
+        child.getTransform().setLocalPosition({5.0F, 0.0F});
+        REQUIRE(child.setParent(&source, false));
+        GameObject& grandchild = region.createGameObject("Gem");
+        REQUIRE(grandchild.setParent(&child, false));
+
+        GameObject& clone = source.clone("Player copy");
+
+        CHECK(clone.getId() != source.getId());
+        CHECK(clone.getName() == "Player copy");
+        CHECK(clone.getTag() == source.getTag());
+        CHECK(&clone.getRegion() == &region);
+        CHECK(clone.getParent() == nullptr);
+        CHECK(clone.getTransform().getLocalPosition() == source.getTransform().getLocalPosition());
+        CHECK(clone.getTransform().getLocalRotation() == source.getTransform().getLocalRotation());
+        CHECK(clone.getTransform().getLocalScale() == source.getTransform().getLocalScale());
+
+        const auto* clonedComponent = clone.getComponent<CloneableComponent>();
+        REQUIRE(clonedComponent != nullptr);
+        CHECK(clonedComponent->value == 42);
+        CHECK_FALSE(clonedComponent->isEnabled());
+
+        REQUIRE(clone.getChildren().size() == 1);
+        GameObject* clonedChild = clone.getChildren().front();
+        CHECK(clonedChild != &child);
+        CHECK(clonedChild->getName() == child.getName());
+        CHECK(clonedChild->getTransform().getLocalPosition() == child.getTransform().getLocalPosition());
+        REQUIRE(clonedChild->getChildren().size() == 1);
+        CHECK(clonedChild->getChildren().front()->getName() == "Gem");
+        CHECK(clonedChild->getChildren().front()->getParent() == clonedChild);
+        CHECK(region.getGameObjects().size() == 6);
+    }
+
+    TEST_CASE("Cloning a non-cloneable component fails without adding partial objects", "[unit][runtime]")
+    {
+        Region region("Main");
+        GameObject& source = region.createGameObject("Source");
+        source.addComponent<CloneableComponent>(7);
+        source.addComponent<NonCloneableComponent>();
+        region.createGameObject("Existing");
+
+        CHECK_THROWS_AS(source.clone(), std::logic_error);
+        CHECK(region.getGameObjects().size() == 2);
+        CHECK(region.findGameObjectByName("Source") == &source);
     }
 } // namespace engine

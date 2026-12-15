@@ -130,6 +130,11 @@ namespace engine
         return children;
     }
 
+    GameObject& GameObject::clone(std::string_view cloneName) const
+    {
+        return region->cloneGameObject(*this, cloneName);
+    }
+
     bool GameObject::setParent(GameObject* newParent, bool preserveWorldTransform)
     {
         if (newParent == parent)

@@ -51,8 +51,6 @@ namespace engine
         void present() override;
 
     private:
-        void logFrameStats(); // TIJDELIJK, tot het DebugSubsystem (FpsCounter) er is
-
         // eigenaar is EngineImpl.
         SceneManager& sceneManager;
         subsystems::InputSubsystem& inputSubsystem;
@@ -64,8 +62,5 @@ namespace engine
         subsystems::UISubsystem& ui;
         subsystems::DebugSubsystem& debug;
         subsystems::LevelEditor& editor;
-
-        float statsElapsed{0.0F};
-        int statsFrames{0};
     };
 } // namespace engine

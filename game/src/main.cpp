@@ -17,7 +17,6 @@
 #include "runtime/SceneManager.h"
 #include "runtime/SpriteRenderer.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -36,6 +35,12 @@ namespace
         explicit PlayerController(engine::GameObject& gameObject)
             : BehaviourScript(gameObject)
         {
+            engine::InputFacade::addKeyListener(this);
+        }
+
+        ~PlayerController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
         }
 
         void onUpdate() override
@@ -48,19 +53,52 @@ namespace
                 std::cout << "Moving up\n";
             if (engine::InputFacade::getKey(engine::KeyCode::Down))
                 std::cout << "Moving down\n";
+
+            if (engine::InputFacade::getAction("Jump"))
+                std::cout << "Jumping\n";
         }
 
         void onKeyDown(engine::KeyCode key) override
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump started\n";
+
+            if (key == engine::KeyCode::R)
+            {
+                std::cout << "Remapping Jump to J, ENTER and Middle Mouse Button" << "\n";
+                engine::InputFacade::clearBindings("Jump");
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::J);
+                engine::InputFacade::bindAction("Jump", engine::KeyCode::Enter);
+                engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
+            }
+
+            std::cout << toString(key) << "\n";
         }
 
         void onKeyUp(engine::KeyCode key) override
         {
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended\n";
+
+            std::cout << toString(key) << "\n";
         }
+    };
+
+    class Counter : public engine::IMouseListener
+    {
+    public:
+        void onMouseButtonUp(engine::MouseButton button) override
+        {
+            std::cout << toString(button) << '\n';
+            counter++;
+            std::cout << counter << "\n";
+        }
+        void onMouseButtonDown(engine::MouseButton /*button*/) override {}
+        void onMouseMove(const engine::Vector2& /*position*/) override {}
+        void onMouseWheel(float /*scrollDelta*/) override {}
+
+    private:
+        int counter{0};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -86,7 +124,7 @@ namespace
         engine::TextureData image;
         image.width = textureSize;
         image.height = textureSize;
-        const std::size_t imageWidth = static_cast<std::size_t>(textureSize);
+        const std::size_t imageWidth = textureSize;
         image.pixels.resize(imageWidth * imageWidth * 4U);
 
         constexpr int radius = 29;
@@ -165,8 +203,10 @@ auto main() -> int
         engine::EngineConfig config;
         config.appName = "Dungeon Crawler";
         config.windowSize = demo::WINDOW_SIZE;
+        config.debugBackend = engine::DebugBackend::ImGui; // FPS-counter rechtsboven, aan/uit met F3
 
         engine::Engine game{config};
+        std::cout << "Press F3 to show or hide the FPS counter.\n";
 
         // Demo persistence: award 100 gold every launch.
         auto save = engine::PersistenceFacade::loadGame(demo::SAVE_SLOT).value_or(engine::DataNode::makeObject());
@@ -283,6 +323,7 @@ auto main() -> int
         // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
         auto& playerController = player.addComponent<PlayerController>();
+        auto& counter = player.addComponent<Counter>();
         auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
                                                                                level1,
                                                                                level2,
@@ -301,17 +342,22 @@ auto main() -> int
                                                                                l2SfxSlash,
                                                                                l2SfxCoin);
 
-        engine::InputFacade::addKeyListener(&playerController);
         engine::InputFacade::addKeyListener(&audioController);
+        engine::InputFacade::addMouseListener(&counter);
+
+        // - Action binding
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
+        engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
+        engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
-        engine::InputFacade::removeKeyListener(&playerController);
+        engine::InputFacade::removeMouseListener(&counter);
 
-        if (!sceneManager.unloadScene(scene))
+        if (!game.getSceneManager().unloadScene(scene))
         {
-            throw std::logic_error("Could not unload demo scene");
+            throw std::logic_error("Could not unload rendering demo scene");
         }
     }
     catch (const std::exception& e)
