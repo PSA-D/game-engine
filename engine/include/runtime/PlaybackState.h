@@ -4,7 +4,7 @@
 
 namespace engine
 {
-    enum class PlaybackState : uint8_t
+    enum class PlaybackState : std::uint8_t
     {
         Stopped,
         Playing,

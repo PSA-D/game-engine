@@ -2,9 +2,9 @@
 
 #include "CompositionRoot.h"
 #include "core/facades/AssetsFacadeBinding.h"
+#include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
-#include "facades/PersistenceFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -16,11 +16,13 @@ namespace engine
         , window(factory->createWindow(core::makeWindowConfig(config)))
         , renderer(factory->createRenderer(*window))
         , inputSource(factory->createInputSource(*window))
+        , audioBackend(factory->createAudioBackend())
         , paths(factory->createPlatformPaths())
         , imageLoader(factory->createImageLoader())
-        , assets(*renderer, *imageLoader, *paths)
+        , assets(*renderer, *imageLoader, *audioBackend, *paths)
         , input(*inputSource)
         , render(*renderer, assets)
+        , audio(*audioBackend, assets)
         , animation(assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
@@ -33,14 +35,17 @@ namespace engine
         bindInputFacade(input);
         bindPersistenceFacade(persistence);
         bindAssetsFacade(assets);
+        bindAudio(audio);
 
         const Size size = window->getSize();
+
         std::cout << "[Engine] Venster aangemaakt: '" << window->getTitle() << "' " << size.width << "x" << size.height
                   << '\n';
     }
 
     EngineImpl::~EngineImpl()
     {
+        unbindAudio();
         unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();
