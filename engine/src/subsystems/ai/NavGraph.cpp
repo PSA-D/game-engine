@@ -1,4 +1,4 @@
-#include "NavGraph.h"
+#include "subsystems/ai/NavGraph.h"
 
 #include <algorithm>
 #include <cmath>
@@ -227,8 +227,8 @@ namespace engine::subsystems
             return true;
 
         entry.position = position;
-        static_cast<void>(recomputeBlockedInternal());
-        touch();
+        if (recomputeBlockedInternal())
+            touch();
         return true;
     }
 

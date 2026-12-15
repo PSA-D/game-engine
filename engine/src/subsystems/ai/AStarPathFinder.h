@@ -1,6 +1,6 @@
 #pragma once
 
-#include "IPathFinder.h"
+#include "subsystems/ai/IPathFinder.h"
 
 namespace engine::subsystems
 {

@@ -1,8 +1,8 @@
-#include "NavAgent.h"
+#include "subsystems/ai/NavAgent.h"
 
 #include "AStarPathFinder.h"
-#include "IPathFinder.h"
-#include "NavGraph.h"
+#include "subsystems/ai/IPathFinder.h"
+#include "subsystems/ai/NavGraph.h"
 
 #include <algorithm>
 #include <cmath>
@@ -302,8 +302,6 @@ namespace engine::subsystems
         if (!isFinite(destination))
             throw std::invalid_argument("NavAgent::replan: destination moet eindig zijn");
 
-        const bool continuingOnSameGraph =
-            hasPath() && plannedDestinationIsSet && graphVersion == graph.getVersion();
         const auto result = pathFinder.findPath(graph, position, destination);
         plannedDestination = destination;
         plannedDestinationIsSet = true;
@@ -330,8 +328,10 @@ namespace engine::subsystems
         path = result->path;
         const auto firstPosition = graph.getNodePosition(path.front());
         if (firstPosition.has_value() &&
-            (distanceBetween(position, *firstPosition) <= arriveDistance || continuingOnSameGraph))
+            (distanceBetween(position, *firstPosition) <= arriveDistance || path.size() > 1))
+        {
             ++pathIndex;
+        }
         reachedTarget = pathIndex >= path.size();
         return true;
     }

@@ -46,6 +46,20 @@ add_library(engine STATIC
         include/utils/Size.h
         include/utils/Vector2.h
 
+        # AI: publieke headers
+        include/subsystems/ai/AgentBehavior.h
+        include/subsystems/ai/AgentBehaviour.h
+        include/subsystems/ai/AgentDesc.h
+        include/subsystems/ai/AgentHandle.h
+        include/subsystems/ai/AiAgent.h
+        include/subsystems/ai/AISubsystem.h
+        include/subsystems/ai/FollowTarget.h
+        include/subsystems/ai/IPathFinder.h
+        include/subsystems/ai/NavAgent.h
+        include/subsystems/ai/NavGraph.h
+        include/subsystems/ai/PathResult.h
+        include/subsystems/ai/StateMachine.h
+
         # Core
         src/core/CompositionRoot.cpp
         src/core/CompositionRoot.h
@@ -161,7 +175,7 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceError.h
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
-        
+
         # Subsystems: Render
         src/subsystems/render/RenderSubsystem.cpp
         src/subsystems/render/Culler.cpp
@@ -172,25 +186,16 @@ add_library(engine STATIC
         src/subsystems/render/RenderQueue.h
 
         # Overige subsystems
-        src/subsystems/ai/AgentBehavior.h
-        src/subsystems/ai/AgentBehaviour.h
-        src/subsystems/ai/AgentDesc.h
-        src/subsystems/ai/AgentHandle.h
+
+        # AI: implementatie
         src/subsystems/ai/AiAgent.cpp
-        src/subsystems/ai/AiAgent.h
         src/subsystems/ai/AStarPathFinder.cpp
         src/subsystems/ai/AStarPathFinder.h
         src/subsystems/ai/AISubsystem.cpp
-        src/subsystems/ai/AISubsystem.h
         src/subsystems/ai/FollowTarget.cpp
-        src/subsystems/ai/FollowTarget.h
-        src/subsystems/ai/IPathFinder.h
         src/subsystems/ai/NavAgent.cpp
-        src/subsystems/ai/NavAgent.h
         src/subsystems/ai/NavGraph.cpp
-        src/subsystems/ai/NavGraph.h
-        src/subsystems/ai/PathResult.h
-        src/subsystems/ai/StateMachine.h
+
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugPanel.h

@@ -1,8 +1,8 @@
-#include "AISubsystem.h"
+#include "subsystems/ai/AISubsystem.h"
 
 #include "AStarPathFinder.h"
-#include "AiAgent.h"
-#include "FollowTarget.h"
+#include "subsystems/ai/AiAgent.h"
+#include "subsystems/ai/FollowTarget.h"
 #include "runtime/GameObject.h"
 #include "runtime/Scene.h"
 
@@ -206,8 +206,9 @@ namespace engine::subsystems
                 GameObject* target = scene.findGameObject(*targetId);
                 if (target != nullptr && !target->isPendingDestroy())
                 {
-                    if (agent->getBehavior() != AgentBehavior::Flee)
+                    if (agent->getBehavior() == AgentBehavior::Idle)
                         agent->setBehavior(AgentBehavior::Chase);
+
                     agent->setTargetPosition(target->getTransform().getWorldPosition());
                 }
                 else
