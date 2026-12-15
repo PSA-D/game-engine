@@ -476,6 +476,31 @@ auto main() -> int
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
+        // Animator demo
+        engine::SpriteDrawParams params;
+        params.destRect.size = {137.0F, 137.0F};
+
+        engine::GameObject& animatedPlayer = scene.createGameObject("Player");
+        animatedPlayer.getTransform().setLocalPosition({2.0F, 2.0F});
+        animatedPlayer.addComponent<AnimationController>();
+        animatedPlayer.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
+
+        auto& animator = animatedPlayer.addComponent<engine::Animator>();
+        for (const auto& [name, file] : {
+                 std::pair{"WalkDown", "player_walk_down.json"},
+                 std::pair{"WalkLeft", "player_walk_left.json"},
+                 std::pair{"WalkRight", "player_walk_right.json"},
+                 std::pair{"WalkUp", "player_walk_up.json"},
+             })
+        {
+            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
+        }
+        animator.play("WalkDown");
+
+        // Tween (Animation) demo
+
+
+
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);

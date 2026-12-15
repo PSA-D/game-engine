@@ -5,6 +5,7 @@
 #include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "facades/TweenFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -38,6 +39,7 @@ namespace engine
         bindPersistenceFacade(persistence);
         bindAssetsFacade(assets);
         bindAudio(audio);
+        bindTweenFacade(animation);
 
         const Size size = window->getSize();
 
@@ -51,6 +53,7 @@ namespace engine
         unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();
+        unbindTweenFacade();
         std::cout << "[Engine] Afsluiten\n";
     }
 

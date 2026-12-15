@@ -1,6 +1,8 @@
 #pragma once
 
 #include "subsystems/animation/ITween.h"
+#include "runtime/GameObject.h"
+
 #include "utils/Easing.h"
 #include "utils/Interpolator.h"
 
@@ -16,22 +18,28 @@ namespace engine::subsystems
     public:
         Tween(T startValue,
               T endValue,
-              const engine::GameObject* target,
+              const GameObject* target,
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
-              std::function<void()> onComplete = {});
+              std::function<void()> onComplete = {},
+              TweenChannel channel = TweenChannel::None);
 
         void update(float deltaTime) override;
 
         [[nodiscard]] bool isFinished() const override;
-        [[nodiscard]] const engine::GameObject* getTarget() const override;
+        [[nodiscard]] const GameObject* getTarget() const override;
+        [[nodiscard]] TweenChannel getChannel() const noexcept override
+        {
+            return channel;
+        }
 
     private:
         T startValue;
         T endValue;
 
-        const engine::GameObject* target;
+        const GameObject* target;
+        TweenChannel channel;
 
         float duration;
         float elapsedTime{0.0F};
@@ -47,14 +55,16 @@ namespace engine::subsystems
     template <typename T>
     Tween<T>::Tween(T startValue,
                     T endValue,
-                    const engine::GameObject* target,
+                    const GameObject* target,
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
-                    std::function<void()> onComplete)
+                    std::function<void()> onComplete,
+                    TweenChannel channel)
         : startValue(std::move(startValue))
         , endValue(std::move(endValue))
         , target(target)
+        , channel(channel)
         , duration(duration)
         , easing(easing)
         , onUpdate(std::move(onUpdate))
@@ -72,7 +82,7 @@ namespace engine::subsystems
 
         elapsedTime += deltaTime;
 
-        const float progress = duration <= 0.0F ? 1.0F : std::clamp(elapsedTime / duration, 0.0F, 1.0F);
+        const float progress = duration <= 0.0F ? 1.0F : std::min(elapsedTime / duration, 1.0F);
         const float eased = Interpolator::ease(easing, progress);
         const T value = Interpolator::lerp(startValue, endValue, eased);
 
@@ -103,7 +113,7 @@ namespace engine::subsystems
     }
 
     template <typename T>
-    const engine::GameObject* Tween<T>::getTarget() const
+    const GameObject* Tween<T>::getTarget() const
     {
         return target;
     }
