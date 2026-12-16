@@ -57,6 +57,11 @@ namespace engine
         gameLoop.run();
     }
 
+    void EngineImpl::requestQuit()
+    {
+        gameLoop.requestQuit();
+    }
+
     SceneManager& EngineImpl::getSceneManager() noexcept
     {
         return sceneManager;

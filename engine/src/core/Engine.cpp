@@ -16,6 +16,11 @@ namespace engine
         impl->run();
     }
 
+    void Engine::requestQuit()
+    {
+        impl->requestQuit();
+    }
+
     SceneManager& Engine::getSceneManager()
     {
         return impl->getSceneManager();
