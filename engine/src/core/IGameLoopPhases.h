@@ -31,8 +31,5 @@ namespace engine
 
         // Zet het getekende frame op het scherm.
         virtual void present() = 0;
-
-        // Toggled de Level Editor
-        virtual void toggleEditing() = 0;
     };
 } // namespace engine

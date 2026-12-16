@@ -39,11 +39,6 @@ namespace engine
         return quitRequested;
     }
 
-    void GameLoop::toggleEditing() const
-    {
-        phases.toggleEditing();
-    }
-
     void GameLoop::setTargetFrameRate(int framesPerSecond)
     {
         frameLimiter.setTargetFrameRate(framesPerSecond);

@@ -46,7 +46,7 @@ namespace engine
 
         void run();
         [[nodiscard]] SceneManager& getSceneManager() noexcept;
-        void toggleEditing() const;
+        void toggleEditing();
 
     private:
         // ┌──────────────────────────────────────────────────────────────────────┐

@@ -48,11 +48,6 @@ namespace engine
         return inputSubsystem.isQuitRequested();
     }
 
-    void EngineLoopPhases::toggleEditing()
-    {
-        editor.toggleEditing();
-    }
-
     void EngineLoopPhases::gameplay()
     {
         Scene* scene = sceneManager.getActiveScene();

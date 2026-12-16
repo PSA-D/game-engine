@@ -63,8 +63,8 @@ namespace engine
         return sceneManager;
     }
 
-    void EngineImpl::toggleEditing() const
+    void EngineImpl::toggleEditing()
     {
-        gameLoop.toggleEditing();
+        editor.toggleEditing();
     }
 } // namespace engine

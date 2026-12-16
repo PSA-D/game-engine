@@ -50,7 +50,6 @@ namespace engine
         void present() override;
 
         [[nodiscard]] bool isQuitRequested() const override;
-        void toggleEditing() override;
 
     private:
         // eigenaar is EngineImpl.
