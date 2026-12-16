@@ -55,9 +55,9 @@ namespace engine::subsystems
         assets = newAssets;
     }
 
-    void AudioSubsystem::update(float deltaTime, Scene& scene)
+    void AudioSubsystem::update(float deltaTime, std::vector<Scene*>& scenes)
     {
-        syncSources(scene);
+        syncSources(scenes);
         if (musicController != nullptr)
         {
             musicController->update(deltaTime);
@@ -136,6 +136,32 @@ namespace engine::subsystems
         source.setPlaybackState(PlaybackState::Paused);
     }
 
+    void AudioSubsystem::resume(AudioSource& source)
+    {
+        if (source.getPlaybackState() != PlaybackState::Paused)
+        {
+            return;
+        }
+
+        const std::uint64_t key = makeSourceKey(source);
+        const auto it = voiceBySource.find(key);
+
+        if (source.getCategory() == AudioCategory::Music && it != voiceBySource.end())
+        {
+            if (musicController != nullptr)
+            {
+                musicController->resume(it->second);
+                musicController->setVolume(it->second, source.getVolume());
+            }
+
+            lastPlayedVersion[key] = source.getPlayVersion();
+            source.setPlaybackState(PlaybackState::Playing);
+            return;
+        }
+
+        play(source);
+    }
+
     void AudioSubsystem::stop(AudioSource& source)
     {
         const std::uint64_t key = makeSourceKey(source);
@@ -199,108 +225,107 @@ namespace engine::subsystems
         return (it != mutedCategories.end()) ? it->second : false;
     }
 
-    void AudioSubsystem::syncSources(Scene& scene)
+    void AudioSubsystem::syncSources(const std::vector<Scene*>& scenes)
     {
-        if (scene.getActiveLevel() == nullptr)
+        for (Scene* scene : scenes)
         {
-            if (musicController != nullptr)
-            {
-                musicController->stopAll();
-            }
-            if (sfxPlayer != nullptr)
-            {
-                sfxPlayer->stopAll();
-            }
-            voiceBySource.clear();
-            awakeTriggeredSources.clear();
-            lastPlayedVersion.clear();
-            return;
-        }
-
-        const std::vector<AudioSource*> sources = scene.findComponents<AudioSource>();
-
-        std::unordered_set<std::uint64_t> activeKeys;
-        activeKeys.reserve(sources.size());
-
-        for (AudioSource* source : sources)
-        {
-            if (source == nullptr)
+            if (scene == nullptr)
             {
                 continue;
             }
 
-            const std::uint64_t key = makeSourceKey(*source);
-            activeKeys.insert(key);
-
-            const bool hasVoice = voiceBySource.contains(key);
-            const bool versionChanged = lastPlayedVersion[key] != source->getPlayVersion();
-
-            if (source->isPlayOnAwake() && !awakeTriggeredSources.contains(key) && source->getAudioClip().isValid())
+            if (scene->getActiveLevel() == nullptr)
             {
-                awakeTriggeredSources.insert(key);
-                source->play(source->isLooping());
-                play(*source);
+                stopAndResetAll();
+                return;
             }
-            else if (source->isPlaying() && (!hasVoice || versionChanged))
+
+            const std::vector<AudioSource*> sources = scene->findComponents<AudioSource>();
+
+            std::vector<std::uint64_t> activeKeys;
+            activeKeys.reserve(sources.size());
+
+            for (AudioSource* source : sources)
             {
-                play(*source);
-            }
-            else if (source->isPaused() && hasVoice && source->getCategory() == AudioCategory::Music)
-            {
-                if (musicController != nullptr)
+                if (source != nullptr)
                 {
-                    musicController->pause(voiceBySource[key]);
+                    activeKeys.push_back(makeSourceKey(*source));
+                    syncSource(*source);
                 }
             }
-            else if (source->isStopped() && hasVoice)
-            {
-                stop(*source);
-            }
+
+            pruneInactiveSources(activeKeys);
+        }
+    }
+
+    void AudioSubsystem::stopAndResetAll()
+    {
+        if (musicController != nullptr)
+        {
+            musicController->stopAll();
+        }
+        if (sfxPlayer != nullptr)
+        {
+            sfxPlayer->stopAll();
         }
 
-        for (auto it = voiceBySource.begin(); it != voiceBySource.end();)
-        {
-            if (!activeKeys.contains(it->first))
-            {
-                if (musicController != nullptr)
-                {
-                    musicController->stop(it->second, 0.0F);
-                }
-                if (sfxPlayer != nullptr)
-                {
-                    sfxPlayer->stop(it->second);
-                }
-                it = voiceBySource.erase(it);
-            }
-            else
-            {
-                ++it;
-            }
-        }
+        voiceBySource.clear();
+        awakeTriggeredSources.clear();
+        lastPlayedVersion.clear();
+    }
 
-        for (auto it = awakeTriggeredSources.begin(); it != awakeTriggeredSources.end();)
-        {
-            if (!activeKeys.contains(*it))
-            {
-                it = awakeTriggeredSources.erase(it);
-            }
-            else
-            {
-                ++it;
-            }
-        }
+    void AudioSubsystem::syncSource(AudioSource& source)
+    {
+        const std::uint64_t key = makeSourceKey(source);
+        const bool hasVoice = voiceBySource.contains(key);
+        const bool versionChanged = lastPlayedVersion[key] != source.getPlayVersion();
 
-        for (auto it = lastPlayedVersion.begin(); it != lastPlayedVersion.end();)
+        if (source.isPlayOnAwake() && !awakeTriggeredSources.contains(key) && source.getAudioClip().isValid())
         {
-            if (!activeKeys.contains(it->first))
-            {
-                it = lastPlayedVersion.erase(it);
-            }
-            else
-            {
-                ++it;
-            }
+            awakeTriggeredSources.insert(key);
+            source.play(source.isLooping());
+            play(source);
         }
+        else if (source.isPlaying() && (!hasVoice || versionChanged))
+        {
+            play(source);
+        }
+        else if (source.isPaused() && hasVoice)
+        {
+            pause(source);
+        }
+        else if (source.isStopped() && hasVoice)
+        {
+            stop(source);
+        }
+    }
+
+    void AudioSubsystem::pruneInactiveSources(const std::vector<std::uint64_t>& activeKeys)
+    {
+        const auto isActive = [&activeKeys](std::uint64_t key)
+        { return std::find(activeKeys.begin(), activeKeys.end(), key) != activeKeys.end(); };
+
+        std::erase_if(voiceBySource,
+                      [this, &isActive](const auto& entry)
+                      {
+                          if (isActive(entry.first))
+                          {
+                              return false;
+                          }
+
+                          if (musicController != nullptr)
+                          {
+                              musicController->stop(entry.second, 0.0F);
+                          }
+                          if (sfxPlayer != nullptr)
+                          {
+                              sfxPlayer->stop(entry.second);
+                          }
+                          return true;
+                      });
+
+        std::erase_if(awakeTriggeredSources, [&isActive](std::uint64_t key) { return !isActive(key); });
+        std::erase_if(lastPlayedVersion, [&isActive](const auto& entry) { return !isActive(entry.first); });
     }
 
     float AudioSubsystem::getEffectiveCategoryVolume(AudioCategory category) const
@@ -329,6 +354,6 @@ namespace engine::subsystems
 
     std::uint64_t AudioSubsystem::makeSourceKey(const AudioSource& source)
     {
-        return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&source));
+        return reinterpret_cast<std::uintptr_t>(&source);
     }
 } // namespace engine::subsystems

@@ -52,15 +52,16 @@ namespace engine
     {
         if (!editor.isEditing())
         {
-            // TODO: Subsystems mogen maar 1 keer per frame worden aangeroepen
+            auto& activeScenes = sceneManager.getActiveScenes();
+
+            physics.update(Time::getDeltaTime(TimeChannel::Physics), activeScenes);
+
             for (Scene* scene : sceneManager.getActiveScenes())
-            {
-                physics.update(Time::getDeltaTime(TimeChannel::Physics), *scene);
                 scene->updateBehaviours();
-                ai.update(Time::getDeltaTime(TimeChannel::AI), *scene);
-                animation.update(Time::getDeltaTime(TimeChannel::Animation), *scene);
-                audio.update(Time::getDeltaTime(TimeChannel::Audio), *scene);
-            }
+
+            ai.update(Time::getDeltaTime(TimeChannel::AI), activeScenes);
+            animation.update(Time::getDeltaTime(TimeChannel::Animation), activeScenes);
+            audio.update(Time::getDeltaTime(TimeChannel::Audio), activeScenes);
         }
 
         editor.update();

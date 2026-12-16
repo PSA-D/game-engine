@@ -11,6 +11,6 @@ namespace engine::subsystems
     class AnimationSubsystem
     {
     public:
-        void update(float /*deltaTime*/, Scene& /*scene*/) {}
+        void update(float /*deltaTime*/, std::vector<Scene*>& /*scene*/) {}
     };
 } // namespace engine::subsystems

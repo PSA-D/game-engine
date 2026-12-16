@@ -39,7 +39,7 @@ namespace engine::subsystems
         void setBackend(platform::IAudioBackend* newBackend);
         void setAssetManager(assets::AssetManager* newAssets);
 
-        void update(float deltaTime, Scene& scene);
+        void update(float deltaTime, std::vector<Scene*>& scenes);
 
         void play(AudioSource& source);
         void pause(AudioSource& source);
@@ -55,7 +55,11 @@ namespace engine::subsystems
         [[nodiscard]] bool isCategoryMuted(AudioCategory category) const;
 
     private:
-        void syncSources(Scene& scene);
+        void syncSources(const std::vector<Scene*>& scene);
+        void syncSource(AudioSource& source);
+        void stopAndResetAll();
+        void pruneInactiveSources(const std::vector<std::uint64_t>& activeKeys);
+
         [[nodiscard]] float getEffectiveCategoryVolume(AudioCategory category) const;
         void applyCategoryVolumes();
         [[nodiscard]] static std::uint64_t makeSourceKey(const AudioSource& source);

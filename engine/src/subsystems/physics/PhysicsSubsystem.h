@@ -12,6 +12,6 @@ namespace engine::subsystems
     class PhysicsSubsystem
     {
     public:
-        void update(float /*deltaTime*/, Scene& /*scene*/) {}
+        void update(float /*deltaTime*/, std::vector<Scene*>& /*scenes*/) {}
     };
 } // namespace engine::subsystems
