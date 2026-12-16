@@ -111,8 +111,7 @@ namespace engine::subsystems
 
                 const Vector2 target = agent.getTargetPosition();
                 const auto targetNode = graph.getNearestNode(target);
-                if (hasPlannedTarget && targetNode == previousTargetNode &&
-                    graph.getVersion() == previousGraphVersion)
+                if (hasPlannedTarget && targetNode == previousTargetNode && graph.getVersion() == previousGraphVersion)
                 {
                     if (lastAttemptHadRoute && agent.hasPlannedDestination())
                         return;

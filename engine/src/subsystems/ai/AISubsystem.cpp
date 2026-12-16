@@ -1,10 +1,10 @@
 #include "subsystems/ai/AISubsystem.h"
 
 #include "AStarPathFinder.h"
-#include "subsystems/ai/AiAgent.h"
-#include "subsystems/ai/FollowTarget.h"
 #include "runtime/GameObject.h"
 #include "runtime/Scene.h"
+#include "subsystems/ai/AiAgent.h"
+#include "subsystems/ai/FollowTarget.h"
 
 #include <limits>
 #include <stdexcept>
