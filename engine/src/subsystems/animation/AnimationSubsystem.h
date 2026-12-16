@@ -29,8 +29,6 @@ namespace engine::subsystems
         TweenHandle addTween(std::unique_ptr<ITween> tween);
 
         void removeTween(TweenHandle handle);
-
-        // Als een GameObject destroyed wordt, MOET dit aangeroepen worden! Anders komen er exceptions.
         void removeTweensOf(const GameObject& target);
 
         // AnimationSubsystem.h
