@@ -4,6 +4,7 @@
     "dependencies": [
         "catch2",
         "nlohmann-json",
+        "zlib",
         {
             "name": "sdl3-image",
             "default-features": false,
@@ -15,7 +16,8 @@
         {
             "name": "sdl3",
             "default-features": false
-        }
+        },
+        "sdl3-mixer"
     ],
     "default-features": [
         "platform-backends"
