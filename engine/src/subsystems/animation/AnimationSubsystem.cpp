@@ -23,14 +23,10 @@ namespace engine::subsystems
     TweenHandle AnimationSubsystem::addTween(std::unique_ptr<ITween> tween)
     {
         if (!tween)
-        {
             return {};
-        }
 
         if (tween->getChannel() != TweenChannel::None && tween->getTarget() != nullptr)
-        {
             removeTweensOf(*tween->getTarget(), tween->getChannel());
-        }
 
         for (std::size_t index = 0; index < tweens.size(); ++index)
         {
@@ -57,9 +53,7 @@ namespace engine::subsystems
     void AnimationSubsystem::removeTween(TweenHandle handle)
     {
         if (TweenSlot* slot = resolve(handle))
-        {
             slot->tween.reset();
-        }
     }
 
     void AnimationSubsystem::removeTweensOf(const GameObject& target)
@@ -67,9 +61,7 @@ namespace engine::subsystems
         for (auto& slot : tweens)
         {
             if (slot.tween && slot.tween->getTarget() == &target)
-            {
                 slot.tween.reset();
-            }
         }
     }
 
@@ -78,9 +70,7 @@ namespace engine::subsystems
         for (auto& slot : tweens)
         {
             if (slot.tween && slot.tween->getTarget() == &target && slot.tween->getChannel() == channel)
-            {
                 slot.tween.reset();
-            }
         }
     }
 
@@ -103,17 +93,13 @@ namespace engine::subsystems
         {
             auto* animator = gameObject->getComponent<Animator>();
             if (animator == nullptr || animator->getPlaybackState() != PlaybackState::Playing)
-            {
                 continue;
-            }
 
             const assets::AnimationClip& clip = assets.getAnimationClip(animator->getCurrentClip());
             animator->update(deltaTime);
 
             if (clip.isFinished(animator->getElapsedTime()))
-            {
                 animator->finish();
-            }
 
             applyFrame(*gameObject, clip, animator->getElapsedTime());
         }
