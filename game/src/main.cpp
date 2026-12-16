@@ -23,6 +23,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace
@@ -119,6 +120,30 @@ namespace
         float rotation{0.0F};
     };
 
+    class QuitScript final : public engine::BehaviourScript
+    {
+    public:
+        QuitScript(engine::GameObject& owner, std::function<void()> onQuitCallback)
+            : BehaviourScript(owner)
+            , onQuit(std::move(onQuitCallback))
+        {
+        }
+
+        void onUpdate() override
+        {
+            bool escape = engine::InputFacade::getKeyDown(engine::KeyCode::Escape);
+            if (!triggered && onQuit && escape)
+            {
+                triggered = true;
+                onQuit();
+            }
+        }
+
+    private:
+        std::function<void()> onQuit;
+        bool triggered{false};
+    };
+
     auto makeDemoTexture() -> engine::TextureData
     {
         engine::TextureData image;
@@ -207,6 +232,8 @@ auto main() -> int
 
         engine::Engine game{config};
         std::cout << "Press F3 to show or hide the FPS counter.\n";
+
+        auto onQuit = [&game] { game.requestQuit(); };
 
         // Demo persistence: award 100 gold every launch.
         auto save = engine::PersistenceFacade::loadGame(demo::SAVE_SLOT).value_or(engine::DataNode::makeObject());
@@ -350,6 +377,9 @@ auto main() -> int
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
+
+        engine::GameObject& quitScript = scene.createGameObject("QuitScript");
+        quitScript.addComponent<QuitScript>(onQuit);
 
         game.run();
 
