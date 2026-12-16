@@ -61,4 +61,9 @@ namespace engine
     {
         return sceneManager;
     }
+
+    subsystems::AISubsystem& EngineImpl::getAISubsystem() noexcept
+    {
+        return ai;
+    }
 } // namespace engine

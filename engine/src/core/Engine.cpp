@@ -20,4 +20,9 @@ namespace engine
     {
         return impl->getSceneManager();
     }
+
+    subsystems::AISubsystem& Engine::getAISubsystem() noexcept
+    {
+        return impl->getAISubsystem();
+    }
 } // namespace engine
