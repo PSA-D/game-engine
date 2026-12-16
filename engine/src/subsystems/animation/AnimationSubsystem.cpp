@@ -107,11 +107,18 @@ namespace engine::subsystems
 
     void AnimationSubsystem::updateTweens(float deltaTime)
     {
-        const std::size_t count = tweens.size();
-        for (std::size_t i = 0; i < count; ++i)
+        for (std::size_t i = 0; i < tweens.size(); ++i)
         {
             if (!tweens.at(i).tween)
                 continue;
+
+            // Verwijder de Tween als het GameObject wordt verwijderd
+            const GameObject* target = tweens.at(i).tween->getTarget();
+            if (target != nullptr && target->isPendingDestroy())
+            {
+                tweens.at(i).tween.reset();
+                continue;
+            }
 
             const std::uint32_t gen = tweens.at(i).generation;
             tweens.at(i).tween->update(deltaTime);
@@ -134,6 +141,10 @@ namespace engine::subsystems
         if (!slot.tween || slot.generation != handle.generation)
             return nullptr;
 
+        // Geef nullptr terug als het GameObject wordt verwijderd
+        if (const GameObject* target = slot.tween->getTarget(); target != nullptr && target->isPendingDestroy())
+            return nullptr;
+
         return &slot;
     }
 
@@ -143,6 +154,13 @@ namespace engine::subsystems
             return false;
 
         const TweenSlot& slot = tweens.at(handle.id - 1);
-        return slot.tween != nullptr && slot.generation == handle.generation;
+        if (!slot.tween || slot.generation != handle.generation)
+            return false;
+
+        // Geef false terug als het GameObject wordt verwijderd
+        if (const GameObject* target = slot.tween->getTarget(); target != nullptr && target->isPendingDestroy())
+            return false;
+
+        return true;
     }
 } // namespace engine::subsystems
