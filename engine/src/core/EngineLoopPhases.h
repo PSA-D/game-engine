@@ -45,10 +45,12 @@ namespace engine
                          subsystems::LevelEditor& editor);
 
         void input() override;
-        [[nodiscard]] bool isQuitRequested() const override;
         void gameplay() override;
         void render() override;
         void present() override;
+
+        [[nodiscard]] bool isQuitRequested() const override;
+        void toggleEditing() override;
 
     private:
         // eigenaar is EngineImpl.

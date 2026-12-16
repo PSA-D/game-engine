@@ -48,6 +48,11 @@ namespace engine
         return inputSubsystem.isQuitRequested();
     }
 
+    void EngineLoopPhases::toggleEditing()
+    {
+        editor.toggleEditing();
+    }
+
     void EngineLoopPhases::gameplay()
     {
         Scene* scene = sceneManager.getActiveScene();
@@ -61,7 +66,7 @@ namespace engine
             audio.update(Time::getDeltaTime(TimeChannel::Audio), *scene);
         }
 
-        editor.update();
+        editor.update(Time::getDeltaTime());
         ui.update(Time::getUnscaledDeltaTime());
         debug.update(Time::getUnscaledDeltaTime());
 

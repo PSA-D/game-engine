@@ -29,6 +29,7 @@ namespace engine
 
         void run();
         void run(int maxFrames);
+        void toggleEditing() const;
 
         void requestQuit();
         [[nodiscard]] bool isQuitRequested() const noexcept;
