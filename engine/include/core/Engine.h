@@ -25,8 +25,9 @@ namespace engine
         Engine(Engine&&) = delete;
         auto operator=(Engine&&) -> Engine& = delete;
 
-        void run();
-        [[nodiscard]] SceneManager& getSceneManager();
+        void run() const;
+        [[nodiscard]] SceneManager& getSceneManager() const;
+        void toggleEditing() const;
 
     private:
         std::unique_ptr<EngineImpl> impl;

@@ -25,24 +25,24 @@ namespace engine::subsystems
     public:
         LevelEditor(SceneManager& sceneManagerRef, InputSubsystem& inputRef, PersistenceSubsystem& persistenceRef);
 
-        void registerPrefab(Prefab prefab);
+        // void registerPrefab(Prefab prefab);
 
         void update(float deltaTime);
 
         void toggleEditing();
         [[nodiscard]] bool isEditing() const noexcept;
 
-        bool saveLevel(const std::string& name);
-        bool loadLevel(const std::string& name);
+        // bool saveLevel(const std::string& name);
+        // bool loadLevel(const std::string& name);
 
     private:
-        void handleShortcuts(Scene& scene);
-        void handleMouse(Scene& scene);
-        void switchRegion(Level& level, int step);
-
-        [[nodiscard]] std::optional<std::uint64_t> findAt(Region& region, Vector2 worldPos) const;
-        [[nodiscard]] Vector2 screenToWorld(Scene& scene, Vector2 screenPos) const;
-        [[nodiscard]] Vector2 snap(Vector2 position) const;
+        // void handleShortcuts(Scene& scene);
+        // void handleMouse(Scene& scene);
+        // void switchRegion(Level& level, int step);
+        //
+        // [[nodiscard]] std::optional<std::uint64_t> findAt(Region& region, Vector2 worldPos) const;
+        // [[nodiscard]] Vector2 screenToWorld(Scene& scene, Vector2 screenPos) const;
+        // [[nodiscard]] Vector2 snap(Vector2 position) const;
 
         SceneManager& sceneManager;
         InputSubsystem& input;
@@ -51,11 +51,11 @@ namespace engine::subsystems
         std::vector<Prefab> prefabs;
 
         bool editing{false};
-        EditMode mode{EditMode::Select};
-        std::optional<std::uint64_t> selectedId;
-        std::size_t prefabIndex{0};
-        bool dragging{false};
-        TransformData dragStart{};
-        float gridSize{1.0F};
+        // EditMode mode{EditMode::Select};
+        // std::optional<std::uint64_t> selectedId;
+        // std::size_t prefabIndex{0};
+        // bool dragging{false};
+        // TransformData dragStart{};
+        // float gridSize{1.0F};
     };
 } // namespace engine::subsystems

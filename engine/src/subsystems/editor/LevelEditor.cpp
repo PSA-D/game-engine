@@ -2,7 +2,19 @@
 
 namespace engine::subsystems
 {
-    void LevelEditor::update(float dt) {}
+    LevelEditor::LevelEditor(SceneManager& sceneManagerRef,
+                             InputSubsystem& inputRef,
+                             PersistenceSubsystem& persistenceRef)
+        : sceneManager(sceneManagerRef)
+        , input(inputRef)
+        , persistence(persistenceRef)
+    {
+    }
+
+    void LevelEditor::update(float dt)
+    {
+        (void)dt;
+    }
 
     void LevelEditor::toggleEditing()
     {

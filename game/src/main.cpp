@@ -23,6 +23,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace
@@ -119,6 +120,35 @@ namespace
         float rotation{0.0F};
     };
 
+    class EditScript final : public engine::IKeyListener, public engine::BehaviourScript
+    {
+    public:
+        explicit EditScript(engine::GameObject& owner, std::function<void()> onEditCallback) noexcept
+            : BehaviourScript(owner)
+            , onEdit(std::move(onEditCallback))
+        {
+            engine::InputFacade::addKeyListener(this);
+        }
+
+        ~EditScript() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (key == engine::KeyCode::L && onEdit)
+            {
+                onEdit();
+            }
+        }
+
+        void onKeyUp(engine::KeyCode) override {}
+
+    private:
+        std::function<void()> onEdit;
+    };
+
     auto makeDemoTexture() -> engine::TextureData
     {
         engine::TextureData image;
@@ -207,6 +237,8 @@ auto main() -> int
 
         engine::Engine game{config};
         std::cout << "Press F3 to show or hide the FPS counter.\n";
+
+        auto onEdit = [&game] { game.toggleEditing(); };
 
         // Demo persistence: award 100 gold every launch.
         auto save = engine::PersistenceFacade::loadGame(demo::SAVE_SLOT).value_or(engine::DataNode::makeObject());
@@ -350,6 +382,9 @@ auto main() -> int
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
+
+        auto& editScript = scene.createGameObject("EditScript");
+        editScript.addComponent<EditScript>(onEdit);
 
         game.run();
 

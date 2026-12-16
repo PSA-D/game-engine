@@ -11,13 +11,18 @@ namespace engine
 
     Engine::~Engine() = default;
 
-    void Engine::run()
+    void Engine::run() const
     {
         impl->run();
     }
 
-    SceneManager& Engine::getSceneManager()
+    SceneManager& Engine::getSceneManager() const
     {
         return impl->getSceneManager();
+    }
+
+    void Engine::toggleEditing() const
+    {
+        impl->toggleEditing();
     }
 } // namespace engine

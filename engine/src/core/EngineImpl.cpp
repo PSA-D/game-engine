@@ -23,6 +23,7 @@ namespace engine
         , input(*inputSource)
         , render(*renderer, assets)
         , audio(*audioBackend, assets)
+        , editor(sceneManager, input, persistence)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
                 input,
@@ -60,5 +61,10 @@ namespace engine
     SceneManager& EngineImpl::getSceneManager() noexcept
     {
         return sceneManager;
+    }
+
+    void EngineImpl::toggleEditing() const
+    {
+        gameLoop.toggleEditing();
     }
 } // namespace engine
