@@ -26,6 +26,7 @@ namespace engine
         auto operator=(Engine&&) -> Engine& = delete;
 
         void run();
+        void requestQuit();
         [[nodiscard]] SceneManager& getSceneManager();
 
     private:
