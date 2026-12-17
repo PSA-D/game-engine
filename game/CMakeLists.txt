@@ -3,8 +3,11 @@ cmake_minimum_required(VERSION 3.25)
 add_executable(Game
         src/main.cpp
         src/DemoAudioConfig.h
+        src/DemoAIOverlay.h
+        src/DemoEnemies.h
         src/AudioDemoController.cpp
         src/AudioDemoController.h
+        src/PlatformerMovement.h
         src/TweenDemoController.h
 )
 

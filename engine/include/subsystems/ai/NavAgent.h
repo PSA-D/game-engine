@@ -63,6 +63,7 @@ namespace engine::subsystems
         [[nodiscard]] bool hasArrived() const noexcept;
         [[nodiscard]] std::uint32_t getGraphVersion() const noexcept;
         [[nodiscard]] StateMachine& getStateMachine() noexcept;
+        [[nodiscard]] const StateMachine& getStateMachine() const noexcept;
 
         [[nodiscard]] bool needsReplan(Vector2 destination, const NavGraph& graph) const noexcept;
         [[nodiscard]] bool hasPlannedDestination() const noexcept;

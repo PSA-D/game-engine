@@ -91,6 +91,9 @@ add_executable(RuntimeTests
         runtime/EventBusTest.cpp
         runtime/AudioSourceTest.cpp
         runtime/AnimatorTest.cpp
+        runtime/PlatformerMovementTest.cpp
+        runtime/DemoEnemiesTest.cpp
+        runtime/DemoAIOverlayTest.cpp
 
 )
 
@@ -102,6 +105,8 @@ target_link_libraries(RuntimeTests PRIVATE
 )
 
 target_include_directories(RuntimeTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+target_include_directories(RuntimeTests PRIVATE ${PROJECT_SOURCE_DIR}/game/src ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_test(NAME RuntimeTests COMMAND RuntimeTests)
 

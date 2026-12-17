@@ -27,19 +27,19 @@ public:
     {
         switch (key)
         {
-        case engine::KeyCode::Num1: // Move & spin smoothly to the left
+        case engine::KeyCode::F7: // Move & spin smoothly to the left
             std::cout << "[TweenDemo] Moving left (EaseOut) + rotating\n";
             engine::TweenFacade::moveTo(getOwner(), {-2.5F, -1.6F}, 0.8F, engine::Easing::EaseOut);
             engine::TweenFacade::rotateTo(getOwner(), -3.14159F, 0.8F, engine::Easing::EaseInOut);
             break;
 
-        case engine::KeyCode::Num2: // Move & spin smoothly to the right (interrupts active move/rotate)
+        case engine::KeyCode::F8: // Move & spin smoothly to the right (interrupts active move/rotate)
             std::cout << "[TweenDemo] Moving right (EaseIn) + rotating\n";
             engine::TweenFacade::moveTo(getOwner(), {2.5F, -1.6F}, 1.0F, engine::Easing::EaseIn);
             engine::TweenFacade::rotateTo(getOwner(), 3.14159F, 0.8F, engine::Easing::EaseInOut);
             break;
 
-        case engine::KeyCode::Num3: // Bounce scale up and back down via onComplete
+        case engine::KeyCode::F9: // Bounce scale up and back down via onComplete
             std::cout << "[TweenDemo] Scale pop (onComplete chain)\n";
             engine::TweenFacade::scaleTo(
                 getOwner(),
@@ -49,7 +49,7 @@ public:
                 [this] { engine::TweenFacade::scaleTo(getOwner(), {1.0F, 1.0F}, 0.35F, engine::Easing::EaseInOut); });
             break;
 
-        case engine::KeyCode::Num4: // Cancel all active tweens on this object
+        case engine::KeyCode::F10: // Cancel all active tweens on this object
             std::cout << "[TweenDemo] Cancelled all tweens on Tween Sprite\n";
             engine::TweenFacade::cancelAll(getOwner());
             break;

@@ -74,6 +74,15 @@ namespace engine::subsystems
         return agent->getBehavior();
     }
 
+    std::optional<std::vector<std::uint32_t>> AISubsystem::getAgentPath(AgentHandle handle) const
+    {
+        const NavAgent* agent = resolve(handle);
+        if (agent == nullptr)
+            return std::nullopt;
+        const auto& path = agent->getPath();
+        return std::vector<std::uint32_t>(path.begin() + static_cast<std::ptrdiff_t>(agent->getPathIndex()), path.end());
+    }
+
     bool AISubsystem::setAgentPosition(AgentHandle handle, Vector2 position)
     {
         NavAgent* agent = resolve(handle);

@@ -1,6 +1,9 @@
 
 #include "AudioDemoController.h"
+#include "DemoAIOverlay.h"
 #include "DemoAudioConfig.h"
+#include "DemoEnemies.h"
+#include "PlatformerMovement.h"
 #include "TweenDemoController.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
@@ -8,11 +11,8 @@
 #include "facades/AudioFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
-<<<<<<< Updated upstream
-#include "runtime/Animator.h"
-=======
 #include "facades/Time.h"
->>>>>>> Stashed changes
+#include "runtime/Animator.h"
 #include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
 #include "runtime/BehaviourScript.h"
@@ -23,15 +23,6 @@
 #include "runtime/Scene.h"
 #include "runtime/SceneManager.h"
 #include "runtime/SpriteRenderer.h"
-#include "subsystems/ai/AISubsystem.h"
-#include "subsystems/ai/AgentBehavior.h"
-#include "subsystems/ai/AgentDesc.h"
-#include "subsystems/ai/AiAgent.h"
-#include "subsystems/ai/FollowTarget.h"
-#include "subsystems/ai/NavGraph.h"
-
-#include <array>
-#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -47,98 +38,43 @@ namespace
 {
 
     constexpr int textureSize{64};
-    constexpr std::size_t demoGridWidth{11};
-    constexpr std::size_t demoGridHeight{7};
+    constexpr float groundTop{2.65F};
 
-    void buildDemoNavigationGraph(engine::subsystems::AISubsystem& ai)
-    {
-        using namespace engine::subsystems;
-
-        static_cast<void>(ai.addObstacle({0.0F, 0.0F}, ObstacleShape::Circle, 1.25F));
-
-        auto& graph = ai.getNavGraph();
-        std::array<std::array<std::uint32_t, demoGridWidth>, demoGridHeight> nodes{};
-        for (std::size_t y = 0; y < demoGridHeight; ++y)
-        {
-            for (std::size_t x = 0; x < demoGridWidth; ++x)
-            {
-                const engine::Vector2 position{static_cast<float>(x) - 5.0F, static_cast<float>(y) - 3.0F};
-                nodes[y][x] = graph.addNode(position);
-            }
-        }
-
-        for (std::size_t y = 0; y < demoGridHeight; ++y)
-        {
-            for (std::size_t x = 0; x < demoGridWidth; ++x)
-            {
-                if (x + 1 < demoGridWidth && !graph.addEdge(nodes[y][x], nodes[y][x + 1], 1.0F, true))
-                    throw std::logic_error("Could not connect demo navigation nodes");
-
-                if (y + 1 < demoGridHeight && !graph.addEdge(nodes[y][x], nodes[y + 1][x], 1.0F, true))
-                    throw std::logic_error("Could not connect demo navigation nodes");
-            }
-        }
-    }
-
-    struct PlatformBox
-    {
-        engine::Vector2 center;
-        engine::Vector2 size;
-    };
-
-    class PlayerController final : public engine::IKeyListener, public engine::BehaviourScript
+    class PlayerController final : public engine::BehaviourScript
     {
     public:
-        explicit PlayerController(engine::GameObject& gameObject)
+        PlayerController(engine::GameObject& gameObject, engine::Vector2 size, std::vector<demo::PlatformBox> platforms)
             : BehaviourScript(gameObject)
+            , movement_(gameObject.getTransform().getLocalPosition(), size)
+            , platforms_(std::move(platforms))
         {
-            engine::InputFacade::addKeyListener(this);
-        }
-
-        ~PlayerController() override
-        {
-            engine::InputFacade::removeKeyListener(this);
         }
 
         void onUpdate() override
         {
-            if (engine::InputFacade::getKey(engine::KeyCode::Left))
-                std::cout << "Moving to the left\n";
-            if (engine::InputFacade::getKey(engine::KeyCode::Right))
-                std::cout << "Moving to the right\n";
-            if (engine::InputFacade::getKey(engine::KeyCode::Up))
-                std::cout << "Moving up\n";
-            if (engine::InputFacade::getKey(engine::KeyCode::Down))
-                std::cout << "Moving down\n";
+            const bool left = engine::InputFacade::getKey(engine::KeyCode::Left) ||
+                              engine::InputFacade::getKey(engine::KeyCode::A);
+            const bool right = engine::InputFacade::getKey(engine::KeyCode::Right) ||
+                               engine::InputFacade::getKey(engine::KeyCode::D);
+            const float direction = static_cast<float>(right) - static_cast<float>(left);
+            movement_.update(
+                engine::Time::getDeltaTime(), direction, engine::InputFacade::getActionDown("Jump"), platforms_);
+            getOwner().getTransform().setLocalPosition(movement_.position());
 
-            if (engine::InputFacade::getAction("Jump"))
-                std::cout << "Jumping\n";
-        }
-
-        void onKeyDown(engine::KeyCode key) override
-        {
-            if (key == engine::KeyCode::Space)
-                std::cout << "Jump started\n";
-
-            if (key == engine::KeyCode::R)
+            if (auto* animator = getOwner().getComponent<engine::Animator>())
             {
-                std::cout << "Remapping Jump to J, ENTER and Middle Mouse Button\n";
-                engine::InputFacade::clearBindings("Jump");
-                engine::InputFacade::bindAction("Jump", engine::KeyCode::J);
-                engine::InputFacade::bindAction("Jump", engine::KeyCode::Enter);
-                engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
+                if (direction < 0.0F)
+                    animator->play("WalkLeft");
+                else if (direction > 0.0F)
+                    animator->play("WalkRight");
+                else
+                    animator->pause();
             }
-
-            std::cout << toString(key) << "\n";
         }
 
-        void onKeyUp(engine::KeyCode key) override
-        {
-            if (key == engine::KeyCode::Space)
-                std::cout << "Jump ended\n";
-
-            std::cout << toString(key) << '\n';
-        }
+    private:
+        demo::PlatformerMovement movement_;
+        std::vector<demo::PlatformBox> platforms_;
     };
 
     class Counter final : public engine::IMouseListener
@@ -169,60 +105,12 @@ namespace
         int counter{0};
     };
 
-    class AnimationController final : public engine::IKeyListener, public engine::Component
-    {
-    public:
-        explicit AnimationController(engine::GameObject& gameObject)
-            : Component(gameObject)
-        {
-            engine::InputFacade::addKeyListener(this);
-        }
-
-        ~AnimationController() override
-        {
-            engine::InputFacade::removeKeyListener(this);
-        }
-
-        void onKeyDown(engine::KeyCode key) override
-        {
-            if (auto* animator = getOwner().getComponent<engine::Animator>())
-            {
-                switch (key)
-                {
-                case engine::KeyCode::Left:
-                    animator->play("WalkLeft");
-                    break;
-                case engine::KeyCode::Right:
-                    animator->play("WalkRight");
-                    break;
-                case engine::KeyCode::Up:
-                    animator->play("WalkUp");
-                    break;
-                case engine::KeyCode::Down:
-                    animator->play("WalkDown");
-                    break;
-                case engine::KeyCode::P:
-                    animationPaused ? animator->resume() : animator->pause();
-                    animationPaused = !animationPaused;
-                    break;
-                default:
-                    break;
-                }
-            }
-        }
-
-        void onKeyUp(engine::KeyCode /*key*/) override {}
-
-    private:
-        bool animationPaused{false};
-    };
-
-    class Level2PlatformerController final : public engine::IKeyListener, public engine::BehaviourScript
+    class Level2PlatformerController final : public engine::BehaviourScript
     {
     public:
         Level2PlatformerController(engine::GameObject& owner,
                                    engine::Vector2 playerSize,
-                                   std::vector<PlatformBox> platforms)
+                                   std::vector<demo::PlatformBox> platforms)
             : BehaviourScript(owner)
             , playerSize_(playerSize)
             , platforms_(std::move(platforms))
@@ -233,6 +121,8 @@ namespace
         {
             auto& transform = getOwner().getTransform();
             engine::Vector2 pos = transform.getLocalPosition();
+            if (engine::InputFacade::getKeyDown(engine::KeyCode::Space))
+                pos.y += 0.65F;
             const engine::Vector2 prevPos = pos;
 
             constexpr float moveSpeed = 0.04F;
@@ -283,62 +173,9 @@ namespace
 
         }
 
-        void onKeyDown(engine::KeyCode key) override
-        {
-            if (key == engine::KeyCode::Space)
-            {
-                auto& transform = getOwner().getTransform();
-                engine::Vector2 pos = transform.getLocalPosition();
-                pos.y += 0.65F;
-                transform.setLocalPosition(pos);
-            }
-        }
-
-        void onKeyUp(engine::KeyCode /*key*/) override {}
-
     private:
         engine::Vector2 playerSize_;
-        std::vector<PlatformBox> platforms_;
-<<<<<<< Updated upstream
-
-
-=======
->>>>>>> Stashed changes
-    };
-
-    class SpinBehaviour final : public engine::BehaviourScript
-    {
-    public:
-        explicit SpinBehaviour(engine::GameObject& owner) noexcept
-            : BehaviourScript(owner)
-        {
-        }
-
-        void onUpdate() override
-        {
-            rotation += 0.01F;
-            getOwner().getTransform().setLocalRotation(rotation);
-        }
-
-    private:
-        float rotation{0.0F};
-    };
-
-    class MovingTargetBehaviour final : public engine::BehaviourScript
-    {
-    public:
-        explicit MovingTargetBehaviour(engine::GameObject& owner) noexcept
-            : BehaviourScript(owner)
-        {
-        }
-
-        void onUpdate() override
-        {
-            constexpr float amplitude = 2.5F;
-            constexpr float angularSpeed = 0.7F;
-            const float x = amplitude * std::sin(engine::Time::getTime() * angularSpeed);
-            getOwner().getTransform().setLocalPosition({x, 2.4F});
-        }
+        std::vector<demo::PlatformBox> platforms_;
     };
 
     auto makeDemoTexture() -> engine::TextureData
@@ -381,6 +218,15 @@ namespace
             }
         }
 
+        return image;
+    }
+
+    auto makePlatformTexture() -> engine::TextureData
+    {
+        engine::TextureData image;
+        image.width = 1;
+        image.height = 1;
+        image.pixels = {255, 255, 255, 255};
         return image;
     }
 
@@ -438,8 +284,7 @@ namespace
             return loaded;
         }
 
-        std::cout << "[Demo] Could not load '" << path << "', falling back to empty clip.\n";
-        return {};
+        throw std::runtime_error("Could not load animation clip: " + path);
     }
 } // namespace
 
@@ -464,7 +309,6 @@ auto main() -> int
         engine::PersistenceFacade::saveGame(demo::SAVE_SLOT, save);
         std::cout << "Player has " << gold + 100 << " gold.\n";
 
-        const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
         engine::SceneManager& sceneManager = game.getSceneManager();
         engine::Scene& scene = sceneManager.createScene("MainScene");
 
@@ -473,9 +317,6 @@ auto main() -> int
 
         engine::Region& region1 = level1.createRegion("Main1");
         engine::Region& region2 = level2.createRegion("Main2");
-
-        auto& camera = region1.createGameObject("Demo camera").addComponent<engine::Camera>();
-        camera.zoom = 100.0F;
 
         level1.activateRegion(region1);
         level2.activateRegion(region2);
@@ -491,58 +332,65 @@ auto main() -> int
         auto& camera = cameraObject.addComponent<engine::Camera>();
         camera.zoom = 100.0F;
 
-        engine::subsystems::AISubsystem& ai = game.getAISubsystem();
-        buildDemoNavigationGraph(ai);
+        const std::vector<demo::PlatformBox> mainPlatforms{
+            {{0.0F, 2.8F}, {12.0F, 0.3F}},
+            {{-2.7F, 1.65F}, {1.8F, 0.25F}},
+            {{0.0F, 0.65F}, {1.8F, 0.25F}},
+            {{2.7F, -0.35F}, {1.8F, 0.25F}},
+        };
+        const auto platformTexture = engine::AssetsFacade::createTexture(makePlatformTexture());
+        for (const auto& platform : mainPlatforms)
+        {
+            addSpriteToRegion(region1,
+                              "Platform",
+                              platformTexture,
+                              platform.center,
+                              {platform.size.x * 100.0F, platform.size.y * 100.0F},
+                              {120, 170, 125, 255});
+        }
 
-        addSpriteToRegion(region1, "Navigation Obstacle", texture, {0.0F, 0.0F}, {250.0F, 250.0F}, {105, 75, 70, 255});
+        constexpr engine::Vector2 playerSize{0.9F, 0.9F};
+        engine::GameObject& player = region1.createGameObject("Player");
+        player.getTransform().setLocalPosition({-4.8F, groundTop - playerSize.y * 0.5F});
+        const auto playerSheet = engine::AssetsFacade::loadTexture("spritesheets/player_walking.png");
+        if (!engine::AssetsFacade::isAlive(playerSheet))
+            throw std::runtime_error("Could not load player spritesheet");
+        engine::SpriteDrawParams params;
+        params.destRect.size = {playerSize.x * 100.0F, playerSize.y * 100.0F};
+        params.sourceRect = {{0.0F, 0.0F}, {137.0F, 137.0F}};
+        params.sortingLayer = 1;
+        player.addComponent<engine::SpriteRenderer>(playerSheet, params);
 
-        engine::GameObject& movingTarget =
-            addSpriteToRegion(region1, "Moving AI Target", texture, {0.0F, 2.4F}, {96.0F, 96.0F}, {90, 210, 255, 255});
-        movingTarget.addComponent<MovingTargetBehaviour>();
-        movingTarget.addComponent<SpinBehaviour>();
+        auto& animator = player.addComponent<engine::Animator>();
+        for (const auto& [name, file] : {
+                 std::pair{"WalkDown", "player_walk_down.json"},
+                 std::pair{"WalkLeft", "player_walk_left.json"},
+                 std::pair{"WalkRight", "player_walk_right.json"},
+                 std::pair{"WalkUp", "player_walk_up.json"},
+             })
+        {
+            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
+        }
+        animator.play("WalkDown");
+        animator.pause();
+        player.addComponent<PlayerController>(playerSize, mainPlatforms);
 
-        engine::subsystems::AgentDesc chaseDescription;
-        chaseDescription.position = {-4.0F, -2.0F};
-        chaseDescription.speed = 1.6F;
-        chaseDescription.behavior = engine::subsystems::AgentBehavior::Chase;
-        const auto chaseHandle = ai.createAgent(chaseDescription);
-        engine::GameObject& chaser = addSpriteToRegion(
-            region1, "Chase Agent", texture, chaseDescription.position, {96.0F, 96.0F}, {255, 115, 95, 255});
-        chaser.addComponent<engine::subsystems::AiAgent>(chaseHandle);
-        chaser.addComponent<engine::subsystems::FollowTarget>(chaseHandle, movingTarget);
-
-        engine::subsystems::AgentDesc fleeDescription;
-        fleeDescription.position = {4.0F, -2.0F};
-        fleeDescription.speed = 1.4F;
-        fleeDescription.behavior = engine::subsystems::AgentBehavior::Flee;
-        const auto fleeHandle = ai.createAgent(fleeDescription);
-        engine::GameObject& fleer = addSpriteToRegion(
-            region1, "Flee Agent", texture, fleeDescription.position, {96.0F, 96.0F}, {115, 235, 130, 255});
-        fleer.addComponent<engine::subsystems::AiAgent>(fleeHandle);
-        fleer.addComponent<engine::subsystems::FollowTarget>(fleeHandle, movingTarget);
-
-        engine::subsystems::AgentDesc patrolDescription;
-        patrolDescription.position = {-4.0F, 2.0F};
-        patrolDescription.speed = 1.2F;
-        patrolDescription.behavior = engine::subsystems::AgentBehavior::Patrol;
-        patrolDescription.patrolPoints = {{-4.0F, 2.0F}, {-2.0F, 2.0F}, {-2.0F, 1.0F}, {-4.0F, 1.0F}};
-        const auto patrolHandle = ai.createAgent(patrolDescription);
-        engine::GameObject& patroller = addSpriteToRegion(
-            region1, "Patrol Agent", texture, patrolDescription.position, {96.0F, 96.0F}, {255, 210, 80, 255});
-        patroller.addComponent<engine::subsystems::AiAgent>(patrolHandle);
-
-        std::cout << "AI demo (Level 1): blue = moving target, red = chase, green = flee, yellow = patrol.\n";
-        std::cout << "Agents navigate around the central obstacle.\n";
+        auto enemyHandles = demo::createEnemies(game.getAISubsystem(), region1, player, texture);
+        region1.createGameObject("AI debug overlay")
+            .addComponent<demo::AIOverlay>(game.getAISubsystem(), platformTexture, std::move(enemyHandles));
+        std::cout << "Level 1: arrows or A/D to move, space or W to jump. Enemies deal no damage.\n";
+        std::cout << "Enemy AI: blue = idle, yellow = patrol, red = chase. State changes appear here.\n";
+        std::cout << "F11: toggle AI graph and paths. Paths: enemy 1 pink, 2 cyan, 3 lime.\n";
 
         // Camera + platforms + player in region2 (Level 2)
         engine::GameObject& level2CameraObject = region2.createGameObject("Level2 camera");
         auto& level2Camera = level2CameraObject.addComponent<engine::Camera>();
         level2Camera.zoom = 100.0F;
 
-        const std::vector<PlatformBox> platforms{
-            PlatformBox{{0.0F, -1.2F}, {420.0F, 28.0F}},
-            PlatformBox{{-1.8F, -0.4F}, {200.0F, 24.0F}},
-            PlatformBox{{1.8F, 0.4F}, {200.0F, 24.0F}},
+        const std::vector<demo::PlatformBox> platforms{
+            demo::PlatformBox{{0.0F, -1.2F}, {420.0F, 28.0F}},
+            demo::PlatformBox{{-1.8F, -0.4F}, {200.0F, 24.0F}},
+            demo::PlatformBox{{1.8F, 0.4F}, {200.0F, 24.0F}},
         };
 
         addSpriteToRegion(
@@ -560,7 +408,7 @@ auto main() -> int
                                             startPlatTop + ((l2PlayerSize.y / pixelsPerUnit) * 0.5F)};
         engine::GameObject& l2Player = addSpriteToRegion(
             region2, "Level2 Player", playerTexture, l2PlayerStart, l2PlayerSize, {255, 255, 255, 255});
-        auto& l2PlayerController = l2Player.addComponent<Level2PlatformerController>(l2PlayerSize, platforms);
+        l2Player.addComponent<Level2PlatformerController>(l2PlayerSize, platforms);
 
         // Audio sources across levels, layers, and SFX
         auto& l1Music = configureAudioSource(region1.createGameObject("Level1Soundtrack"),
@@ -660,32 +508,6 @@ auto main() -> int
         engine::AudioFacade::setVolume(engine::AudioCategory::Music, demo::DEFAULT_MUSIC_VOLUME);
         engine::AudioFacade::setVolume(engine::AudioCategory::Sfx, demo::DEFAULT_SFX_VOLUME);
 
-        // Player + controllers
-        engine::GameObject& player = region1.createGameObject("Player");
-<<<<<<< Updated upstream
-        player.getTransform().setLocalPosition({2.0F, 2.0F});
-        player.addComponent<PlayerController>();
-        player.addComponent<AnimationController>();
-
-        engine::SpriteDrawParams params;
-        params.destRect.size = {137.0F, 137.0F};
-        player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
-
-        auto& animator = player.addComponent<engine::Animator>();
-        for (const auto& [name, file] : {
-                 std::pair{"WalkDown", "player_walk_down.json"},
-                 std::pair{"WalkLeft", "player_walk_left.json"},
-                 std::pair{"WalkRight", "player_walk_right.json"},
-                 std::pair{"WalkUp", "player_walk_up.json"},
-             })
-        {
-            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
-        }
-        animator.play("WalkDown");
-=======
-        auto& playerController = player.addComponent<PlayerController>();
->>>>>>> Stashed changes
-
         auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
                                                                                level1,
                                                                                level2,
@@ -708,9 +530,6 @@ auto main() -> int
 
         auto counter = std::make_unique<Counter>();
 
-        engine::InputFacade::addKeyListener(&playerController);
-        engine::InputFacade::addKeyListener(&l2PlayerController);
-
         engine::InputFacade::addKeyListener(&audioController);
 
         // Action binding
@@ -720,22 +539,13 @@ auto main() -> int
 
         // Tween (Animation) demo
         engine::GameObject& tweenSprite =
-            addSprite(scene, "Tween Sprite", texture, {0.0F, -1.6F}, {128.0F, 128.0F}, {130, 255, 160, 255});
+            addSpriteToRegion(region1, "Tween Sprite", texture, {0.0F, -1.6F}, {128.0F, 128.0F}, {130, 255, 160, 255});
         tweenSprite.addComponent<TweenDemoController>();
-        std::cout << "Tween demo: press 1 (left), 2 (right), 3 (scale pop), 4 (cancel all).\n";
+        std::cout << "Tween demo: press F7 (left), F8 (right), F9 (scale pop), F10 (cancel all).\n";
 
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
-        engine::InputFacade::removeKeyListener(&l2PlayerController);
-        engine::InputFacade::removeKeyListener(&playerController);
-        engine::InputFacade::removeMouseListener(counter.get());
-
-<<<<<<< Updated upstream
-
-
-=======
->>>>>>> Stashed changes
         if (!game.getSceneManager().unloadScene(scene))
         {
 

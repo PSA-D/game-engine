@@ -60,6 +60,31 @@ namespace engine::subsystems
         CHECK(ai.getAgentState(reused).has_value());
     }
 
+    TEST_CASE("AISubsystem exposes only the remaining planned path", "[ai][aisubsystem]")
+    {
+        AISubsystem ai;
+        addLine(ai.getNavGraph(), 4);
+        AgentDesc description;
+        description.behavior = AgentBehavior::Chase;
+        description.hasTarget = true;
+        description.target = {3.0F, 0.0F};
+        const auto agent = ai.createAgent(description);
+        engine::Scene scene{1, "Path snapshot"};
+
+        REQUIRE(ai.getAgentPath(agent).has_value());
+        CHECK(ai.getAgentPath(agent)->empty());
+        CHECK_FALSE(ai.getAgentPath({}).has_value());
+        ai.update(0.5F, scene);
+        REQUIRE(ai.getAgentPath(agent).has_value());
+        CHECK(*ai.getAgentPath(agent) == std::vector<std::uint32_t>{1, 2, 3});
+        ai.update(1.0F, scene);
+        CHECK(*ai.getAgentPath(agent) == std::vector<std::uint32_t>{2, 3});
+        ai.update(2.0F, scene);
+        CHECK(ai.getAgentPath(agent)->empty());
+        REQUIRE(ai.destroyAgent(agent));
+        CHECK_FALSE(ai.getAgentPath(agent).has_value());
+    }
+
     TEST_CASE("AISubsystem setters configure agents and state transitions", "[ai][aisubsystem]")
     {
         AISubsystem ai;

@@ -33,6 +33,8 @@ namespace engine::subsystems
         [[nodiscard]] bool destroyAgent(AgentHandle handle) noexcept;
         [[nodiscard]] std::optional<AgentState> getAgentState(AgentHandle handle) const noexcept;
         [[nodiscard]] std::optional<AgentBehavior> getAgentBehavior(AgentHandle handle) const noexcept;
+        // Node IDs still to visit in the last planned path; nullopt means an invalid handle.
+        [[nodiscard]] std::optional<std::vector<std::uint32_t>> getAgentPath(AgentHandle handle) const;
 
         [[nodiscard]] bool setAgentPosition(AgentHandle handle, Vector2 position);
         [[nodiscard]] bool setAgentTargetPosition(AgentHandle handle, Vector2 target);

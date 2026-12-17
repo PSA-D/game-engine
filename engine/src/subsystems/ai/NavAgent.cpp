@@ -529,6 +529,11 @@ namespace engine::subsystems
         return stateMachine;
     }
 
+    const StateMachine& NavAgent::getStateMachine() const noexcept
+    {
+        return stateMachine;
+    }
+
     bool NavAgent::needsReplan(Vector2 destination, const NavGraph& graph) const noexcept
     {
         if (!plannedDestinationIsSet || graphVersion != graph.getVersion())

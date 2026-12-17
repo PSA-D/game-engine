@@ -177,6 +177,27 @@ ctest --test-dir build/debug --output-on-failure
 
 De afspraken over wat er getest moet worden staan in CODING_GUIDELINES.md.
 
+### Demo spelen
+
+Start de gebouwde demo vanuit de uitvoermap, zodat de assets worden gevonden:
+
+```powershell
+cd build\debug\game
+.\Game.exe
+```
+
+In level 1 beweeg je met A/D of de pijltjestoetsen en spring je met spatie of W op de platforms.
+De drie vijanden doen geen schade: blauw is idle, geel patrouille en rood achtervolgen.
+Ze starten met achtervolgen binnen 2,5 eenheden horizontale afstand; voorbij 3,5 eenheden
+gaan ze terug naar idle en na twee seconden weer patrouilleren. De terminal toont de overgangen.
+Met F11 zet je in level 1 de AI-overlay aan of uit. Witte punten en grijze lijnen tonen de
+navigatiegraaf; roze, cyaan en lichtgroen tonen de resterende routes van vijand 1, 2 en 3.
+De routes zijn iets omhoog verschoven zodat ze niet overlappen; verbindingslijnen wijzen naar
+de werkelijke positie en het laatste knooppunt. Een vijand zonder geplande route heeft geen routelijn.
+De overlay toont de stand van de vorige AI-update en loopt daardoor maximaal één frame achter.
+Met F1/F2 wissel je van level;
+F7–F10 bedienen de tween-demo. De overige audiotoetsen worden bij het starten in de terminal getoond.
+
 ## 8. Werken met de tools
 
 ### 8.1 Formatteren met clang-format

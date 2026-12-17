@@ -88,23 +88,6 @@ namespace demo
         const float dt = std::clamp(std::chrono::duration<float>(now - lastFrameTime_).count(), 0.0F, 0.25F);
         lastFrameTime_ = now;
 
-        if (engine::InputFacade::getKey(engine::KeyCode::Left))
-        {
-            std::cout << "Moving to the left\n";
-        }
-        if (engine::InputFacade::getKey(engine::KeyCode::Right))
-        {
-            std::cout << "Moving to the right\n";
-        }
-        if (engine::InputFacade::getKey(engine::KeyCode::Up))
-        {
-            std::cout << "Moving up\n";
-        }
-        if (engine::InputFacade::getKey(engine::KeyCode::Down))
-        {
-            std::cout << "Moving down\n";
-        }
-
         updateFades(dt);
     }
 
