@@ -1,12 +1,14 @@
 
 #include "AudioDemoController.h"
 #include "DemoAudioConfig.h"
+#include "TweenDemoController.h"
 #include "core/Engine.h"
 #include "core/EngineConfig.h"
 #include "facades/AssetsFacade.h"
 #include "facades/AudioFacade.h"
 #include "facades/InputFacade.h"
 #include "facades/PersistenceFacade.h"
+#include "runtime/Animator.h"
 #include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
 #include "runtime/BehaviourScript.h"
@@ -19,15 +21,19 @@
 #include "runtime/SpriteRenderer.h"
 
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <string_view>
+#include <utility>
 
 namespace
 {
+
     constexpr int textureSize{64};
 
     class PlayerController final : public engine::IKeyListener, public engine::BehaviourScript
@@ -81,18 +87,28 @@ namespace
             if (key == engine::KeyCode::Space)
                 std::cout << "Jump ended\n";
 
-            std::cout << toString(key) << "\n";
+            std::cout << toString(key) << '\n';
         }
     };
 
-    class Counter : public engine::IMouseListener
+    class Counter final : public engine::IMouseListener
     {
     public:
+        Counter()
+        {
+            engine::InputFacade::addMouseListener(this);
+        }
+
+        ~Counter() override
+        {
+            engine::InputFacade::removeMouseListener(this);
+        }
+
         void onMouseButtonUp(engine::MouseButton button) override
         {
             std::cout << toString(button) << '\n';
-            counter++;
-            std::cout << counter << "\n";
+            ++counter;
+            std::cout << counter << '\n';
         }
 
         void onMouseButtonDown(engine::MouseButton /*button*/) override {}
@@ -101,6 +117,54 @@ namespace
 
     private:
         int counter{0};
+    };
+
+    class AnimationController final : public engine::IKeyListener, public engine::Component
+    {
+    public:
+        explicit AnimationController(engine::GameObject& gameObject)
+            : Component(gameObject)
+        {
+            engine::InputFacade::addKeyListener(this);
+        }
+
+        ~AnimationController() override
+        {
+            engine::InputFacade::removeKeyListener(this);
+        }
+
+        void onKeyDown(engine::KeyCode key) override
+        {
+            if (auto* animator = getOwner().getComponent<engine::Animator>())
+            {
+                switch (key)
+                {
+                case engine::KeyCode::Left:
+                    animator->play("WalkLeft");
+                    break;
+                case engine::KeyCode::Right:
+                    animator->play("WalkRight");
+                    break;
+                case engine::KeyCode::Up:
+                    animator->play("WalkUp");
+                    break;
+                case engine::KeyCode::Down:
+                    animator->play("WalkDown");
+                    break;
+                case engine::KeyCode::P:
+                    animationPaused ? animator->resume() : animator->pause();
+                    animationPaused = !animationPaused;
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+
+        void onKeyUp(engine::KeyCode /*key*/) override {}
+
+    private:
+        bool animationPaused{false};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -196,6 +260,18 @@ namespace
 
         return source;
     }
+
+    auto loadPlayerAnimationClip(const std::string& path) -> engine::AnimationClipHandle
+    {
+        const engine::AnimationClipHandle loaded = engine::AssetsFacade::loadAnimationClip(path);
+        if (engine::AssetsFacade::isAlive(loaded))
+        {
+            return loaded;
+        }
+
+        std::cout << "[Demo] Could not load '" << path << "', falling back to empty clip.\n";
+        return {};
+    }
 } // namespace
 
 auto main() -> int
@@ -217,9 +293,9 @@ auto main() -> int
         const auto gold = save.get("gold") ? save.get("gold")->tryInt().value_or(0) : 0;
         save.set("gold", engine::DataNode(gold + 100));
         engine::PersistenceFacade::saveGame(demo::SAVE_SLOT, save);
-
         std::cout << "Player has " << gold + 100 << " gold.\n";
 
+        const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
         engine::SceneManager& sceneManager = game.getSceneManager();
         engine::Scene& scene = sceneManager.createScene("MainScene");
 
@@ -229,26 +305,12 @@ auto main() -> int
         engine::Region& region1 = level1.createRegion("Main1");
         engine::Region& region2 = level2.createRegion("Main2");
 
+        auto& camera = region1.createGameObject("Demo camera").addComponent<engine::Camera>();
+        camera.zoom = 100.0F;
+
         level1.activateRegion(region1);
         level2.activateRegion(region2);
         scene.activateLevel(level1);
-
-        if (!sceneManager.activateScene(scene))
-            throw std::logic_error("Could not activate demo scene");
-
-        // Camera + sprites
-        const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
-
-        engine::GameObject& cameraObject = region1.createGameObject("Demo camera");
-        auto& camera = cameraObject.addComponent<engine::Camera>();
-        camera.zoom = 100.0F;
-
-        engine::GameObject& spinningSprite =
-            addSprite(scene, "Spinning Sprite", texture, {0.0F, 0.0F}, {176.0F, 176.0F}, {90, 210, 255, 255});
-        spinningSprite.addComponent<SpinBehaviour>();
-
-        addSprite(scene, "Left Sprite", texture, {-2.5F, 0.48F}, {128.0F, 128.0F}, {255, 125, 90, 255});
-        addSprite(scene, "Right Sprite", texture, {2.5F, -0.48F}, {128.0F, 128.0F}, {255, 210, 80, 255});
 
         // Audio sources across levels, layers, and SFX
         auto& l1Music = configureAudioSource(region1.createGameObject("Level1Soundtrack"),
@@ -340,7 +402,25 @@ auto main() -> int
 
         // Player + controllers
         engine::GameObject& player = region1.createGameObject("Player");
+        player.getTransform().setLocalPosition({2.0F, 2.0F});
         player.addComponent<PlayerController>();
+        player.addComponent<AnimationController>();
+
+        engine::SpriteDrawParams params;
+        params.destRect.size = {137.0F, 137.0F};
+        player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
+
+        auto& animator = player.addComponent<engine::Animator>();
+        for (const auto& [name, file] : {
+                 std::pair{"WalkDown", "player_walk_down.json"},
+                 std::pair{"WalkLeft", "player_walk_left.json"},
+                 std::pair{"WalkRight", "player_walk_right.json"},
+                 std::pair{"WalkUp", "player_walk_up.json"},
+             })
+        {
+            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
+        }
+        animator.play("WalkDown");
 
         auto& audioController = player.addComponent<demo::AudioDemoController>(scene,
                                                                                level1,
@@ -363,20 +443,27 @@ auto main() -> int
         auto counter = std::make_unique<Counter>();
 
         engine::InputFacade::addKeyListener(&audioController);
-        engine::InputFacade::addMouseListener(counter.get());
 
         // Action binding
         engine::InputFacade::bindAction("Jump", engine::KeyCode::Space);
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
+        // Tween (Animation) demo
+        engine::GameObject& tweenSprite =
+            addSprite(scene, "Tween Sprite", texture, {0.0F, -1.6F}, {128.0F, 128.0F}, {130, 255, 160, 255});
+        tweenSprite.addComponent<TweenDemoController>();
+        std::cout << "Tween demo: press 1 (left), 2 (right), 3 (scale pop), 4 (cancel all).\n";
+
         game.run();
 
         engine::InputFacade::removeKeyListener(&audioController);
-        engine::InputFacade::removeMouseListener(counter.get());
 
         if (!game.getSceneManager().unloadScene(scene))
+        {
+
             throw std::logic_error("Could not unload rendering demo scene");
+        }
     }
     catch (const std::exception& e)
     {
