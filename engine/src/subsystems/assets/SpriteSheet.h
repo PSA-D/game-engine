@@ -15,6 +15,7 @@ namespace engine::subsystems::assets
     {
     public:
         SpriteSheet(TextureHandle texture, Vector2 frameSize, int columns);
+        SpriteSheet(TextureHandle texture, Vector2 frameSize, int columns, Vector2 cellSize, Vector2 cropOffset);
 
         // Haalt de gegevens op van een frame in de SpriteSheet
         [[nodiscard]] Rect getFrameRect(std::size_t frameIndex) const;
@@ -23,6 +24,8 @@ namespace engine::subsystems::assets
     private:
         TextureHandle texture;
         Vector2 frameSize;
+        Vector2 cellSize;
+        Vector2 cropOffset;
         int columns;
     };
 } // namespace engine::subsystems::assets

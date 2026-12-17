@@ -32,6 +32,8 @@ Animation clip metadata is JSON. For example, `assets/animations/walk.json` can 
   "name": "Walk",
   "texture": "sprites/characters.png",
   "frameSize": [32, 32],
+  "cellSize": [32, 32],
+  "cropOffset": [0, 0],
   "columns": 8,
   "startFrame": 0,
   "frameCount": 6,
@@ -40,7 +42,9 @@ Animation clip metadata is JSON. For example, `assets/animations/walk.json` can 
 }
 ```
 
-`texture` is also relative to the asset root. Frame indices are zero-based in the whole sprite sheet. `getFrame(time)`
+`texture` is also relative to the asset root. `frameSize` is the source rectangle size, while `cellSize` is the spacing
+between frame origins and defaults to `frameSize`. `cropOffset` moves the source rectangle within each cell and defaults
+to `[0, 0]`; the crop must fit inside the cell. Frame indices are zero-based in the whole sprite sheet. `getFrame(time)`
 returns the sheet frame index for the clip at the given elapsed time; non-looping clips remain on their last frame.
 Audio clip loading is expressed through `IAudioBackend` and `IAudioClip`; playback and concrete backends remain the
 audio subsystem's responsibility. The current platform factories do not provide an audio backend, so requesting an

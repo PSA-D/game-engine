@@ -5,6 +5,14 @@
     137,
     137
   ],
+  "cellSize": [
+    137,
+    137
+  ],
+  "cropOffset": [
+    0,
+    0
+  ],
   "columns": 6,
   "startFrame": 0,
   "frameCount": 6,

@@ -2,6 +2,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <stdexcept>
 
 using Catch::Approx;
 using engine::Rect;
@@ -92,4 +93,24 @@ TEST_CASE("AnimationClip getFrameRect returns expected source rect from SpriteSh
     REQUIRE(r5.position.y == Approx(32.0f));
     REQUIRE(r5.size.x == Approx(32.0f));
     REQUIRE(r5.size.y == Approx(32.0f));
+}
+
+TEST_CASE("SpriteSheet crops frames within cells without changing cell spacing", "[AnimationClip]")
+{
+    SpriteSheet sheet{TextureHandle{1, 1}, {100.0f, 100.0f}, 6, {137.0f, 137.0f}, {18.0f, 12.0f}};
+
+    const Rect first = sheet.getFrameRect(0);
+    REQUIRE(first == Rect{{18.0f, 12.0f}, {100.0f, 100.0f}});
+
+    const Rect lastColumn = sheet.getFrameRect(5);
+    REQUIRE(lastColumn == Rect{{703.0f, 12.0f}, {100.0f, 100.0f}});
+
+    const Rect nextRow = sheet.getFrameRect(6);
+    REQUIRE(nextRow == Rect{{18.0f, 149.0f}, {100.0f, 100.0f}});
+}
+
+TEST_CASE("SpriteSheet rejects crops that extend beyond their cells", "[AnimationClip]")
+{
+    CHECK_THROWS_AS((SpriteSheet{TextureHandle{1, 1}, {100.0f, 100.0f}, 6, {137.0f, 137.0f}, {38.0f, 12.0f}}),
+                    std::invalid_argument);
 }
