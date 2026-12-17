@@ -58,7 +58,11 @@ namespace engine
             duration,
             easing,
             [&target](const Vector2& position) { target.getTransform().setLocalPosition(position); },
-            std::move(onComplete),
+            [onComplete = std::move(onComplete)](const Vector2&)
+            {
+                if (onComplete)
+                    onComplete();
+            },
             subsystems::TweenChannel::Position);
 
         return toId(animation().addTween(std::move(tween)));
@@ -77,7 +81,11 @@ namespace engine
             duration,
             easing,
             [&target](const float& rotation) { target.getTransform().setLocalRotation(rotation); },
-            std::move(onComplete),
+            [onComplete = std::move(onComplete)](const float&)
+            {
+                if (onComplete)
+                    onComplete();
+            },
             subsystems::TweenChannel::Rotation);
 
         return toId(animation().addTween(std::move(tween)));
@@ -96,7 +104,11 @@ namespace engine
             duration,
             easing,
             [&target](const Vector2& scale) { target.getTransform().setLocalScale(scale); },
-            std::move(onComplete),
+            [onComplete = std::move(onComplete)](const Vector2&)
+            {
+                if (onComplete)
+                    onComplete();
+            },
             subsystems::TweenChannel::Scale);
 
         return toId(animation().addTween(std::move(tween)));
@@ -116,7 +128,11 @@ namespace engine
             duration,
             easing,
             [fn = std::move(onProgress)](const float& progress) { fn(progress); },
-            std::move(onComplete),
+            [onComplete = std::move(onComplete)](const float&)
+            {
+                if (onComplete)
+                    onComplete();
+            },
             subsystems::TweenChannel::None);
 
         return toId(animation().addTween(std::move(tween)));

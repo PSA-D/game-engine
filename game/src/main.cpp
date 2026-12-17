@@ -11,7 +11,6 @@
 #include "runtime/Animator.h"
 #include "runtime/AudioCategory.h"
 #include "runtime/AudioSource.h"
-
 #include "runtime/BehaviourScript.h"
 #include "runtime/Camera.h"
 #include "runtime/GameObject.h"
@@ -80,18 +79,7 @@ namespace
                 engine::InputFacade::bindAction("Jump", engine::MouseButton::Middle);
             }
 
-            if (key == engine::KeyCode::P)
-            {
-                if (auto* animator = getOwner().getComponent<engine::Animator>())
-                {
-                    animationPaused = !animationPaused;
-                    animationPaused ? animator->pause() : animator->resume();
-                }
-            }
-
             std::cout << toString(key) << "\n";
-
-
         }
 
         void onKeyUp(engine::KeyCode key) override
@@ -130,7 +118,6 @@ namespace
     private:
         int counter{0};
     };
-
 
     class AnimationController final : public engine::IKeyListener, public engine::Component
     {
@@ -178,24 +165,6 @@ namespace
 
     private:
         bool animationPaused{false};
-    };
-
-    class Counter : public engine::IMouseListener
-    {
-    public:
-        void onMouseButtonUp(engine::MouseButton button) override
-        {
-            std::cout << toString(button) << '\n';
-            counter++;
-            std::cout << counter << "\n";
-        }
-
-        void onMouseButtonDown(engine::MouseButton /*button*/) override {}
-        void onMouseMove(const engine::Vector2& /*position*/) override {}
-        void onMouseWheel(float /*scrollDelta*/) override {}
-
-    private:
-        int counter{0};
     };
 
     class SpinBehaviour final : public engine::BehaviourScript
@@ -290,7 +259,6 @@ namespace
         source.setVolume(volume);
 
         return source;
-
     }
 
     auto loadPlayerAnimationClip(const std::string& path) -> engine::AnimationClipHandle
@@ -328,13 +296,17 @@ auto main() -> int
         std::cout << "Player has " << gold + 100 << " gold.\n";
 
         const engine::TextureHandle texture = engine::AssetsFacade::createTexture(makeDemoTexture());
-        engine::Scene& scene = createDemoScene(game, texture);
+        engine::SceneManager& sceneManager = game.getSceneManager();
+        engine::Scene& scene = sceneManager.createScene("MainScene");
 
         engine::Level& level1 = scene.createLevel("Level1");
         engine::Level& level2 = scene.createLevel("Level2");
 
         engine::Region& region1 = level1.createRegion("Main1");
         engine::Region& region2 = level2.createRegion("Main2");
+
+        auto& camera = region1.createGameObject("Demo camera").addComponent<engine::Camera>();
+        camera.zoom = 100.0F;
 
         level1.activateRegion(region1);
         level2.activateRegion(region2);
@@ -477,33 +449,11 @@ auto main() -> int
         engine::InputFacade::bindAction("Jump", engine::KeyCode::W);
         engine::InputFacade::bindAction("Jump", engine::MouseButton::Left);
 
-        // Animator demo
-        engine::SpriteDrawParams params;
-        params.destRect.size = {137.0F, 137.0F};
-
-        engine::GameObject& animatedPlayer = scene.createGameObject("Player");
-        animatedPlayer.getTransform().setLocalPosition({2.0F, 2.0F});
-        animatedPlayer.addComponent<AnimationController>();
-        animatedPlayer.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
-
-        auto& animator = animatedPlayer.addComponent<engine::Animator>();
-        for (const auto& [name, file] : {
-                 std::pair{"WalkDown", "player_walk_down.json"},
-                 std::pair{"WalkLeft", "player_walk_left.json"},
-                 std::pair{"WalkRight", "player_walk_right.json"},
-                 std::pair{"WalkUp", "player_walk_up.json"},
-             })
-        {
-            animator.addClip(name, loadPlayerAnimationClip(std::string{"animations/"} + file));
-        }
-        animator.play("WalkDown");
-
         // Tween (Animation) demo
         engine::GameObject& tweenSprite =
             addSprite(scene, "Tween Sprite", texture, {0.0F, -1.6F}, {128.0F, 128.0F}, {130, 255, 160, 255});
         tweenSprite.addComponent<TweenDemoController>();
         std::cout << "Tween demo: press 1 (left), 2 (right), 3 (scale pop), 4 (cancel all).\n";
-
 
         game.run();
 

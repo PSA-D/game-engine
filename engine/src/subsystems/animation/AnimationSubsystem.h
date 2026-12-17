@@ -66,7 +66,11 @@ namespace engine::subsystems
             duration,
             easing,
             [&target](const Vector2& pos) { target.getTransform().setLocalPosition(pos); },
-            std::move(onComplete));
+            [onComplete = std::move(onComplete)](const Vector2&)
+            {
+                if (onComplete)
+                    onComplete();
+            });
 
         return animations.addTween(std::move(tween));
     }
@@ -98,7 +102,11 @@ namespace engine::subsystems
             duration,
             easing,
             [&target](const float& rot) { target.getTransform().setLocalRotation(rot); },
-            std::move(onComplete));
+            [onComplete = std::move(onComplete)](const float&)
+            {
+                if (onComplete)
+                    onComplete();
+            });
 
         return animations.addTween(std::move(tween));
     }
@@ -130,7 +138,11 @@ namespace engine::subsystems
             duration,
             easing,
             [&target](const Vector2& scale) { target.getTransform().setLocalScale(scale); },
-            std::move(onComplete));
+            [onComplete = std::move(onComplete)](const Vector2&)
+            {
+                if (onComplete)
+                    onComplete();
+            });
 
         return animations.addTween(std::move(tween));
     }

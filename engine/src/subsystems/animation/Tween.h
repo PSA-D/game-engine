@@ -1,8 +1,7 @@
 #pragma once
 
-#include "subsystems/animation/ITween.h"
 #include "runtime/GameObject.h"
-
+#include "subsystems/animation/ITween.h"
 #include "utils/Easing.h"
 #include "utils/Interpolator.h"
 
@@ -22,7 +21,7 @@ namespace engine::subsystems
               float duration,
               Easing easing,
               std::function<void(const T&)> onUpdate,
-              std::function<void()> onComplete = {},
+              std::function<void(const T&)> onComplete = {},
               TweenChannel channel = TweenChannel::None);
 
         void update(float deltaTime) override;
@@ -47,7 +46,7 @@ namespace engine::subsystems
         Easing easing;
 
         std::function<void(const T&)> onUpdate;
-        std::function<void()> onComplete;
+        std::function<void(const T&)> onComplete;
 
         bool finished{false};
     };
@@ -59,7 +58,7 @@ namespace engine::subsystems
                     float duration,
                     Easing easing,
                     std::function<void(const T&)> onUpdate,
-                    std::function<void()> onComplete,
+                    std::function<void(const T&)> onComplete,
                     TweenChannel channel)
         : startValue(std::move(startValue))
         , endValue(std::move(endValue))
