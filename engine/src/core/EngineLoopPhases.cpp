@@ -56,7 +56,7 @@ namespace engine
 
             physics.update(Time::getDeltaTime(TimeChannel::Physics), activeScenes);
 
-            for (Scene* scene : sceneManager.getActiveScenes())
+            for (const Scene* scene : activeScenes)
                 scene->updateBehaviours();
 
             ai.update(Time::getDeltaTime(TimeChannel::AI), activeScenes);

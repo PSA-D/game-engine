@@ -57,7 +57,7 @@ namespace engine
 
         EventBus& events_;
         std::vector<std::unique_ptr<Scene>> scenes_;
-        std::vector<Scene*> activeScenes_{nullptr};
+        std::vector<Scene*> activeScenes_;
 
         std::uint64_t nextSceneId_{1};
         std::vector<std::uint64_t> pendingDestruction;

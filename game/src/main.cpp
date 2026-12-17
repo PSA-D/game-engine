@@ -305,6 +305,9 @@ auto main() -> int
         engine::Region& region1 = level1.createRegion("Main1");
         engine::Region& region2 = level2.createRegion("Main2");
 
+        if (!sceneManager.activateScene(scene))
+            throw std::logic_error("Could not activate scene");
+
         auto& camera = region1.createGameObject("Demo camera").addComponent<engine::Camera>();
         camera.zoom = 100.0F;
 
