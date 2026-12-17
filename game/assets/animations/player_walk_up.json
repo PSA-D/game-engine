@@ -2,8 +2,16 @@
   "name": "WalkUp",
   "texture": "spritesheets/player_walking.png",
   "frameSize": [
+    110,
+    110
+  ],
+  "cellSize": [
     137,
     137
+  ],
+  "cropOffset": [
+    13,
+    13
   ],
   "columns": 6,
   "startFrame": 18,

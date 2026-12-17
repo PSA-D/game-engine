@@ -305,6 +305,9 @@ auto main() -> int
         engine::Region& region1 = level1.createRegion("Main1");
         engine::Region& region2 = level2.createRegion("Main2");
 
+        if (!sceneManager.activateScene(scene))
+            throw std::runtime_error("Failed to activate scene");
+
         auto& camera = region1.createGameObject("Demo camera").addComponent<engine::Camera>();
         camera.zoom = 100.0F;
 
@@ -407,7 +410,7 @@ auto main() -> int
         player.addComponent<AnimationController>();
 
         engine::SpriteDrawParams params;
-        params.destRect.size = {137.0F, 137.0F};
+        params.destRect.size = {64.0F, 64.0F};
         player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
 
         auto& animator = player.addComponent<engine::Animator>();

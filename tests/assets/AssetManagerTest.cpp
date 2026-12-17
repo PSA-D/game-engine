@@ -252,6 +252,84 @@ namespace engine::subsystems::assets
         CHECK_THROWS_AS(manager.getAnimationClip(handle), std::out_of_range);
     }
 
+    TEST_CASE("AssetManager loads animation cell spacing and crop offsets", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        test::writeTestBmp(paths.getAssetRoot() / "sprites" / "sheet.bmp");
+        std::filesystem::create_directories(paths.getAssetRoot() / "animations");
+        std::ofstream metadata(paths.getAssetRoot() / "animations" / "cropped.json");
+        metadata << R"({
+            "name": "Cropped",
+            "texture": "sprites/sheet.bmp",
+            "frameSize": [16, 16],
+            "cellSize": [20, 20],
+            "cropOffset": [2, 3],
+            "columns": 4,
+            "startFrame": 0,
+            "frameCount": 8,
+            "frameDuration": 0.25,
+            "loop": true
+        })";
+        metadata.close();
+        REQUIRE(metadata);
+
+        test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
+        const auto handle = manager.loadAnimationClip("animations/cropped.json");
+        const auto& clip = manager.getAnimationClip(handle);
+
+        CHECK(clip.getFrameRect(3) == Rect{{62.0F, 3.0F}, {16.0F, 16.0F}});
+        CHECK(clip.getFrameRect(6) == Rect{{42.0F, 23.0F}, {16.0F, 16.0F}});
+    }
+
+    TEST_CASE("AssetManager rejects malformed and out-of-cell crop metadata", "[unit][assets]")
+    {
+        test::TemporaryAssetRoot paths;
+        const auto animationRoot = paths.getAssetRoot() / "animations";
+        std::filesystem::create_directories(animationRoot);
+
+        std::ofstream invalidCrop(animationRoot / "invalid-crop.json");
+        invalidCrop << R"({
+            "name": "InvalidCrop",
+            "texture": "sprites/sheet.bmp",
+            "frameSize": [16, 16],
+            "cellSize": [20, 20],
+            "cropOffset": [5, 0],
+            "columns": 4,
+            "startFrame": 0,
+            "frameCount": 1,
+            "frameDuration": 0.25,
+            "loop": true
+        })";
+        invalidCrop.close();
+        REQUIRE(invalidCrop);
+
+        std::ofstream malformedCellSize(animationRoot / "malformed-cell-size.json");
+        malformedCellSize << R"({
+            "name": "MalformedCellSize",
+            "texture": "sprites/sheet.bmp",
+            "frameSize": [16, 16],
+            "cellSize": [20],
+            "columns": 4,
+            "startFrame": 0,
+            "frameCount": 1,
+            "frameDuration": 0.25,
+            "loop": true
+        })";
+        malformedCellSize.close();
+        REQUIRE(malformedCellSize);
+
+        test::TestRenderer renderer;
+        test::TestImageLoader imageLoader;
+        test::TestAudioBackend audioBackend;
+        AssetManager manager{renderer, imageLoader, audioBackend, paths};
+
+        CHECK_THROWS_AS(manager.loadAnimationClip("animations/invalid-crop.json"), std::invalid_argument);
+        CHECK_THROWS_AS(manager.loadAnimationClip("animations/malformed-cell-size.json"), std::invalid_argument);
+    }
+
     TEST_CASE("AssetManager preload reports loaded textures and audio clips", "[unit][assets]")
     {
         test::TemporaryAssetRoot paths;

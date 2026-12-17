@@ -46,6 +46,16 @@ namespace engine::subsystems::assets
             }
             return metadata;
         }
+
+        Vector2 readVector2(const Json& value, std::string_view property, const std::string& cacheKey)
+        {
+            if (!value.is_array() || value.size() != 2)
+            {
+                throw std::invalid_argument("Animation " + std::string{property} + " must contain [x, y]: " + cacheKey);
+            }
+
+            return {value.at(0).get<float>(), value.at(1).get<float>()};
+        }
     } // namespace
 
     AssetManager::AssetManager(platform::IRenderer& assetRenderer,
@@ -144,13 +154,12 @@ namespace engine::subsystems::assets
         const Json metadata = readAnimationMetadata(resolvedPath);
         const std::string name = metadata.at("name").get<std::string>();
         const std::string texturePath = metadata.at("texture").get<std::string>();
-        const Json& frameSizeJson = metadata.at("frameSize");
-        if (!frameSizeJson.is_array() || frameSizeJson.size() != 2)
-        {
-            throw std::invalid_argument("Animation frameSize must contain [width, height]: " + cacheKey);
-        }
-
-        const Vector2 frameSize{frameSizeJson.at(0).get<float>(), frameSizeJson.at(1).get<float>()};
+        const Vector2 frameSize = readVector2(metadata.at("frameSize"), "frameSize", cacheKey);
+        const Vector2 cellSize =
+            metadata.contains("cellSize") ? readVector2(metadata.at("cellSize"), "cellSize", cacheKey) : frameSize;
+        const Vector2 cropOffset = metadata.contains("cropOffset")
+                                       ? readVector2(metadata.at("cropOffset"), "cropOffset", cacheKey)
+                                       : Vector2{0.0F, 0.0F};
         const int columns = metadata.at("columns").get<int>();
         const std::size_t startFrame = metadata.at("startFrame").get<std::size_t>();
         const std::size_t frameCount = metadata.at("frameCount").get<std::size_t>();
@@ -158,14 +167,17 @@ namespace engine::subsystems::assets
         const bool loop = metadata.at("loop").get<bool>();
 
         if (name.empty() || !std::isfinite(frameSize.x) || !std::isfinite(frameSize.y) || frameSize.x <= 0.0F ||
-            frameSize.y <= 0.0F || columns <= 0 || frameCount == 0 || !std::isfinite(frameDuration) ||
-            frameDuration <= 0.0F)
+            frameSize.y <= 0.0F || !std::isfinite(cellSize.x) || !std::isfinite(cellSize.y) || cellSize.x <= 0.0F ||
+            cellSize.y <= 0.0F || !std::isfinite(cropOffset.x) || !std::isfinite(cropOffset.y) || cropOffset.x < 0.0F ||
+            cropOffset.y < 0.0F || cropOffset.x > cellSize.x || cropOffset.y > cellSize.y ||
+            frameSize.x > cellSize.x - cropOffset.x || frameSize.y > cellSize.y - cropOffset.y || columns <= 0 ||
+            frameCount == 0 || !std::isfinite(frameDuration) || frameDuration <= 0.0F)
         {
             throw std::invalid_argument("Animation metadata contains invalid values: " + cacheKey);
         }
 
         const TextureHandle texture = loadTexture(texturePath);
-        SpriteSheet spriteSheet{texture, frameSize, columns};
+        SpriteSheet spriteSheet{texture, frameSize, columns, cellSize, cropOffset};
         auto clip =
             std::make_unique<AnimationClip>(name, std::move(spriteSheet), startFrame, frameCount, frameDuration, loop);
         return animationClips.add(cacheKey, std::move(clip));
