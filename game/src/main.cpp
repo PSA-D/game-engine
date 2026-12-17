@@ -410,7 +410,7 @@ auto main() -> int
         player.addComponent<AnimationController>();
 
         engine::SpriteDrawParams params;
-        params.destRect.size = {137.0F, 137.0F};
+        params.destRect.size = {64.0F, 64.0F};
         player.addComponent<engine::SpriteRenderer>(engine::TextureHandle{}, params);
 
         auto& animator = player.addComponent<engine::Animator>();
