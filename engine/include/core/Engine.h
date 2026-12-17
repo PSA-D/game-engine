@@ -8,12 +8,20 @@ namespace engine
 {
     class EngineImpl;
     class SceneManager;
+} // namespace engine
 
+namespace engine::subsystems
+{
+    class AISubsystem;
+} // namespace engine::subsystems
+
+namespace engine
+{
     // De enige ingang voor de game.
     // - De constructor zet via de composition root (EngineImpl) alle onderdelen op.
     // - run() draait de game tot hij stopt.
     // - De destructor ruimt alles op in omgekeerde volgorde.
-    // Backends en subsystemen zitten verborgen achter EngineImpl (pimpl), zodat de game ze niet kent.
+    // Backends blijven verborgen achter EngineImpl; gameplaycode krijgt toegang tot scènes en AI.
     class Engine
     {
     public:
@@ -27,6 +35,7 @@ namespace engine
 
         void run();
         [[nodiscard]] SceneManager& getSceneManager();
+        [[nodiscard]] subsystems::AISubsystem& getAISubsystem() noexcept;
 
     private:
         std::unique_ptr<EngineImpl> impl;

@@ -46,7 +46,7 @@ namespace engine
             subsystems::assets::AssetManager assets{*renderer, *imageLoader, *paths};
             subsystems::InputSubsystem input{inputSource};
             subsystems::PhysicsSubsystem physics;
-            subsystems::AnimationSubsystem animation;
+            subsystems::AnimationSubsystem animation{assets};
             subsystems::AudioSubsystem audio;
             subsystems::RenderSubsystem render{*renderer, assets};
             subsystems::AISubsystem ai;

@@ -4,23 +4,23 @@ find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
 
 find_package(ZLIB REQUIRED)
-if(NOT TARGET ZLIB::ZLIB)
+if (NOT TARGET ZLIB::ZLIB)
     add_library(ZLIB::ZLIB UNKNOWN IMPORTED GLOBAL)
-    if(ZLIB_LIBRARY_RELEASE)
+    if (ZLIB_LIBRARY_RELEASE)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 IMPORTED_LOCATION "${ZLIB_LIBRARY_RELEASE}"
         )
-    elseif(ZLIB_LIBRARY)
+    elseif (ZLIB_LIBRARY)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 IMPORTED_LOCATION "${ZLIB_LIBRARY}"
         )
-    endif()
-    if(ZLIB_INCLUDE_DIR)
+    endif ()
+    if (ZLIB_INCLUDE_DIR)
         set_target_properties(ZLIB::ZLIB PROPERTIES
                 INTERFACE_INCLUDE_DIRECTORIES "${ZLIB_INCLUDE_DIR}"
         )
-    endif()
-endif()
+    endif ()
+endif ()
 
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(SDL3_mixer CONFIG REQUIRED)
@@ -41,6 +41,7 @@ add_library(engine STATIC
         include/facades/AudioFacade.h
         include/facades/PersistenceFacade.h
         include/runtime/AudioCategory.h
+
         include/runtime/Component.h
         include/runtime/DataNode.h
         include/runtime/GameObject.h
@@ -60,6 +61,10 @@ add_library(engine STATIC
         include/runtime/AssetHandles.h
         include/runtime/SpriteRenderer.h
         include/runtime/Camera.h
+        include/runtime/Animator.h
+
+
+
         include/utils/AssetHandle.h
         include/utils/BodyType.h
         include/utils/Color.h
@@ -72,6 +77,19 @@ add_library(engine STATIC
         include/utils/Size.h
         include/utils/Vector2.h
 
+        # AI: publieke headers
+        include/subsystems/ai/AgentBehavior.h
+        include/subsystems/ai/AgentBehaviour.h
+        include/subsystems/ai/AgentDesc.h
+        include/subsystems/ai/AgentHandle.h
+        include/subsystems/ai/AiAgent.h
+        include/subsystems/ai/AISubsystem.h
+        include/subsystems/ai/FollowTarget.h
+        include/subsystems/ai/IPathFinder.h
+        include/subsystems/ai/NavAgent.h
+        include/subsystems/ai/NavGraph.h
+        include/subsystems/ai/PathResult.h
+        include/subsystems/ai/StateMachine.h
 
         # Core
         src/core/CompositionRoot.cpp
@@ -105,6 +123,8 @@ add_library(engine STATIC
         src/core/facades/AssetsFacade.cpp
         src/core/facades/AssetsFacadeBinding.h
 
+
+
         # Runtime
         src/runtime/Component.cpp
         src/runtime/GameObject.cpp
@@ -117,6 +137,8 @@ add_library(engine STATIC
         src/runtime/SceneManager.cpp
         src/runtime/BehaviourScript.cpp
         src/runtime/AudioSource.cpp
+        src/runtime/Animator.cpp
+
         src/runtime/SpriteRenderer.cpp
 
         # Platform
@@ -187,6 +209,28 @@ add_library(engine STATIC
         src/subsystems/input/commands/FunctionCommand.h
         src/subsystems/input/commands/ICommand.h
 
+        # Subsystems: assets
+        src/subsystems/assets/AssetCache.h
+        src/subsystems/assets/AssetManager.h
+        src/subsystems/assets/AnimationClip.h
+        src/subsystems/assets/AudioClipProxy.h
+        src/subsystems/assets/SpriteSheet.h
+        src/subsystems/assets/TextureProxy.h
+        src/subsystems/assets/AssetManager.cpp
+        src/subsystems/assets/AnimationClip.cpp
+        src/subsystems/assets/AudioClipProxy.cpp
+        src/subsystems/assets/SpriteSheet.cpp
+        src/subsystems/assets/TextureProxy.cpp
+
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+        src/subsystems/animation/AnimationSubsystem.h
+
+
         # Subsystems: persistence
         src/subsystems/persistence/GameData.h
         src/subsystems/persistence/ISaveStrategy.h
@@ -196,7 +240,7 @@ add_library(engine STATIC
         src/subsystems/persistence/PersistenceError.h
         src/subsystems/persistence/PersistenceSubsystem.cpp
         src/subsystems/persistence/PersistenceSubsystem.h
-        
+
         # Subsystems: Render
         src/subsystems/render/RenderSubsystem.cpp
         src/subsystems/render/Culler.cpp
@@ -228,9 +272,93 @@ add_library(engine STATIC
         src/subsystems/assets/AudioClipProxy.cpp
         src/subsystems/assets/SpriteSheet.cpp
         src/subsystems/assets/TextureProxy.cpp
+        src/runtime/Animator.cpp
+        src/runtime/SpriteRenderer.cpp
+
+        # Platform
+        src/platform/DrawParams.h
+        src/platform/Events.h
+        src/platform/IAudioBackend.h
+        src/platform/IAudioClip.h
+        src/platform/ImageData.h
+        src/platform/IInputSource.h
+        src/platform/IImageLoader.h
+        src/platform/INativeEventListener.h
+        src/platform/IPlatformFactory.h
+        src/platform/IPlatformPaths.h
+        src/platform/IRenderer.h
+        src/platform/ITexture.h
+        src/platform/IWindow.h
+        src/platform/NativeHandles.h
+        src/platform/WindowConfig.h
+
+        # Backends
+        src/backends/null/NullRenderer.cpp
+        src/backends/null/NullRenderer.h
+        src/backends/sdl3/SDL3InputSource.cpp
+        src/backends/sdl3/SDL3InputSource.h
+        src/backends/sdl3/SDL3ImageLoader.cpp
+        src/backends/sdl3/SDL3ImageLoader.h
+        src/backends/sdl3/SDL3KeyMap.cpp
+        src/backends/sdl3/SDL3KeyMap.h
+        src/backends/sdl3/SDL3Renderer.cpp
+        src/backends/sdl3/SDL3Renderer.h
+        src/backends/sdl3/SDL3PlatformFactory.cpp
+        src/backends/sdl3/SDL3PlatformFactory.h
+        src/backends/sdl3/SDL3Window.h
+        src/backends/sdl3/SDL3Window.cpp
+        src/backends/sdl3/SDL3PlatformPaths.cpp
+        src/backends/sdl3/SDL3PlatformPaths.h
+
+        # Subsystems: input
+        src/subsystems/input/Bindings.h
+        src/subsystems/input/InputHandler.cpp
+        src/subsystems/input/InputHandler.h
+        src/subsystems/input/InputState.h
+        src/subsystems/input/InputSubsystem.cpp
+        src/subsystems/input/InputSubsystem.h
+        src/subsystems/input/InputTrigger.h
+        src/subsystems/input/ListenersList.h
+        src/subsystems/input/commands/FunctionCommand.h
+        src/subsystems/input/commands/ICommand.h
+        src/subsystems/persistence/PersistenceError.h
+        src/subsystems/persistence/PersistenceSubsystem.cpp
+        src/subsystems/persistence/PersistenceSubsystem.h
+
+        # Subsystems: animation
+        src/subsystems/animation/ITween.h
+        src/subsystems/animation/Tween.h
+        src/subsystems/animation/TweenHandle.h
+        src/subsystems/animation/TweenSlot.h
+        src/subsystems/animation/AnimationSubsystem.cpp
+        src/subsystems/animation/AnimationSubsystem.h
+
+        # Subsystems: persistence
+        src/subsystems/persistence/GameData.h
+        src/subsystems/persistence/ISaveStrategy.h
+        src/subsystems/persistence/JsonSaveStrategy.cpp
+        src/subsystems/persistence/JsonSaveStrategy.h
+        src/subsystems/persistence/LevelSerializer.cpp
+        src/subsystems/render/RenderSubsystem.cpp
+        src/subsystems/render/Culler.cpp
+        src/subsystems/render/RenderQueue.cpp
+        src/subsystems/render/CameraView.h
+        src/subsystems/render/Culler.h
+        src/subsystems/render/RenderItem.h
+        src/subsystems/render/RenderQueue.h
+
 
         # Overige subsystems
-        src/subsystems/ai/AISubsystem.h
+
+        # AI: implementatie
+        src/subsystems/ai/AiAgent.cpp
+        src/subsystems/ai/AStarPathFinder.cpp
+        src/subsystems/ai/AStarPathFinder.h
+        src/subsystems/ai/AISubsystem.cpp
+        src/subsystems/ai/FollowTarget.cpp
+        src/subsystems/ai/NavAgent.cpp
+        src/subsystems/ai/NavGraph.cpp
+
         src/subsystems/animation/AnimationSubsystem.h
         src/subsystems/audio/AudioSubsystem.h
         src/subsystems/debug/DebugPanel.h
@@ -246,11 +374,24 @@ add_library(engine STATIC
         src/subsystems/render/RenderSubsystem.h
         src/subsystems/ui/UISubsystem.h
 
+        src/platform/headless/HeadlessInputSource.cpp
+        src/platform/headless/HeadlessInputSource.h
+        src/platform/headless/HeadlessPlatformFactory.cpp
+        src/platform/headless/HeadlessPlatformFactory.h
+        src/platform/headless/HeadlessWindow.cpp
+        src/platform/headless/HeadlessWindow.h
+
         # Utils
         src/utils/Interpolator.cpp
         src/utils/Rect.cpp
         src/utils/KeyCode.cpp
         src/utils/MouseButton.cpp
+        src/platform/headless/NullRenderer.h
+        include/facades/TweenFacade.h
+        src/core/facades/TweenFacade.cpp
+        src/core/facades/TweenFacadeBinding.h
+        src/subsystems/animation/TweenChannel.h
+
 )
 
 target_include_directories(engine
@@ -270,16 +411,18 @@ target_link_libraries(engine
         nlohmann_json::nlohmann_json
 )
 
-if(imgui_FOUND)
+if (imgui_FOUND)
     message(STATUS "Engine: debug-UI met ImGui")
     target_sources(engine PRIVATE
             src/backends/imgui/ImGuiDebugUi.cpp
             src/backends/imgui/ImGuiDebugUi.h
     )
     target_link_libraries(engine PRIVATE imgui::imgui)
-else()
+else ()
     message(STATUS "Engine: ImGui niet gevonden, debug-UI is altijd NullDebugUi")
     target_sources(engine PRIVATE src/backends/imgui/ImGuiDebugUiUnavailable.cpp)
-endif()
+endif ()
+
+
 
 target_compile_features(engine PUBLIC cxx_std_20)

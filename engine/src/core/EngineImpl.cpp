@@ -5,6 +5,7 @@
 #include "core/facades/AudioBinding.h"
 #include "core/facades/PersistenceFacadeBinding.h"
 #include "facades/InputFacadeBinding.h"
+#include "facades/TweenFacadeBinding.h"
 #include "subsystems/persistence/JsonSaveStrategy.h"
 
 #include <iostream>
@@ -23,6 +24,8 @@ namespace engine
         , input(*inputSource)
         , render(*renderer, assets)
         , audio(*audioBackend, assets)
+
+        , animation(assets)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
                 input,
@@ -35,6 +38,7 @@ namespace engine
         bindPersistenceFacade(persistence);
         bindAssetsFacade(assets);
         bindAudio(audio);
+        bindTweenFacade(animation);
 
         const Size size = window->getSize();
 
@@ -48,6 +52,7 @@ namespace engine
         unbindAssetsFacade();
         unbindPersistenceFacade();
         unbindInputFacade();
+        unbindTweenFacade();
         std::cout << "[Engine] Afsluiten\n";
     }
 
@@ -60,5 +65,10 @@ namespace engine
     SceneManager& EngineImpl::getSceneManager() noexcept
     {
         return sceneManager;
+    }
+
+    subsystems::AISubsystem& EngineImpl::getAISubsystem() noexcept
+    {
+        return ai;
     }
 } // namespace engine

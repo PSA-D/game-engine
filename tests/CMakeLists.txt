@@ -29,6 +29,9 @@ add_executable(EngineTests
         persistence/PersistenceSubsystemTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        subsystems/animation/TweenHandleTest.cpp
+        subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
 )
 
 target_link_libraries(EngineTests PRIVATE
@@ -87,6 +90,8 @@ add_executable(RuntimeTests
         runtime/BehaviourScriptTest.cpp
         runtime/EventBusTest.cpp
         runtime/AudioSourceTest.cpp
+        runtime/AnimatorTest.cpp
+
 )
 
 target_link_libraries(RuntimeTests PRIVATE
@@ -121,7 +126,7 @@ add_test(NAME DebugTests COMMAND DebugTests)
 # Alleen als de engine met ImGui is gebouwd (lokaal; in CI staat ImGui uit).
 # Draait met SDL's "offscreen"-videodriver en de software-renderer, dus zonder echt venster.
 find_package(imgui CONFIG QUIET)
-if(imgui_FOUND)
+if (imgui_FOUND)
     add_executable(ImGuiBackendTests
             backends/imgui/ImGuiDebugUiTest.cpp
             support/FakeInputSource.h
@@ -138,7 +143,7 @@ if(imgui_FOUND)
     target_include_directories(ImGuiBackendTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
     add_test(NAME ImGuiBackendTests COMMAND ImGuiBackendTests)
-endif()
+endif ()
 
 add_executable(SubsystemTests
         input/InputHandlerTests.cpp
@@ -152,6 +157,11 @@ add_executable(SubsystemTests
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
         input/ActionMapperTests.cpp
+        subsystems/animation/TweenHandleTest.cpp
+        subsystems/animation/TweenTest.cpp
+        subsystems/animation/AnimationSubsystemTest.cpp
+        subsystems/animation/TweenFacadeTest.cpp
+
 )
 
 target_link_libraries(SubsystemTests PRIVATE
@@ -165,6 +175,24 @@ target_include_directories(SubsystemTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR}
 
 add_test(NAME SubsystemTests COMMAND SubsystemTests)
 
+add_executable(PathfindingTests
+        ai/AISubsystemTest.cpp
+        ai/NavAgentTest.cpp
+        ai/NavGraphTest.cpp
+        ai/PathfindingTest.cpp
+)
+
+target_link_libraries(PathfindingTests PRIVATE
+        engine
+        project_sanitizers
+        project_warnings
+        Catch2::Catch2WithMain
+)
+
+target_include_directories(PathfindingTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+
+add_test(NAME PathfindingTests COMMAND PathfindingTests)
+
 add_executable(IntegrationTests
         integration/core/GameLoopQuitTest.cpp
         integration/core/ScriptedInputSource.h
@@ -175,6 +203,7 @@ add_executable(IntegrationTests
         integration/audio/AudioFacadeTest.cpp
         persistence/PersistenceFacadeTest.cpp
         persistence/PersistenceFacadeIntegrationTest.cpp
+        integration/animation/TweenIntegrationTest.cpp
 )
 
 target_link_libraries(IntegrationTests PRIVATE
@@ -191,6 +220,7 @@ add_test(NAME IntegrationTests COMMAND IntegrationTests)
 add_executable(AssetTests
         assets/AssetCacheTest.cpp
         assets/AssetManagerTest.cpp
+        assets/AnimationClipTest.cpp
 )
 
 target_link_libraries(AssetTests PRIVATE
