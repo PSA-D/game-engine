@@ -2,8 +2,10 @@
 
 #include "AgentDesc.h"
 #include "AgentHandle.h"
+#include "FollowTarget.h"
 #include "NavAgent.h"
 #include "NavGraph.h"
+#include "runtime/GameObject.h"
 
 #include <memory>
 #include <optional>
@@ -53,11 +55,17 @@ namespace engine::subsystems
         [[nodiscard]] bool moveObstacle(ObstacleHandle obstacle, Vector2 position);
         [[nodiscard]] bool removeObstacle(ObstacleHandle obstacle) noexcept;
 
-        void update(float deltaTime, Scene& scene);
+        void update(float deltaTime, std::vector<Scene*>& scenes);
 
     private:
         [[nodiscard]] NavAgent* resolve(AgentHandle handle) noexcept;
         [[nodiscard]] const NavAgent* resolve(AgentHandle handle) const noexcept;
+
+        void collectAgentFollowers(Scene& scene, std::vector<GameObject*>& followers);
+        void syncFollowTargets(Scene& scene, std::vector<GameObject*>& followers);
+        void updateAgentTarget(Scene& scene, NavAgent& agent, const FollowTarget& followTarget) const;
+        void updateAgentsAndTransforms(float deltaTime, const std::vector<GameObject*>& followers);
+        void applyWorldPositionToOwner(GameObject& owner, const Vector2& worldPosition);
 
         std::unique_ptr<IPathFinder> pathFinder;
         NavGraph navGraph;

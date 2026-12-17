@@ -23,7 +23,7 @@ namespace engine::subsystems
     public:
         explicit AnimationSubsystem(assets::AssetManager& assetManager);
 
-        void update(float deltaTime, const Scene& scene);
+        void update(float deltaTime, const std::vector<Scene*>& scenes);
 
         [[nodiscard]]
         TweenHandle addTween(std::unique_ptr<ITween> tween);

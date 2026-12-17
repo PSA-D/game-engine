@@ -172,81 +172,129 @@ namespace engine::subsystems
         return navGraph.removeObstacle(obstacle);
     }
 
-    void AISubsystem::update(float deltaTime, Scene& scene)
+    void AISubsystem::update(float deltaTime, std::vector<Scene*>& scenes)
     {
-        std::vector<GameObject*> followers(agents.size(), nullptr);
+        for (Scene* scene : scenes)
+        {
+            if (scene == nullptr)
+            {
+                continue;
+            }
+
+            std::vector<GameObject*> followers(agents.size(), nullptr);
+            collectAgentFollowers(*scene, followers);
+            syncFollowTargets(*scene, followers);
+            updateAgentsAndTransforms(deltaTime, followers);
+        }
+    }
+
+    void AISubsystem::collectAgentFollowers(Scene& scene, std::vector<GameObject*>& followers)
+    {
         for (AiAgent* aiAgent : scene.findComponents<AiAgent>())
         {
             if (!aiAgent->isEnabled() || aiAgent->getOwner().isPendingDestroy())
+            {
                 continue;
+            }
 
             const AgentHandle handle = aiAgent->getHandle();
             if (resolve(handle) != nullptr)
+            {
                 followers[handle.id] = &aiAgent->getOwner();
+            }
         }
+    }
 
+    void AISubsystem::syncFollowTargets(Scene& scene, std::vector<GameObject*>& followers)
+    {
         for (FollowTarget* followTarget : scene.findComponents<FollowTarget>())
         {
             if (!followTarget->isEnabled() || followTarget->getOwner().isPendingDestroy())
+            {
                 continue;
+            }
 
             AgentHandle handle = followTarget->getAgent();
             if (!handle.isValid())
             {
                 if (const AiAgent* aiAgent = followTarget->getOwner().getComponent<AiAgent>())
+                {
                     handle = aiAgent->getHandle();
+                }
             }
 
             NavAgent* agent = resolve(handle);
             if (agent == nullptr)
+            {
                 continue;
-
-            if (const auto targetId = followTarget->getTargetObjectId())
-            {
-                GameObject* target = scene.findGameObject(*targetId);
-                if (target != nullptr && !target->isPendingDestroy())
-                {
-                    if (agent->getBehavior() == AgentBehavior::Idle)
-                        agent->setBehavior(AgentBehavior::Chase);
-
-                    agent->setTargetPosition(target->getTransform().getWorldPosition());
-                }
-                else
-                    agent->clearTarget();
-            }
-            else
-            {
-                agent->clearTarget();
             }
 
+            updateAgentTarget(scene, *agent, *followTarget);
             followers[handle.id] = &followTarget->getOwner();
         }
+    }
 
+    void AISubsystem::updateAgentTarget(Scene& scene, NavAgent& agent, const FollowTarget& followTarget) const
+    {
+        const auto targetId = followTarget.getTargetObjectId();
+        if (!targetId.has_value())
+        {
+            agent.clearTarget();
+            return;
+        }
+
+        GameObject* target = scene.findGameObject(*targetId);
+        if (target == nullptr || target->isPendingDestroy())
+        {
+            agent.clearTarget();
+            return;
+        }
+
+        if (agent.getBehavior() == AgentBehavior::Idle)
+        {
+            agent.setBehavior(AgentBehavior::Chase);
+        }
+        agent.setTargetPosition(target->getTransform().getWorldPosition());
+    }
+
+    void AISubsystem::updateAgentsAndTransforms(float deltaTime, const std::vector<GameObject*>& followers)
+    {
         for (std::size_t id = 0; id < agents.size(); ++id)
         {
             NavAgent& agent = agents[id];
             if (!agent.isInUse())
+            {
                 continue;
+            }
 
             agent.update(deltaTime, navGraph, *pathFinder);
             GameObject* owner = followers[id];
             if (owner == nullptr || owner->isPendingDestroy())
-                continue;
-
-            Vector2 localPosition = agent.getPosition();
-            if (GameObject* parent = owner->getParent())
             {
-                const auto inverse = parent->getTransform().getWorldTransform().inverse();
-                if (!inverse.has_value())
-                    throw std::logic_error("AISubsystem::update: follower parent transform is not invertible");
-
-                const Vector2 worldPosition = agent.getPosition();
-                localPosition = {
-                    inverse->at(0, 0) * worldPosition.x + inverse->at(0, 1) * worldPosition.y + inverse->at(0, 2),
-                    inverse->at(1, 0) * worldPosition.x + inverse->at(1, 1) * worldPosition.y + inverse->at(1, 2)};
+                continue;
             }
-            owner->getTransform().setLocalPosition(localPosition);
+
+            applyWorldPositionToOwner(*owner, agent.getPosition());
         }
+    }
+
+    void AISubsystem::applyWorldPositionToOwner(GameObject& owner, const Vector2& worldPosition)
+    {
+        Vector2 localPosition = worldPosition;
+        if (GameObject* parent = owner.getParent())
+        {
+            const auto inverse = parent->getTransform().getWorldTransform().inverse();
+            if (!inverse.has_value())
+            {
+                throw std::logic_error("AISubsystem::update: follower parent transform is not invertible");
+            }
+
+            localPosition = {
+                inverse->at(0, 0) * worldPosition.x + inverse->at(0, 1) * worldPosition.y + inverse->at(0, 2),
+                inverse->at(1, 0) * worldPosition.x + inverse->at(1, 1) * worldPosition.y + inverse->at(1, 2)};
+        }
+
+        owner.getTransform().setLocalPosition(localPosition);
     }
 
     NavAgent* AISubsystem::resolve(AgentHandle handle) noexcept

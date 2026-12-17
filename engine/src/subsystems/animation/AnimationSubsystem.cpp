@@ -14,9 +14,10 @@ namespace engine::subsystems
     {
     }
 
-    void AnimationSubsystem::update(float deltaTime, const Scene& scene)
+    void AnimationSubsystem::update(float deltaTime, const std::vector<Scene*>& scenes)
     {
-        updateAnimators(scene, deltaTime);
+        for (const Scene* scene : scenes)
+            updateAnimators(*scene, deltaTime);
         updateTweens(deltaTime);
     }
 
