@@ -76,8 +76,8 @@ namespace engine
         if (Scene* scene = sceneManager.getActiveScene(); scene != nullptr)
             renderSubsystem.render(*scene);
 
-        debug.render();
         ui.render();
+        debug.render(&editor);
     }
 
     void EngineLoopPhases::present()

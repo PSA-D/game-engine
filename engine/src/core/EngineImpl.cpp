@@ -23,12 +23,12 @@ namespace engine
         , input(*inputSource)
         , render(*renderer, assets)
         , audio(*audioBackend, assets)
-        , editor(sceneManager, input, persistence)
         , persistence(std::make_unique<subsystems::JsonSaveStrategy>(), *paths, componentRegistry)
         , debug(core::createDebugUi(config.debugBackend, renderer->getNativeHandles(), *inputSource),
                 input,
                 config.debugToggleKey)
         , sceneManager(eventBus)
+        , editor(sceneManager, input, persistence)
         , phases(sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor)
         , gameLoop(phases, clock, config.targetFrameRate)
     {

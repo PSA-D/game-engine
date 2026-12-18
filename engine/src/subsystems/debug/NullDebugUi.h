@@ -23,6 +23,26 @@ namespace engine::subsystems
 
         void plotLines(const std::string& /*label*/, std::span<const float> /*values*/) override {}
 
+        bool button(const std::string& /*label*/) override
+        {
+            return false;
+        }
+
+        bool selectable(const std::string& /*label*/, bool /*selected*/) override
+        {
+            return false;
+        }
+
+        bool inputFloat(const std::string& /*label*/, float& /*value*/) override
+        {
+            return false;
+        }
+
+        bool inputText(const std::string& /*label*/, std::string& /*value*/) override
+        {
+            return false;
+        }
+
         [[nodiscard]] bool wantsCaptureKeyboard() const override
         {
             return false;

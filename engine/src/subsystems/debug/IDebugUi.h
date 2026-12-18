@@ -33,6 +33,12 @@ namespace engine::subsystems
 
         virtual void text(const std::string& text) = 0;
         virtual void plotLines(const std::string& label, std::span<const float> values) = 0;
+        // Geeft true bij activering; input-methoden geven true als de waarde is gewijzigd.
+        // Selectable verandert de selectie niet zelf: de aanroeper beheert die toestand.
+        virtual bool button(const std::string& label) = 0;
+        virtual bool selectable(const std::string& label, bool selected) = 0;
+        virtual bool inputFloat(const std::string& label, float& value) = 0;
+        virtual bool inputText(const std::string& label, std::string& value) = 0;
 
         [[nodiscard]] virtual bool wantsCaptureKeyboard() const = 0;
         [[nodiscard]] virtual bool wantsCaptureMouse() const = 0;

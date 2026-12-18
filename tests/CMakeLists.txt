@@ -42,6 +42,11 @@ target_include_directories(EngineTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
 
 add_test(NAME EngineTests COMMAND EngineTests)
 
+add_executable(EditorTests editor/LevelEditorTest.cpp)
+target_link_libraries(EditorTests PRIVATE engine project_sanitizers project_warnings Catch2::Catch2WithMain)
+target_include_directories(EditorTests PRIVATE ${ENGINE_INTERNAL_INCLUDE_DIR})
+add_test(NAME EditorTests COMMAND EditorTests)
+
 add_executable(UtilsTests
         utils/AssetHandleTest.cpp
         utils/ColorTest.cpp

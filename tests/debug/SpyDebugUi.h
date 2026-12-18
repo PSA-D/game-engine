@@ -49,6 +49,30 @@ namespace engine::testing
             calls.push_back("plotLines:" + label);
         }
 
+        bool button(const std::string& label) override
+        {
+            calls.push_back("button:" + label);
+            return false;
+        }
+
+        bool selectable(const std::string& label, bool /*selected*/) override
+        {
+            calls.push_back("selectable:" + label);
+            return false;
+        }
+
+        bool inputFloat(const std::string& label, float& /*value*/) override
+        {
+            calls.push_back("inputFloat:" + label);
+            return false;
+        }
+
+        bool inputText(const std::string& label, std::string& /*value*/) override
+        {
+            calls.push_back("inputText:" + label);
+            return false;
+        }
+
         [[nodiscard]] bool wantsCaptureKeyboard() const override
         {
             return captureKeyboard;

@@ -5,6 +5,8 @@
 
 #include "core/EngineLoopPhases.h"
 
+#include "core/ComponentRegistry.h"
+
 #include "FakeClock.h"
 #include "TimeTestAccess.h"
 #include "backends/null/NullRenderer.h"
@@ -28,6 +30,8 @@
 #include "subsystems/debug/NullDebugUi.h"
 #include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
+#include "subsystems/persistence/JsonSaveStrategy.h"
+#include "subsystems/persistence/PersistenceSubsystem.h"
 #include "subsystems/physics/PhysicsSubsystem.h"
 #include "subsystems/render/RenderSubsystem.h"
 #include "subsystems/ui/UISubsystem.h"
@@ -93,7 +97,10 @@ namespace engine
             subsystems::AISubsystem ai;
             subsystems::UISubsystem ui;
             subsystems::DebugSubsystem debug{std::make_unique<subsystems::NullDebugUi>(), input};
-            subsystems::LevelEditor editor;
+            ComponentRegistry componentRegistry;
+            subsystems::PersistenceSubsystem persistence{std::make_unique<subsystems::JsonSaveStrategy>(), *paths,
+                                                         componentRegistry};
+            subsystems::LevelEditor editor{sceneManager, input, persistence};
 
             EngineLoopPhases phases{sceneManager, input, physics, animation, audio, render, ai, ui, debug, editor};
             test::FakeClock clock{frameDuration};

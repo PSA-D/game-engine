@@ -296,6 +296,36 @@ namespace engine::backends
         CHECK_NOTHROW(sdl.frame(ui, true));
     }
 
+    TEST_CASE("ImGuiDebugUi tekent interactieve controls zonder input", "[backend][imgui]")
+    {
+        const OffscreenSdl sdl;
+        if (!sdl.ready())
+            SKIP("SDL offscreen-driver niet beschikbaar: " << SDL_GetError());
+
+        testing::FakeInputSource source;
+        ImGuiDebugUi ui{sdl.handles(), source};
+        float number = 42.0F;
+        std::string value(512, 'x');
+
+        for (int frame = 0; frame < 2; ++frame)
+        {
+            sdl.clearBlack();
+            ui.beginFrame();
+            ui.beginWindow("controls");
+            CHECK_FALSE(ui.button("button"));
+            CHECK_FALSE(ui.selectable("selected", true));
+            CHECK_FALSE(ui.selectable("unselected", false));
+            CHECK_FALSE(ui.inputFloat("number", number));
+            CHECK_FALSE(ui.inputText("value", value));
+            ui.endWindow();
+            ui.endFrame();
+        }
+
+        CHECK(number == 42.0F);
+        CHECK(value == std::string(512, 'x'));
+        CHECK(sdl.anything());
+    }
+
     TEST_CASE("ImGuiDebugUi kan na elkaar opnieuw aangemaakt worden", "[backend][imgui]")
     {
         const OffscreenSdl sdl;

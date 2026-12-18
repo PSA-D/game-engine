@@ -21,8 +21,8 @@ namespace engine::backends
     // In EngineImpl is dat zo, omdat ze vóór het DebugSubsystem gedeclareerd zijn.
     //
     // Input: meldt zich in de constructor aan als native listener bij de input source, en in de
-    // destructor weer af. onNativeEvent() geeft altijd false terug: de overlay heeft NoInputs,
-    // dus de game (en de toggle-toets) krijgen alle events.
+    // destructor weer af. onNativeEvent() geeft altijd false terug, dus de game krijgt alle events;
+    // de overlay heeft NoInputs, gewone vensters kunnen wel input verwerken.
     class ImGuiDebugUi final : public subsystems::IDebugUi, public platform::INativeEventListener
     {
     public:
@@ -44,6 +44,10 @@ namespace engine::backends
         void endWindow() override;
         void text(const std::string& text) override;
         void plotLines(const std::string& label, std::span<const float> values) override;
+        bool button(const std::string& label) override;
+        bool selectable(const std::string& label, bool selected) override;
+        bool inputFloat(const std::string& label, float& value) override;
+        bool inputText(const std::string& label, std::string& value) override;
         [[nodiscard]] bool wantsCaptureKeyboard() const override;
         [[nodiscard]] bool wantsCaptureMouse() const override;
 

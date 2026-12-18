@@ -28,7 +28,7 @@ namespace engine
     //   input     input.update()
     //   gameplay  physics → scripts → ai → animation → audio → editor → ui → debug
     //             opruimen: vernietigde objecten weg, level-restart
-    //   render    beginFrame → scene → debug → ui
+    //   render    beginFrame → scene → ui → debug/editor
     //   present   endFrame
     class EngineLoopPhases final : public IGameLoopPhases
     {

@@ -76,12 +76,12 @@ namespace engine
         subsystems::AISubsystem ai;
         ComponentRegistry componentRegistry;
         subsystems::PersistenceSubsystem persistence;
-        subsystems::LevelEditor editor;
         subsystems::DebugSubsystem debug;
 
         // 3. SceneManager + GameLoop
         EventBus eventBus;
         SceneManager sceneManager;
+        subsystems::LevelEditor editor;
         SteadyClock clock;
         EngineLoopPhases phases; // koppelt de vier fasen van de GameLoop aan de subsystemen hierboven
         GameLoop gameLoop;

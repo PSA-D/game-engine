@@ -11,6 +11,7 @@
 namespace engine::subsystems
 {
     class InputSubsystem;
+    class LevelEditor;
 
     // Beheert de debug-panels (nu de FPS-counter) en tekent ze via een IDebugUi.
     //
@@ -28,7 +29,7 @@ namespace engine::subsystems
         DebugSubsystem(std::unique_ptr<IDebugUi> ui, InputSubsystem& input, KeyCode toggleKey = defaultToggleKey);
 
         void update(float deltaTime);
-        void render();
+        void render(LevelEditor* editor = nullptr);
 
         // Voegt een panel toe (onzichtbaar, tenzij het panel zelf anders aangeeft). nullptr wordt genegeerd.
         void registerPanel(std::unique_ptr<DebugPanel> panel);

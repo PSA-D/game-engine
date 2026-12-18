@@ -2,6 +2,7 @@
 
 #include "subsystems/debug/FpsCounter.h"
 #include "subsystems/debug/NullDebugUi.h"
+#include "subsystems/editor/LevelEditor.h"
 #include "subsystems/input/InputSubsystem.h"
 
 #include <algorithm>
@@ -26,7 +27,7 @@ namespace engine::subsystems
             panel->update(deltaTime);
     }
 
-    void DebugSubsystem::render()
+    void DebugSubsystem::render(LevelEditor* editor)
     {
         ui->beginFrame();
 
@@ -35,6 +36,9 @@ namespace engine::subsystems
             if (panel->isVisible())
                 panel->draw(*ui);
         }
+
+        if (editor != nullptr && editor->isEditing())
+            editor->draw(*ui);
 
         ui->endFrame();
     }

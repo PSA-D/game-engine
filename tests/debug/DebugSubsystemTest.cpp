@@ -285,6 +285,21 @@ namespace engine::subsystems
         CHECK_FALSE(debug.wantsInputCapture());
     }
 
+    TEST_CASE("NullDebugUi interactieve controls veranderen niets", "[unit][debug]")
+    {
+        NullDebugUi ui;
+        float number = 42.0F;
+        std::string value = "ongewijzigd";
+
+        CHECK_FALSE(ui.button("button"));
+        CHECK_FALSE(ui.selectable("selected", true));
+        CHECK_FALSE(ui.selectable("unselected", false));
+        CHECK_FALSE(ui.inputFloat("number", number));
+        CHECK_FALSE(ui.inputText("value", value));
+        CHECK(number == 42.0F);
+        CHECK(value == "ongewijzigd");
+    }
+
     TEST_CASE("DebugSubsystem zonder debug-UI (nullptr) valt terug op NullDebugUi", "[unit][debug]")
     {
         testing::FakeInputSource source;

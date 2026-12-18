@@ -17,6 +17,14 @@ namespace engine::backends
         constexpr float overlayPadding{10.0F};
         constexpr float overlayBackgroundAlpha{0.35F};
 
+        int resizeInputText(ImGuiInputTextCallbackData* data)
+        {
+            auto& value = *static_cast<std::string*>(data->UserData);
+            value.resize(static_cast<std::size_t>(data->BufTextLen));
+            data->Buf = value.data();
+            return 0;
+        }
+
         // Vast venster zonder rand, titel of scrollbalk dat niet reageert op muis of toetsenbord.
         constexpr ImGuiWindowFlags overlayFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                                   ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav |
@@ -147,6 +155,27 @@ namespace engine::backends
     void ImGuiDebugUi::plotLines(const std::string& label, std::span<const float> values)
     {
         ImGui::PlotLines(label.c_str(), values.data(), static_cast<int>(values.size()));
+    }
+
+    bool ImGuiDebugUi::button(const std::string& label)
+    {
+        return ImGui::Button(label.c_str());
+    }
+
+    bool ImGuiDebugUi::selectable(const std::string& label, bool selected)
+    {
+        return ImGui::Selectable(label.c_str(), selected);
+    }
+
+    bool ImGuiDebugUi::inputFloat(const std::string& label, float& value)
+    {
+        return ImGui::InputFloat(label.c_str(), &value);
+    }
+
+    bool ImGuiDebugUi::inputText(const std::string& label, std::string& value)
+    {
+        return ImGui::InputText(label.c_str(), value.data(), value.capacity() + 1,
+                                ImGuiInputTextFlags_CallbackResize, resizeInputText, &value);
     }
 
     bool ImGuiDebugUi::wantsCaptureKeyboard() const

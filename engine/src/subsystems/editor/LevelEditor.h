@@ -18,6 +18,7 @@
 namespace engine::subsystems
 {
     class InputSubsystem;
+    class IDebugUi;
     class PersistenceSubsystem;
 
     class LevelEditor
@@ -25,17 +26,27 @@ namespace engine::subsystems
     public:
         LevelEditor(SceneManager& sceneManagerRef, InputSubsystem& inputRef, PersistenceSubsystem& persistenceRef);
 
-        // void registerPrefab(Prefab prefab);
+        void registerPrefab(Prefab prefab);
 
-        void update(float deltaTime);
+        void update(float dt);
+        // Tekent de Editor UI
+        void draw(IDebugUi& ui);
 
         void toggleEditing();
         [[nodiscard]] bool isEditing() const noexcept;
 
-        // bool saveLevel(const std::string& name);
-        // bool loadLevel(const std::string& name);
+        bool saveLevel(const std::string& name) const;
+        bool loadLevel(const std::string& name);
+
+        bool selectObject(std::uint64_t id);
+        [[nodiscard]] GameObject* selectedObject() const;
+        GameObject* createObject(const std::string& name, std::optional<std::size_t> prefabIndex = std::nullopt);
 
     private:
+        [[nodiscard]] Region* activeRegion() const;
+        void drawInteractive(IDebugUi& ui);
+        void drawGameObjectData(GameObject* object, IDebugUi& ui);
+
         // void handleShortcuts(Scene& scene);
         // void handleMouse(Scene& scene);
         // void switchRegion(Level& level, int step);
@@ -52,10 +63,14 @@ namespace engine::subsystems
 
         bool editing{false};
         // EditMode mode{EditMode::Select};
-        // std::optional<std::uint64_t> selectedId;
+        std::optional<std::uint64_t> selectedId;
         // std::size_t prefabIndex{0};
         // bool dragging{false};
         // TransformData dragStart{};
         // float gridSize{1.0F};
+
+        std::string levelName;
+        std::string objectName{"GameObject"};
+        std::string status;
     };
 } // namespace engine::subsystems
